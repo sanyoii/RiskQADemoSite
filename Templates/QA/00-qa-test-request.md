@@ -1,6 +1,6 @@
 ---
 type: qa-test-request
-templateVersion: 0.3.0
+templateVersion: 0.4.0
 status: draft
 requestId:
 repository:
@@ -9,7 +9,7 @@ candidateSha:
 requester:
 qaOwner:
 requestedAt: {{date}}
-targetDecisionAt:
+targetDecisionAt: # {{date}}
 publicDisclosure: internal
 tags:
   - qa
@@ -18,7 +18,7 @@ tags:
 
 # QA Test Request
 
-> 用這份 request 鎖定測試 subject、範圍與要支援的決策。資訊不足時保留 `needs-information`，不要預設 scope。
+> 用這份 request 鎖定測試 subject、範圍、授權邊界與要支援的決策。資訊不足時保留 `needs-information`，不要預設 scope。
 
 ## Decision request
 
@@ -28,6 +28,8 @@ tags:
 - 為什麼現在需要決定：
 
 ## Subject
+
+> 這份是全案主檔（跟 `case.json` 對齊）。後面的 `01`、`02`、`05`、`06`、`07` 只填 `subjectRef` 和 SHA，不再重抄這邊的欄位。
 
 | Field | Value |
 |---|---|
@@ -85,6 +87,21 @@ tags:
 - Sanitization requirements：
 - Prohibited fields：
 
+## Authorization, NDA & AI boundaries
+
+- 允許的帳號、操作及費用／點數上限：
+- 允許 AI 使用的模型／服務、可讀資料與外傳範圍：
+- 遮蔽、證據存取、保存位置／期限及清理授權：
+- Unknown 不代表允許；沒拿到明確同意前，不動高風險操作、不把資料送出去。
+
+## Questions and return conditions
+
+| Question ID | Source／version | Question | Owner | Affected requirement／risk／case IDs | Answer source／date | New criteria version／recheck |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+問題回答後回到 Spec 重評受影響案例及既有 Run；保留舊判準及原結果，只暫停受影響範圍。
+
 ## QA intake decision
 
 - Status：`accepted` / `needs-information` / `rejected`
@@ -92,15 +109,3 @@ tags:
 - Missing information：
 - QA owner：
 - Reviewed at：
-
-
-## Questions, authority and return conditions
-
-| Question ID | Source／version | Question | Owner | Affected requirement／risk／case IDs | Answer source／date | New criteria version／recheck |
-|---|---|---|---|---|---|---|
-| | | | | | | |
-
-- 允許的帳號、操作及費用／點數上限：
-- 允許 AI 使用的模型／服務、可讀資料與外傳範圍：
-- 遮蔽、證據存取、保存位置／期限及清理授權：
-- Unknown 不代表允許。問題回答後回到 Spec 重評受影響案例及既有 Run；保留舊判準及原結果，只暫停受影響範圍。

@@ -402,11 +402,11 @@ test("homepage brief shows four exit criteria, S1 risks, comparison lamps, and b
   assert.doesNotMatch(exitCriteria, /data-pending-route/);
 
   const risks = homeSection(html, "risks");
-  assert.match(risks, /data-s1-count="2"/);
+  assert.match(risks, /data-high-risk-count="2"/);
   assert.match(risks, /data-other-risks="4"/);
   assert.match(risks, /data-risk-id="RISK-approval-expired-cex"/);
   assert.match(risks, /data-risk-id="RISK-approval-expired-portfolio"/);
-  assert.doesNotMatch(risks, /RISK-auth-orders-funds|RISK-deterministic|RISK-live|RISK-chromium|S2|S3/);
+  assert.doesNotMatch(risks, /RISK-auth-orders-funds|RISK-deterministic|RISK-live|RISK-chromium|medium|low|S2|S3/);
   assert.doesNotMatch(risks, /範例資料|Sample data/);
   assert.match(risks, /data-zh="看風險頁（其餘 4 項）"/);
   assert.match(risks, /href="\/risks\/"/);
@@ -477,19 +477,19 @@ test("exit criteria, risks, and design history pages match the P3 contract", asy
   assert.match(exitHtml, /href="\/run-records\/#RUN-20260906-portfolio-chromium-initial"/);
 
   const riskHtml = await (await render("/risks")).text();
-  const severities = [...riskHtml.matchAll(/data-severity="(S\d)"/g)].map((match) => match[1]);
-  assert.deepEqual(severities, ["S1", "S1", "S2", "S3", "S3", "S3"]);
+  const levels = [...riskHtml.matchAll(/data-risk-level="(high|medium|low)"/g)].map((match) => match[1]);
+  assert.deepEqual(levels, ["high", "high", "medium", "low", "low", "low"]);
   assert.equal((riskHtml.match(/data-zh="待上線日決定"/g) ?? []).length, 6);
   const excluded = riskHtml.match(/<section class="exclusion-block"[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(excluded, /data-zh="排除範圍"/);
   assert.match(excluded, /Load and production reconnect testing/);
   assert.match(excluded, /Browsers other than Chromium/);
-  assert.doesNotMatch(excluded, /data-severity|Severity|>S1<|>S2<|>S3</);
+  assert.doesNotMatch(excluded, /data-risk-level|data-severity|Severity|>S1<|>S2<|>S3</);
   const accounts = excluded.match(/Authenticated accounts, orders and funds[\s\S]*?<\/li>/)?.[0] ?? "";
-  assert.match(accounts, /data-en="also listed as S2" data-zh="另列 S2"/);
+  assert.match(accounts, /data-en="also listed as Medium risk" data-zh="另列中風險"/);
   assert.match(accounts, /href="#RISK-auth-orders-funds"/);
-  assert.match(riskHtml, /<tr\b[^>]*\bid="RISK-auth-orders-funds"[^>]*\bdata-severity="S2"/);
-  assert.equal((excluded.match(/data-zh="另列 S2"/g) ?? []).length, 1);
+  assert.match(riskHtml, /<tr\b[^>]*\bid="RISK-auth-orders-funds"[^>]*\bdata-risk-level="medium"/);
+  assert.equal((excluded.match(/data-zh="另列中風險"/g) ?? []).length, 1);
   assert.doesNotMatch(riskHtml, /範例資料|Sample data/);
 
   const historyHtml = await (await render("/history")).text();

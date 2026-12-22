@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/sanyoii/RiskQADemoSite/schema/risks.schema.json",
   "title": "Public risk catalog",
-  "description": "Severity, owner, and handling for the public risk page. relatedExitCriterion is EC-1 through EC-4, or null when no exit criterion applies.",
+  "description": "Risk level, owner, and handling for the public risk page. relatedExitCriterion is EC-1 through EC-4, or null when no exit criterion applies.",
   "type": "object",
   "additionalProperties": false,
   "required": ["risks"],
@@ -13,11 +13,11 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "repository", "severity", "title", "owner", "handling", "dueAt", "relatedExitCriterion", "source"],
+        "required": ["id", "repository", "riskLevel", "title", "owner", "handling", "dueAt", "relatedExitCriterion", "source"],
         "properties": {
           "id": { "type": "string", "minLength": 1 },
           "repository": { "type": "string", "minLength": 1 },
-          "severity": { "enum": ["S1", "S2", "S3"] },
+          "riskLevel": { "enum": ["high", "medium", "low"] },
           "title": { "$ref": "#/$defs/text" },
           "owner": { "type": "string", "minLength": 1 },
           "handling": { "$ref": "#/$defs/text" },

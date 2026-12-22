@@ -1,10 +1,9 @@
 ---
 type: test-spec
-templateVersion: 0.3.0
+templateVersion: 0.4.0
 status: draft
 specId:
-repository:
-releaseTarget:
+subjectRef:
 candidateSha:
 riskTier:
 qaOwner:
@@ -27,12 +26,12 @@ tags:
 
 ## Subject
 
+> Repo、版本號、`candidateSha` 見 `00` 與 frontmatter，這邊只補測試環境與分支狀態。
+
 | Field | Value |
 |---|---|
-| Repository | |
-| Release／tag | |
+| Subject ref | （對應 `00` `requestId` 或 `case.json`） |
 | Branch | |
-| Full SHA | |
 | Environment | |
 | Worktree state | |
 
@@ -138,14 +137,7 @@ tags:
 - 未執行範圍對 decision 的影響：
 - Resource limitations：
 
-## Approval
-
-- Review outcome：`approved` / `changes-required` / `blocked`
-- Approved by：
-- Approved at：
-
-
-## Shared data contract and revision
+## Shared data contract and revision（Conditional）
 
 適用數值／報表測試時，定義一份共用資料契約；不適用寫理由。
 
@@ -161,10 +153,18 @@ Case 引用契約版本及條款，仍列自身具體輸入與可重算的預期
 
 來源改版保留舊判準與 Run；新解讀另記分析，不改寫原 Pass／Fail。後續機器證據包用 `--previous`／registry `previousReleaseEvidence` 比對，受影響必要案例必須追加新 Run。
 
-## Review disagreement and AI use
+## Review disagreement and AI assistance
 
 設計覆核檢查來源、風險與案例；結果覆核先看原始判準、案例版本及證據，再比較作者結論。記錄同人／同上下文自查，不能稱為獨立覆核。分歧保留雙方主張、來源、影響 ID、裁決人與時間；未解決前停止受影響結論的升級，恢復須有裁決及必要重測。
 
-AI 輔助採 [Playbook review and recovery](../../Playbooks/QA/playbook-contract.md#review-and-recovery)。生成案例查來源、遺漏、重複與步驟／資料一致性；自動化須正反例對照。AI judge 須人工核准標籤、校準集及獨立保留測試集，記誤報／漏報與限制。沒有量測不寫準確率。
+AI 輔助採 [Playbook review and recovery](../../Playbooks/QA/playbook-contract.md#review-and-recovery)：AI 產的案例要對來源、看有沒有漏測或重複、步驟和資料對不對得上；自動化腳本要跑正反例對照。用 AI 當 judge 時，要先有人工核准的標籤、校準集和獨立保留測試集，記下誤報、漏報和限制；沒實測就別寫準確率。
 
-AI 非確定性測試另記模型／服務、prompt／資料／評測版本、K 次、每次與彙整判準、不變條件／允許變異、停止及額度上限。每次輸出與結果都保留；未知版本明示，不能挑最好結果或用後來 Pass 抹去 Fail。
+## AI 非確定性測試（Conditional）
+
+測到 LLM、生成式 AI 或有隨機性的功能再填；沒用到就寫原因。要記清楚模型／服務、prompt／資料／評測版本、跑幾次（K）、單次跟彙整判準、不變條件跟允許變異、什麼時候停、額度上限。每次輸出和結果都留著；版本不明就直說未知，別挑最好看的一次，也別用後來的 Pass 蓋掉 Fail。
+
+## Approval
+
+- Review outcome：`approved` / `changes-required` / `blocked`
+- Approved by：
+- Approved at：

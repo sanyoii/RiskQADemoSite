@@ -13,16 +13,16 @@ export default function TemplatesPage() {
       active="templates"
       title={{ en: "QA templates — QA Decision Desk", zh: "QA 範本 — QA 決策台" }}
       description={{
-        en: "Nine QA templates for reading and copying fields. They are not an approval system.",
-        zh: "九份 QA 範本，供閱讀與複製欄位，不是核准系統。",
+        en: "Nine QA templates (v0.4.0) with ShopLite checkout teaching examples for reading and copying fields. They are not an approval system.",
+        zh: "九份 QA 範本（v0.4.0），附 ShopLite 電商結帳模擬範例，供閱讀與複製欄位，不是核准系統。",
       }}
       heading={{ en: "QA templates", zh: "QA 範本" }}
-      eyebrow={{ en: "Nine reading copies", zh: "九份閱讀版" }}
+      eyebrow={{ en: "Nine reading copies · v0.4.0", zh: "九份閱讀版 · v0.4.0" }}
     >
       <p className="record-lead">
         <T
-          en="Each link opens the matching reading copy. English and Traditional Chinese stay in the same document pair."
-          zh="每條連結開啟對應的閱讀版。英文與繁體中文是同一份文件的兩個版本。"
+          en="Each link opens the matching v0.4.0 reading copy with the synthetic ShopLite checkout coupon example. English and Traditional Chinese stay in the same document pair."
+          zh="每條連結開啟對應的 v0.4.0 閱讀版，統一採用 ShopLite 電商結帳折扣碼模擬範例。英文與繁體中文是同一份文件的兩個版本。"
         />
       </p>
       <ol className="template-list">

@@ -79,9 +79,9 @@ The Fail Demo uses synthetic data to show a Test Case Fail, a demo S1, a new Run
 
 ## Core templates and where they go
 
-The nine Markdown templates are the canonical authoring library. The bilingual HTML library has **one index plus nine matching documents per language** (20 static pages total). Each document includes a blank form and a synthetic Order Book example. Start with [English examples](public/qa-templates/index.en.html) or [Traditional Chinese examples](public/qa-templates/index.html); each page links to its language counterpart. HTML is a reading and field-copying aid, not an editor, execution record or approval system. These are repository files; this update does not by itself publish them to the live site.
+The nine Markdown templates (`v0.4.0`) are the canonical authoring library. The bilingual HTML library has **one index plus nine matching documents per language** (20 static pages total). Each document includes a copyable blank form and a self-contained **ShopLite checkout synthetic example** (`SAVE100` coupon, double-click duplicate charge, and timeout retry). Start with [English examples](public/qa-templates/index.en.html) or [Traditional Chinese examples](public/qa-templates/index.html); each page links to its language counterpart. HTML is a reading and field-copying aid, not an editor, execution record or approval system.
 
-Use the table to move from an example to its canonical Markdown source and then the release-specific location. Copy completed records into the target repository and review them with that release version. Preserve historical Runs and the original FinMAS source. Prices, quantities and times in the Order Book example are disclosed teaching assumptions, not exchange rules or fresh execution evidence.
+Use the table to move from an example to its canonical Markdown source and then the release-specific location. Copy completed records into the target repository and review them with that release version. The ShopLite teaching example is intentionally separate from the main portfolio historical records (`cex-market-data-quality-lab`, `sanyoii.github.io`, and `/run-records/fail-demo/`).
 
 | Canonical Markdown template | English example | Traditional Chinese example | Repository location after use |
 |---|---|---|---|

@@ -1,16 +1,15 @@
 ---
 type: test-run-record
-templateVersion: 0.3.0
+templateVersion: 0.4.0
 status: running
 runId:
-repository:
-releaseTarget:
-fullSha:
+subjectRef:
+testedSha:
 branch:
 tester:
 reviewer:
-startedAt:
-endedAt:
+startedAt: # {{date}}T00:00:00+08:00
+endedAt: # {{date}}T00:00:00+08:00
 timezone: Asia/Taipei
 publicDisclosure: internal
 tags:
@@ -24,12 +23,12 @@ tags:
 
 ## Subject
 
+> Repo、版本號、`testedSha` 見 `00` 與 frontmatter，這邊只補這次執行的工作樹狀態與範圍。
+
 | Field | Value |
 |---|---|
-| Repository | |
-| Release／tag | |
+| Subject ref | （對應 `00` `requestId` 或 `case.json`） |
 | Branch | |
-| Full SHA | |
 | Worktree state | `clean` / `dirty` / `unknown` |
 | Tested scope | |
 | Excluded scope | |
@@ -56,9 +55,9 @@ tags:
 
 ## Attempt log
 
-| Event ID | Attempt | Started at | Ended at | Command／procedure | Exit code | Collected | Pass | Fail | Blocked | Skipped | Warning／retry reason | Artifact／hash |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| EVT-001 | 1 | | | | | | | | | | | |
+| Event ID | Attempt | Started–Ended | Command／procedure | Exit code | Collected | P/F/B/S | Warning／retry reason | Artifact／hash |
+|---|---|---|---|---|---|---|---|---|
+| EVT-001 | 1 | | | | | `0/0/0/0` | | |
 
 ## Case results
 
@@ -74,6 +73,9 @@ tags:
 |---|---|---|---|---|---|
 | | | | | `available` / `expired` / `unknown` | `yes` / `no` / `review-required` |
 
+- 截圖：紅框標出問題點、把帳號或個資遮掉，另外留一份沒畫框的原圖。
+- 改過視窗大小（viewport）或縮放比例時，操作後讀回實際數值確認，測完記得還原。
+
 ## Completion
 
 - Cleanup status：
@@ -81,14 +83,6 @@ tags:
 - Limitations：
 - Final run state：`Not Run` / `Skipped`（原因） / `Blocked` / `Pass` / `Fail`
 - Final state rationale：
-
-## Review
-
-- Evidence accessible：`yes` / `no` / `partial`
-- Subject and command reproducible：`yes` / `no` / `unknown`
-- Review outcome：`accepted` / `changes-required` / `blocked`
-- Reviewed at：
-
 
 ## Readiness, data and result basis
 
@@ -101,3 +95,10 @@ tags:
 Not Run＝未開始；Skipped＝明確決定不做並附理由；Blocked＝缺必要前提，可在產品操作前記錄，保留已觀察事實與恢復條件。Pass＝全部必要檢查點符合核定判準；Fail＝至少一項已確認偏差，並另列未完成部分。Fail 不自動等於產品缺陷，需區分 test／data／environment／product。
 
 完成率＝(Pass + Fail) / 本輪選定案例數；Blocked、Skipped、Not Run 不從分母偷偷刪掉，分母為 0 記 N/A。案例、資料列、工具與產品分開計數；保留中途增減範圍的原因。In Progress 只屬草稿，不新增 Incomplete 結果。
+
+## Review
+
+- Evidence accessible：`yes` / `no` / `partial`
+- Subject and command reproducible：`yes` / `no` / `unknown`
+- Review outcome：`accepted` / `changes-required` / `blocked`
+- Reviewed at：

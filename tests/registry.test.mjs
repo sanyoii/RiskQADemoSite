@@ -29,7 +29,7 @@ test("registry archive flags and the generated decision index stay on settled ri
   assert.ok(today);
   assert.ok(index.evaluatedOn <= today, `evaluatedOn ${index.evaluatedOn} is after ${today}`);
   assert.equal(catalog.risks.length, 6);
-  assert.equal(catalog.risks.filter(risk => risk.severity === "S1").length, 2);
+  assert.equal(catalog.risks.filter(risk => risk.riskLevel === "high").length, 2);
   assert.equal(catalog.risks.some(risk => risk.synthetic === true), false);
   for (const entry of registry.repositories) {
     const snapshot = JSON.parse(readFileSync(new URL(`../data/repos/${entry.snapshot}`, import.meta.url), "utf8"));
@@ -44,7 +44,7 @@ test("registry archive flags and the generated decision index stay on settled ri
     assert.equal(prepared.snapshotDigest.length, 64);
   }
   const portfolio = index.repositories.find(item => item.snapshot.repository.name === "sanyoii.github.io");
-  assert.equal(portfolio.risks.some(risk => risk.severity === "S2"), false);
+  assert.equal(portfolio.risks.some(risk => risk.riskLevel === "medium"), false);
   // Rebuild at the stamped Taipei noon so a later wall clock does not rewrite evaluatedOn.
   const regenerated = spawnSync(process.execPath, ["scripts/prepare-decision-data.mjs", "--now", `${index.evaluatedOn}T12:00:00+08:00`], {
     cwd: new URL("../", import.meta.url),

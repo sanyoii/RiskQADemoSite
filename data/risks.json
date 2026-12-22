@@ -3,7 +3,7 @@
     {
       "id": "RISK-approval-expired-cex",
       "repository": "cex-market-data-quality-lab",
-      "severity": "S1",
+      "riskLevel": "high",
       "title": { "zh": "核准過期", "en": "Approval expired" },
       "owner": "William",
       "handling": {
@@ -17,7 +17,7 @@
     {
       "id": "RISK-approval-expired-portfolio",
       "repository": "sanyoii.github.io",
-      "severity": "S1",
+      "riskLevel": "high",
       "title": { "zh": "核准過期", "en": "Approval expired" },
       "owner": "William",
       "handling": {
@@ -31,7 +31,7 @@
     {
       "id": "RISK-auth-orders-funds",
       "repository": "cex-market-data-quality-lab",
-      "severity": "S2",
+      "riskLevel": "medium",
       "title": { "zh": "已登入帳戶、下單與資金未測", "en": "Authenticated accounts, orders, and funds were not tested" },
       "owner": "William",
       "handling": {
@@ -45,7 +45,7 @@
     {
       "id": "RISK-deterministic",
       "repository": "cex-market-data-quality-lab",
-      "severity": "S3",
+      "riskLevel": "low",
       "title": { "zh": "決定性檢查證據已過期", "en": "Deterministic check evidence has expired" },
       "owner": "William",
       "handling": {
@@ -59,7 +59,7 @@
     {
       "id": "RISK-live",
       "repository": "cex-market-data-quality-lab",
-      "severity": "S3",
+      "riskLevel": "low",
       "title": { "zh": "即時檢查證據已過期", "en": "Live check evidence has expired" },
       "owner": "William",
       "handling": {
@@ -73,7 +73,7 @@
     {
       "id": "RISK-chromium",
       "repository": "sanyoii.github.io",
-      "severity": "S3",
+      "riskLevel": "low",
       "title": { "zh": "Chromium 檢查證據已過期", "en": "Chromium check evidence has expired" },
       "owner": "William",
       "handling": {

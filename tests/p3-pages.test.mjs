@@ -26,9 +26,9 @@ test("each repository lists EC-1 through EC-4, including approval validity, with
   }
 });
 
-test("risks sort S1 then S2 then S3, and an unset due date is the launch-date phrase", () => {
+test("risks sort high then medium then low, and an unset due date is the launch-date phrase", () => {
   const sorted = sortRisks(risks.risks);
-  assert.deepEqual(sorted.map((risk) => risk.severity), ["S1", "S1", "S2", "S3", "S3", "S3"]);
+  assert.deepEqual(sorted.map((risk) => risk.riskLevel), ["high", "high", "medium", "low", "low", "low"]);
   assert.equal(sorted[2].id, "RISK-auth-orders-funds");
   for (const risk of sorted) {
     assert.equal(risk.dueLabel.zh, "待上線日決定");
@@ -38,11 +38,12 @@ test("risks sort S1 then S2 then S3, and an unset due date is the launch-date ph
   assert.equal(sorted.some((risk) => /範例資料/.test(JSON.stringify(risk))), false);
 });
 
-test("load testing and non-Chromium browsers stay in the exclusion block without a severity", () => {
+test("load testing and non-Chromium browsers stay in the exclusion block without a risk level", () => {
   const items = exclusionScope(index.repositories);
   assert.ok(items.some((item) => /load|負載/i.test(`${item.en} ${item.zh}`)));
   assert.ok(items.some((item) => /Chromium/.test(item.en) && /以外/.test(item.zh)));
   for (const item of items) {
+    assert.equal(Object.hasOwn(item, "riskLevel"), false);
     assert.equal(Object.hasOwn(item, "severity"), false);
     assert.equal(/S1|S2|S3/.test(JSON.stringify(item)), false);
   }

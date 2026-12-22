@@ -1,6 +1,6 @@
 {
   "policyVersion": "3.0.0",
-  "evaluatedOn": "2026-10-29",
+  "evaluatedOn": "2026-12-22",
   "repositories": [
     {
       "snapshot": {
@@ -129,7 +129,7 @@
         {
           "id": "RISK-approval-expired-cex",
           "repository": "cex-market-data-quality-lab",
-          "severity": "S1",
+          "riskLevel": "high",
           "title": {
             "zh": "核准過期",
             "en": "Approval expired"
@@ -146,7 +146,7 @@
         {
           "id": "RISK-auth-orders-funds",
           "repository": "cex-market-data-quality-lab",
-          "severity": "S2",
+          "riskLevel": "medium",
           "title": {
             "zh": "已登入帳戶、下單與資金未測",
             "en": "Authenticated accounts, orders, and funds were not tested"
@@ -163,7 +163,7 @@
         {
           "id": "RISK-deterministic",
           "repository": "cex-market-data-quality-lab",
-          "severity": "S3",
+          "riskLevel": "low",
           "title": {
             "zh": "決定性檢查證據已過期",
             "en": "Deterministic check evidence has expired"
@@ -180,7 +180,7 @@
         {
           "id": "RISK-live",
           "repository": "cex-market-data-quality-lab",
-          "severity": "S3",
+          "riskLevel": "low",
           "title": {
             "zh": "即時檢查證據已過期",
             "en": "Live check evidence has expired"
@@ -218,8 +218,8 @@
             "code": "UNRESOLVED_S1",
             "path": "risks.RISK-approval-expired-cex",
             "title": {
-              "en": "Unresolved S1: RISK-approval-expired-cex",
-              "zh": "未解決的 S1：RISK-approval-expired-cex"
+              "en": "Unresolved high risk: RISK-approval-expired-cex",
+              "zh": "未解決的高風險：RISK-approval-expired-cex"
             },
             "action": {
               "zh": "封存展示，本次不重新核准，改版上線後重測",
@@ -516,7 +516,7 @@
         {
           "id": "RISK-approval-expired-portfolio",
           "repository": "sanyoii.github.io",
-          "severity": "S1",
+          "riskLevel": "high",
           "title": {
             "zh": "核准過期",
             "en": "Approval expired"
@@ -533,7 +533,7 @@
         {
           "id": "RISK-chromium",
           "repository": "sanyoii.github.io",
-          "severity": "S3",
+          "riskLevel": "low",
           "title": {
             "zh": "Chromium 檢查證據已過期",
             "en": "Chromium check evidence has expired"
@@ -571,8 +571,8 @@
             "code": "UNRESOLVED_S1",
             "path": "risks.RISK-approval-expired-portfolio",
             "title": {
-              "en": "Unresolved S1: RISK-approval-expired-portfolio",
-              "zh": "未解決的 S1：RISK-approval-expired-portfolio"
+              "en": "Unresolved high risk: RISK-approval-expired-portfolio",
+              "zh": "未解決的高風險：RISK-approval-expired-portfolio"
             },
             "action": {
               "zh": "封存展示，本次不重新核准，改版上線後重測",

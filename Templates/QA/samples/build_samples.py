@@ -1,4 +1,4 @@
-"""Build static, offline QA templates with explicitly synthetic teaching examples."""
+"""Build static, offline QA templates (v0.4.0) with the ShopLite synthetic checkout example."""
 from pathlib import Path
 from html import escape
 import json
@@ -20,235 +20,841 @@ FILES = [
     ('quality-report.html', '07 Release Quality Summary'),
     ('dashboard-status-contract.html', '08 Dashboard Status Contract'),
 ]
+
 CSS = r'''
 :root{--nav:#0f172a;--ink:#263447;--muted:#58677b;--blue:#2456be;--line:#dce3ec;--paper:#f8fafc;--wash:#eef4ff;--warn:#805000}
-*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft JhengHei",sans-serif}a{color:var(--blue);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a66013;outline-offset:4px}.skip{position:absolute;top:-70px;left:18px;background:white;padding:10px;z-index:10}.skip:focus{top:10px}.sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:var(--nav);padding:28px 20px;color:#dbe4f0;overflow-y:auto}.sidebar strong{display:block;color:white;font-size:18px;margin-bottom:20px}.sidebar a{display:block;color:#dbe4f0;text-decoration:none;padding:8px 0;font-size:14px;line-height:1.6}.sidebar a[aria-current=page]{color:white;font-weight:700}.sidebar p{font-size:12px;color:#bac8da;border-top:1px solid #344155;padding-top:18px;margin-top:24px}.mobile-nav{display:none}main{margin-left:238px;max-width:1340px;padding:36px 44px 50px;min-width:0}h1,h2,h3{color:#0f172a;line-height:1.45}h1{font-size:32px;margin:0 0 10px;letter-spacing:-.02em}h2{font-size:24px;margin:0 0 18px;padding-left:12px;border-left:5px solid var(--blue)}h3{font-size:18px;margin:26px 0 10px}p{margin:0 0 14px}section{margin-top:42px}header p,.muted{font-size:14px;color:var(--muted)}.eyebrow{color:var(--blue);font-size:13px;font-weight:700;margin-bottom:8px;letter-spacing:.05em}.intro{background:var(--wash);border:1px solid #c7d8f5;padding:18px 22px;border-radius:6px}.notice{border-left:3px solid #c78b28;background:#fff5e4;padding:12px 16px;color:var(--warn);font-size:14px;margin-top:20px}.notice p:last-child,.intro p:last-child{margin-bottom:0}.actions{display:flex;gap:12px 22px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:14px}button{font:inherit;background:white;color:#223b67;border:1px solid #8c9aaf;padding:7px 13px;border-radius:4px;cursor:pointer}.label{font-size:12px;color:var(--muted);background:#e9eef5;padding:3px 7px;border-radius:3px;margin-left:6px;white-space:nowrap}.panel{background:white;border:1px solid var(--line);padding:20px 22px;border-radius:6px;margin:16px 0}.panel h3:first-child{margin-top:0}.steps{padding-left:24px}.steps li{padding-left:4px;margin:9px 0}.flow{font:14px/1.9 Consolas,"Microsoft JhengHei",monospace;white-space:pre-wrap;background:white;border-left:3px solid #9db6dd;padding:15px 18px;overflow-wrap:anywhere}pre.template{font:14px/1.85 Consolas,"Microsoft JhengHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--line);padding:20px;border-radius:6px;margin:16px 0}.small{font-size:13px;color:var(--muted)}table{border-collapse:collapse;width:100%;table-layout:fixed;background:white;font-size:14px;line-height:1.7;margin:14px 0 22px}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#e7edfb;color:#18365b;font-weight:600}th:first-child{width:22%}td:first-child{font-weight:600}p,li,a,td,th,h1,h2,h3{overflow-wrap:anywhere}ul{padding-left:23px}li{margin:6px 0}.summary{border-left:4px solid #9c3b30;background:#fff2ef;padding:14px 18px}.kicker{color:var(--muted);font-size:13px}footer{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:12px;color:var(--muted)}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft JhengHei",sans-serif}a{color:var(--blue);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a66013;outline-offset:4px}.skip{position:absolute;top:-70px;left:18px;background:white;padding:10px;z-index:10}.skip:focus{top:10px}.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:var(--nav);padding:28px 20px;color:#dbe4f0;overflow-y:auto}.sidebar strong{display:block;color:white;font-size:18px;margin-bottom:20px}.sidebar a{display:block;color:#dbe4f0;text-decoration:none;padding:7px 0;font-size:14px;line-height:1.55}.sidebar a[aria-current=page]{color:white;font-weight:700}.sidebar p{font-size:12px;color:#bac8da;border-top:1px solid #344155;padding-top:18px;margin-top:24px}.mobile-nav{display:none}main{margin-left:252px;max-width:1360px;padding:36px 44px 50px;min-width:0}h1,h2,h3{color:#0f172a;line-height:1.45}h1{font-size:32px;margin:0 0 10px;letter-spacing:-.02em}h2{font-size:24px;margin:0 0 18px;padding-left:12px;border-left:5px solid var(--blue)}h3{font-size:18px;margin:26px 0 10px}p{margin:0 0 14px}section{margin-top:42px}header p,.muted{font-size:14px;color:var(--muted)}.eyebrow{color:var(--blue);font-size:13px;font-weight:700;margin-bottom:8px;letter-spacing:.05em}.intro{background:var(--wash);border:1px solid #c7d8f5;padding:18px 22px;border-radius:6px}.notice{border-left:3px solid #c78b28;background:#fff5e4;padding:12px 16px;color:var(--warn);font-size:14px;margin-top:20px}.notice p:last-child,.intro p:last-child{margin-bottom:0}.actions{display:flex;gap:12px 22px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:14px}button{font:inherit;background:white;color:#223b67;border:1px solid #8c9aaf;padding:7px 13px;border-radius:4px;cursor:pointer}button:hover{background:#eef4ff}.blank-bar{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}.blank-bar p{margin:0;flex:1 1 320px}.copy-btn{font-size:13px;font-weight:600;padding:6px 12px;background:#eef4ff;border-color:#2456be;color:#1d4291;white-space:nowrap}.label{font-size:12px;color:var(--muted);background:#e9eef5;padding:3px 7px;border-radius:3px;margin-left:6px;white-space:nowrap}.panel{background:white;border:1px solid var(--line);padding:20px 22px;border-radius:6px;margin:16px 0}.panel h3:first-child{margin-top:0}.steps{padding-left:24px}.steps li{padding-left:4px;margin:9px 0}.flow{font:14px/1.9 Consolas,"Microsoft JhengHei",monospace;white-space:pre-wrap;background:white;border-left:3px solid #9db6dd;padding:15px 18px;overflow-wrap:anywhere}pre.template{font:14px/1.75 Consolas,"Microsoft JhengHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--line);padding:20px;border-radius:6px;margin:8px 0 16px}.small{font-size:13px;color:var(--muted)}table{border-collapse:collapse;width:100%;table-layout:fixed;background:white;font-size:14px;line-height:1.68;margin:14px 0 22px}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#e7edfb;color:#18365b;font-weight:600}th:first-child{width:22%}td:first-child{font-weight:600}p,li,a,td,th,h1,h2,h3{overflow-wrap:anywhere}ul{padding-left:23px}li{margin:6px 0}.summary{border-left:4px solid #9c3b30;background:#fff2ef;padding:14px 18px}.kicker{color:var(--muted);font-size:13px}footer{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;font-size:12px;color:var(--muted)}
 @media(max-width:800px){.sidebar{display:none}.mobile-nav{display:block;background:var(--nav);padding:12px 18px;color:white}.mobile-nav summary{cursor:pointer;min-height:32px}.mobile-nav nav{padding-top:12px}.mobile-nav a{display:block;color:#dbe4f0;padding:8px 0;font-size:14px}main{margin:0;padding:25px 18px 36px;max-width:none}h1{font-size:28px}h2{font-size:22px}section{margin-top:34px}.intro,.panel{padding:16px}.responsive,.responsive tbody,.responsive tr,.responsive td{display:block;width:100%}.responsive thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.responsive tr{border:1px solid var(--line);margin-bottom:12px;padding:10px 13px;background:white}.responsive td{border:0;padding:6px 0}.responsive td[data-label]::before{content:attr(data-label)"：";display:block;font-weight:600;color:#18365b}pre.template{font-size:13px;padding:15px}.label{white-space:normal}}
 @page{size:A4;margin:15mm}
-@media print{html{scroll-padding-top:0}body{background:white;color:#111827;font-size:10pt;line-height:1.6}.sidebar,.mobile-nav,.skip,.actions{display:none!important}main{margin:0;padding:0;max-width:none}h1{font-size:23pt}h2{font-size:15pt;break-after:avoid;margin-bottom:3mm}h3{font-size:11pt;break-after:avoid;margin:4mm 0 2mm}section{margin-top:7mm}p{margin-bottom:2mm;orphans:3;widows:3}.notice,.intro,.panel,.summary{padding:3mm 4mm}.notice,.intro,.summary{break-inside:avoid}.panel{border-radius:0}.eyebrow,.kicker,.small,header p{font-size:8pt}table{font-size:8.5pt;line-height:1.55;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid}th,td{padding:2mm 2.5mm}pre.template,.flow{font-size:8.5pt;line-height:1.6;padding:3mm;white-space:pre-wrap}.template{break-inside:auto}.steps li{margin:2mm 0}a{color:#18365b}footer{font-size:8pt;margin-top:5mm}.label{font-size:7.5pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{html{scroll-padding-top:0}body{background:white;color:#111827;font-size:10pt;line-height:1.6}.sidebar,.mobile-nav,.skip,.actions,.copy-btn{display:none!important}main{margin:0;padding:0;max-width:none}h1{font-size:23pt}h2{font-size:15pt;break-after:avoid;margin-bottom:3mm}h3{font-size:11pt;break-after:avoid;margin:4mm 0 2mm}section{margin-top:7mm}p{margin-bottom:2mm;orphans:3;widows:3}.notice,.intro,.panel,.summary{padding:3mm 4mm}.notice,.intro,.summary{break-inside:avoid}.panel{border-radius:0}.eyebrow,.kicker,.small,header p{font-size:8pt}table{font-size:8.5pt;line-height:1.55;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid}th,td{padding:2mm 2.5mm}pre.template,.flow{font-size:8.5pt;line-height:1.6;padding:3mm;white-space:pre-wrap}.template{break-inside:auto}.steps li{margin:2mm 0}a{color:#18365b}footer{font-size:8pt;margin-top:5mm}.label{font-size:7.5pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 '''
 
-NOTICE = '<div class="notice"><strong>Order Book 合成教學情境，非真實交易所實測。</strong>沿用本站 Fail Demo 的序號覆寫案例；價格、數量與時間是教學補充設定。Run、缺陷及證據名稱均為合成示例，沒有真實產品操作、證據附件或客戶核准。</div>'
+NOTICE = '<div class="notice"><strong>本區為 ShopLite 教學模擬範例，所有帳號、訂單與金額皆為虛構。</strong></div>'
+COPY_JS = "var b=this,p=b.parentElement.nextElementSibling,t=b.textContent;navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(function(){b.textContent=b.dataset.copied;setTimeout(function(){b.textContent=t},1800)})"
+
 
 def table(headers, rows):
-    return '<table class="responsive"><thead><tr>'+''.join('<th scope="col">'+escape(x)+'</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td data-label="'+escape(headers[i])+'">'+v+'</td>' for i,v in enumerate(row))+'</tr>' for row in rows)+'</tbody></table>'
+    return (
+        '<table class="responsive"><thead><tr>'
+        + ''.join('<th scope="col">' + escape(x) + '</th>' for x in headers)
+        + '</tr></thead><tbody>'
+        + ''.join(
+            '<tr>'
+            + ''.join('<td data-label="' + escape(headers[i]) + '">' + v + '</td>' for i, v in enumerate(row))
+            + '</tr>'
+            for row in rows
+        )
+        + '</tbody></table>'
+    )
+
 
 def section(id, title, content):
     return f'<section id="{id}" aria-labelledby="{id}-title"><h2 id="{id}-title">{title}</h2>{content}</section>'
 
+
 def blank(text):
-    return '<p class="small">〔必填〕每案都要有；〔條件式〕適用時必填，不適用寫原因。複製下方文字到案件文件後替換方括號內容。本頁為靜態範本，沒有編輯或儲存功能。</p><pre class="template">'+escape(text.strip())+'</pre>'
+    return (
+        '<div class="blank-bar">'
+        '<p class="small">〔必填〕每案都要填；〔條件式〕適用時才填，不適用寫原因。點右上角按鈕複製後，把方括號換成你的案件內容。</p>'
+        f'<button type="button" class="copy-btn" data-copied="已複製" onclick="{COPY_JS}">一鍵複製空白範本</button>'
+        '</div>'
+        '<pre class="template">' + escape(text.strip()) + '</pre>'
+    )
+
 
 def page(file, title, subtitle, body, local_nav):
-    nav=''.join('<a href="'+f+'"'+(' aria-current="page"' if f==file else '')+'>'+t+'</a>' for f,t in FILES)
-    links=''.join('<a href="#'+i+'">'+t+'</a>' for i,t in local_nav)
+    nav = ''.join(
+        '<a href="' + f + '"' + (' aria-current="page"' if f == file else '') + '>' + t + '</a>'
+        for f, t in FILES
+    )
+    links = ''.join('<a href="#' + i + '">' + t + '</a>' for i, t in local_nav)
     return f'''<!doctype html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{escape(title)} · QA 範本示例</title><style>{CSS}</style></head>
-<body><a class="skip" href="#main">跳到正文</a><aside class="sidebar" aria-label="文件導覽"><strong>QA 文件範本</strong><nav aria-label="文件">{nav}</nav><p>本頁內容</p><nav aria-label="章節">{links}</nav><p>範本與合成示例 v1.3<br>2026 年 10 月 26 日<br>可離線閱讀與列印</p></aside><details class="mobile-nav"><summary>目錄與相關文件</summary><nav>{nav}{links}</nav></details><main id="main"><header><p class="eyebrow">QA TEMPLATE / SAMPLE</p><h1>{escape(title)}</h1><p>{escape(subtitle)}</p><div class="actions"><a class="language-switch" lang="en" hreflang="en" href="{file.replace(".html", ".en.html")}">English</a><a href="#blank">查看空白範本</a><a href="#sample">查看填寫示例</a><button type="button" onclick="window.print()">列印／另存 PDF</button></div></header>{NOTICE}{body}<footer>QA 範本示例 v1.3 · 合成教學資料 · 尚未作為任何客戶的核定規格或實測結果。本組中英文共 20 份 HTML，請保留同一資料夾與相對連結。</footer></main></body></html>'''
-
-spec_blank='〔必填〕Spec ID／版本：[ ]\u3000文件狀態：[草稿／待審閱／已核定]\n〔必填〕產品／本輪版本／負責人：[ ]\n〔必填〕目的、範圍、不測範圍：[ ]\n〔必填〕需求與判準表：REQ ID｜來源／版本｜規則｜確認狀態／人員／日期\n〔必填〕風險表：RISK ID｜失效模式｜影響｜可能性｜偵測難度｜依據\n〔必填〕追溯表：REQ ↔ RISK ↔ Scenario ↔ Case／版本 ↔ Run ↔ Defect\n〔必填〕問題清單：Q ID｜問題｜責任人｜影響 ID｜答案來源／日期｜新判準版本\n〔必填〕執行關卡：版本、角色、資料、判準、隔離、額度、停止與證據安排\n〔必填〕授權：允許帳號／操作、AI 可讀資料、遮蔽、保存位置／期限、清理範圍\n〔必填〕覆核：設計與結果的覆核者、方法、來源與未完成限制\n〔必填〕缺陷：Severity 定義、裁定責任、狀態流程、重測與回歸選取方式\n〔必填〕結束條件：關鍵路徑證據；未解決 S1／S2 處置；追溯缺口解釋\n〔必填〕修訂：原因｜舊／新版本｜受影響項目｜重新評估與重測安排\n〔條件式〕AI 測試：模型／提示詞／資料版本、K 次、允許變異、校準及覆核\n〔條件式〕資料契約：DC ID／版本／確認狀態；來源、期間、as-of 規則、單位、公式、缺值／零值、捨入與容差\n執行結果引用另存 Run；此處不預填實際結果。'
-
-scenario_blank='〔必填〕Scenario ID／版本：[ ]\n〔必填〕標題與情境目標：[使用者在什麼條件下，要完成什麼事]\n〔必填〕需求／判準版本：[REQ ID、來源與確認狀態]\n〔必填〕風險 ID：[失效模式與影響]\n〔必填〕角色、起始狀態、操作與結束狀態：[ ]\n〔必填〕開始條件／依賴：[ ]\n〔必填〕範圍／排除：[ ]\n〔必填〕案例表：Case ID／版本｜目的｜資料分區／邊界｜Priority｜自動化適合度\n〔必填〕每筆案例獨立判定；不同輸入條件不合併一個結果。\n〔必填〕待確認問題／影響項目：[ ]\n〔條件式〕Scenario 預設 Priority：[ ]；案例可覆寫並附依據\n〔條件式〕資料與操作清理：[ ]\n〔必填〕追溯：Case → 各次 Run → Defect；Scenario 不預填整體 Pass。'
-
-case_blank='〔必填〕Case ID／版本：[ ]\u3000標題／目的：[ ]\n〔必填〕Scenario／需求／風險 ID：[ ]\n〔必填〕判準來源與版本／確認狀態：[ ]\n〔必填〕案例 Priority／依據：[ ]（可覆寫 Scenario 預設）\n〔必填〕自動化適合度：[可自動化／部分自動化／人工]；理由與人工檢查點：[ ]\n〔必填〕自動化實作狀態／腳本引用：[未實作／阻塞／已建立；引用]\n〔條件式〕Preconditions：[帳號、角色、環境、前置狀態與依賴]\n〔條件式〕Test Data：[具體值／資料集版本、資料列 ID、等價類／邊界]\n〔必填〕Steps／Expected：S1 操作 → CP1；S2 操作 → CP2；逐一列明\n〔條件式〕等待／停止：[可觀察條件、時限、重試與額度上限]\n〔條件式〕資料契約引用：[DC ID／版本／條款連結]；本案輸入、衍生預期值：[ ]\n〔條件式〕AI 設計：[資料、模型、提示詞、評估版本、K、允許變異、逐次及彙整判準]\n〔條件式〕Postconditions／Cleanup：[留下什麼、如何在授權內還原]\n〔必填〕證據要求：[原始輸入／輸出、操作／事件識別、時間、位置]\n〔必填〕審閱狀態與待確認問題：[ ]\nActual Result 與執行狀態另存 Run Log；本頁只保留相關紀錄連結。'
-
-bug_blank='〔必填〕Defect ID／標題：[觸發條件＋觀察到的影響]\n〔必填〕版本／環境／時間／回報人：[ ]\n〔必填〕QA 建議 Severity：[S1／S2／S3／S4]；影響依據：[ ]\n〔必填〕委託方裁定：[待裁定／等級、依據、裁定人、日期]\n〔條件式〕修復 Priority：[獨立填寫，待委託方決定]\n〔必填〕追溯：需求／判準版本、風險、Scenario、Case／版本、Run、資料列、失敗 Step／CP\n〔必填〕Preconditions／Test Data：[ ]\n〔必填〕重現步驟：[編號；最少但完整]\n〔必填〕Expected Result／來源：[ ]\n〔必填〕Actual Result：[可觀察差異，不只寫 Fail]\n〔必填〕影響／已知範圍／重現率：[成功重現次數／實際嘗試次數]\n〔必填〕Evidence：[原始檔位置／時間／必要遮蔽，不能只給摘要]\n〔必填〕成因：[product／test／environment／data／unknown；沒有證據不猜]\n〔必填〕缺陷狀態／負責人／下一步：[ ]\n〔條件式〕修正版本、重測 Run、回歸範圍與風險依據：[ ]\n〔條件式〕延期接受：[有權人、理由、剩餘風險、責任人、重評日期]\n整輪結果與結束條件判定另見品質報告；本缺陷只引用相關 Run 與證據。'
-
-run_blank='Run 空白欄位（執行前先做就緒檢查）\nRun ID／案例版本／資料列／嘗試編號：[ ]\n環境／產品版本／時間與時區／執行人：[ ]\n就緒檢查與核定判準：[ ]\n實際模型／提示詞／資料版本：[適用時填寫]\nStep／CP → Actual Result → Status → Evidence：[ ]\n操作／事件識別／Defect ID／失敗步驟：[ ]\nRun Status：[Not Run／Pass／Fail／Blocked／Skipped]\n未完成部分、阻塞原因與恢復條件：[ ]\nIn Progress 僅為工作草稿；不作封存結果。\n實際使用的資料契約 ID／版本：[ ]\n實際資料快照 ID、as-of／時區、擷取時間：[ ]'
-
-quality_blank='〔必填〕報告 ID／版本、本輪範圍、產品版本／環境、截止時間：[ ]\n〔必填〕引用的 Spec／Case／Run／Defect／資料契約版本：[ ]\n〔必填〕已知問題：[缺陷 ID、影響、未解決等級、處置與風險接受依據]\n〔必填〕執行完整性：[選定範圍、實際完成、Blocked／Skipped／Not Run 及原因]\n〔必填〕結束條件判定：[逐項條件、證據、未達項與有權人的決定]\n〔必填〕未測部分：[案例、風險、原因與後續責任]\n〔必填〕覆核與限制：[誰覆核什麼、依據、尚未完成項]\n總結論由上述內容推導，不另獨立填寫；測試結束與批准上線分開。'
-
-spec_body=section('purpose','這份文件回答什麼','<div class="intro"><p>定義 Order Book 的更新規則、測試範圍及可追溯的判準。這組示例聚焦舊序號更新覆寫最新狀態的問題，來源是本站 Fail Demo 的合成案例。</p></div>')
-spec_body+=section('blank','空白範本',blank(spec_blank))
-spec_body+=section('sample','填寫示例：Order Book 更新順序','<div class="panel" id="DEMO-SPEC-MDQ"><h3>DEMO-SPEC-MDQ · v1.2</h3><p>目的：驗證連續更新、拒絕舊序號及重新連線後載入快照。範圍是隔離的合成行情狀態；不含真實交易所協定、下單、成交、資產或壓力測試。</p><p>環境名稱：DEMO-BOOK／build-demo-1；沒有真實端點。文件狀態：教學草稿。案例 ID 與 104→103 失敗沿用 app/run-records/fail-demo/page.tsx；本頁新增的資料契約只供教學，未經產品方核定。</p></div>'+table(['需求／判準','合成規則','來源／狀態'],[
- ('<span id="DEMO-REQ-NEXT">DEMO-REQ-NEXT</span>','current=104，incoming=105 時，套用本次更新並保留新序號。','TC-MDQ-016 的連續更新情境；具體數值為教學設定。'),
- ('<span id="DEMO-REQ-STALE">DEMO-REQ-STALE</span>','current=104，incoming=103 時拒絕舊事件，序號及整份 Order Book 保持原值。','TC-MDQ-017；104／103 沿用本站 Fail Demo。'),
- ('<span id="DEMO-REQ-RECONNECT">DEMO-REQ-RECONNECT</span>','重新連線後用指定的最新完整快照取代舊狀態。','TC-MDQ-018；快照 106 及價格、數量為教學補充。')]))
-spec_body+=section('contract','共用資料契約','<div class="panel" id="DEMO-DC-MDQ"><h3>DEMO-DC-MDQ · v1.0</h3><p>資料集 DEMO-BOOK-DATA-v1，僅含下列自足的合成資料。交易對 DEMO-BASE/QUOTE：價格單位 QUOTE／BASE，數量單位 BASE。這套簡化規則不代表任何交易所的 sequence range 或 WebSocket 協定。</p></div>'+table(['條款','定義'],[
- ('C1 快照與事件','基準 SNAP-104：sequence=104，bids=[[100,2]]，asks=[[101,3]]。E-105：sequence=105，將價格 100 的 bid 數量更新為 4。E-103：sequence=103，企圖將同一 bid 數量更新為 9。重連 SNAP-106：sequence=106，bids=[[100,5]]，asks=[[101,6]]。每案從獨立 SNAP-104 開始，前案不得污染後案。'),
- ('C2 判定與容差','連續更新後預期 sequence=105、bid 100×4、ask 101×3。舊事件後預期 sequence=104、bid 100×2、ask 101×3，完整狀態須不變。重連後預期完整 SNAP-106。sequence 為整數；本資料的價格、數量用精確十進位值比較，絕對容差 0，不捨入。零數量刪價位、缺值、相同序號及序號跳號均未定義，須另確認，不能把缺值當零。'),
- ('C3 時間與觀察','以每案事件處理完成的確認點比較前後狀態；重連以完整快照套用完成為確認點。此同步教學情境沒有產品延遲 SLA，不沿用原案例的 30 秒等待。記錄來源 as-of、擷取時間及時區；sequence 決定順序，牆鐘時間不取代序號。缺少完成訊號或可觀察狀態時先記 Blocked，不能憑等待秒數推定 Pass／Fail。'),
- ('C4 證據與停止','保存事件識別、輸入、前後完整狀態與確認點。前提有效且狀態違反 C2 時記 Fail；無法準備隔離快照或觀察狀態時記 Blocked。已確認的失敗保留，不被其他阻塞蓋過。發現舊資料覆寫後停止該案例，保留快照；其餘案例僅在獨立隔離資料中執行。')]))
-spec_body+=section('risk','風險與追溯',table(['需求／風險','情境／案例','結果入口'],[
- ('DEMO-REQ-STALE／<span id="RISK-OB-SEQ">RISK-OB-SEQ</span>：舊行情覆寫最新狀態，可能影響下游報價判斷。可能性與偵測難度：Unknown。','<a href="test-scenario-template.html#DEMO-SC-BOOK">DEMO-SC-BOOK</a> → <a href="test-case-template.html#TC-MDQ-017">TC-MDQ-017 v1.2</a>','<a href="run-log.html#DEMO-RUN-FAIL-001">DEMO-RUN-FAIL-001</a> → <a href="bug-report-template.html#DEF-MDQ-004">DEF-MDQ-004</a>（均合成）'),
- ('DEMO-REQ-NEXT／RISK-OB-SEQ','DEMO-SC-BOOK → <a href="test-case-template.html#TC-MDQ-016">TC-MDQ-016 v1.2</a>','<a href="run-log.html#coverage">同輪逐案紀錄</a>'),
- ('DEMO-REQ-RECONNECT／RISK-OB-SEQ','DEMO-SC-BOOK → <a href="test-case-template.html#TC-MDQ-018">TC-MDQ-018 v1.2</a>','<a href="run-log.html#coverage">同輪逐案紀錄</a>')]))
-spec_body+=section('questions','問題與版本影響',table(['問題／責任','受影響項目','恢復條件'],[
- ('<span id="DEMO-Q-SEQ">DEMO-Q-SEQ</span>：實際 feed 的序號、重連與完成訊號規則為何？產品／行情介接窗口確認。','三筆需求、DC C1～C3、三案及相關 Run；真實規則 Unknown。','取得官方規格與版本後修訂判準，列出差異，重評受影響案例並新增 Run；舊 Run 保留原版本。'),
- ('DEMO-Q-DATA：哪些輸入可交給 AI，證據存多久、由誰清理？資料窗口確認。','外部 AI 擷取、保存與清理；本示例不呼叫 AI 或真實服務。','確認允許資料類別、遮蔽、模型／服務、保存位置與期限；未確認前不外傳或清理。')])+ '<p>覆核分歧時保留雙方結論及原始依據，由指定責任人重查；受影響判定暫不升為 Ready。AI 誤判先保存輸入、模型／提示詞與評估版本，人工重新標記並檢查受影響範圍，再用保留驗證集重評。</p>')
-spec_body+=section('gates','執行、覆核與結束條件','<h3>執行前</h3><p>逐案確認版本、隔離 fixture、事件輸入、完成訊號、判準、資料讀取權限、操作上限及證據安排。必要條件不足時不開始產品操作，選定案例記 Blocked。</p><h3>覆核</h3><p>設計覆核對照來源與案例；結果覆核先看原始輸入輸出，再比較結論。同一模型換角色不算獨立覆核。本套只有合成填寫示例，無真人核准或產品執行。</p><h3>三項結束條件</h3><ol class="steps"><li>關鍵路徑完成必要步驟及檢查點，有當前版本／環境的有效證據。</li><li>沒有未解決 S1；S2 已修復並完成必要重測／回歸，或有權人明確接受延期並記理由、責任人、重評日期。</li><li>追溯表沒有未解釋缺口。</li></ol><p>測試結束、符合結束條件與批准上線分開。各項結果見 <a href="quality-report.html#sample">品質報告</a>。</p>')
-
-scenario_body=section('purpose','這份文件回答什麼','<div class="intro"><p>同一行情流程拆成三個可獨立判定的條件：連續更新、舊事件、重連快照。Scenario 保存範圍與選取理由，執行結果另存 Run。</p></div>')
-scenario_body+=section('blank','空白範本',blank(scenario_blank))
-scenario_body+=section('sample','填寫示例','<div class="panel" id="DEMO-SC-BOOK"><h3>DEMO-SC-BOOK · v1.2｜維持 Order Book 的最新狀態</h3><p>角色：合成行情消費端。起始狀態：SNAP-104。分別送入下一筆事件、舊事件，或重連後快照；各案獨立還原起始狀態。</p><p>需求：DEMO-REQ-NEXT／STALE／RECONNECT；風險 <a href="test-spec-template.html#RISK-OB-SEQ">RISK-OB-SEQ</a>；資料契約 <a href="test-spec-template.html#DEMO-DC-MDQ">DEMO-DC-MDQ v1.0</a>。Scenario 預設 P1；案例可依風險覆寫，Severity 另於缺陷記錄。</p></div>'+table(['案例／目的','資料分區','優先與自動化'],[
- ('<a href="test-case-template.html#TC-MDQ-016">TC-MDQ-016 v1.2</a>：連續更新','104 → 105；正常順序。','P0，覆寫 P1，影響行情基本正確性；可自動化，本文未提供可執行腳本。'),
- ('<a href="test-case-template.html#TC-MDQ-017">TC-MDQ-017 v1.2</a>：拒絕舊事件','104 收到 103；負向順序代表值。','P0，覆寫 P1，防止狀態倒退；可自動化，本文未提供可執行腳本。'),
- ('<a href="test-case-template.html#TC-MDQ-018">TC-MDQ-018 v1.2</a>：重連恢復','104 → 完整快照 106；狀態轉移。','P1；可自動化，需明確的快照套用完成訊號。')]))
-scenario_body+=section('boundaries','資料與邊界','<p>只用 103／104／105 說明舊值、基準與下一值；尚未測相同序號、跳號、亂序緩衝、零數量、缺值與斷線中事件。這三案不能宣稱完整覆蓋行情協定。</p><p>實案先解決 <a href="test-spec-template.html#DEMO-Q-SEQ">DEMO-Q-SEQ</a>。若規則或可觀察條件不足，受影響案例先記 Blocked；規則改版則更新案例版本並新增 Run。</p>')
-scenario_body+=section('trace','執行追溯','<p>每案的步驟與預期見 <a href="test-case-template.html#sample">Test Case</a>；逐案合成結果見 <a href="run-log.html#coverage">Run Log</a>；已知問題見 <a href="bug-report-template.html#DEF-MDQ-004">DEF-MDQ-004</a>。</p>')
-
-case_body=section('purpose','這份文件回答什麼','<div class="intro"><p>案例定義資料、操作與檢查點；每次執行另留 Run。本頁的 v1.2 是教學文件版本，沒有改寫本站原有 Run 或真實產品案例。</p></div>')
-case_body+=section('blank','空白範本',blank(case_blank))
-case_body+=section('sample','完整案例：拒絕舊序號','<div class="panel" id="TC-MDQ-017"><h3>TC-MDQ-017 · v1.2｜Rejects a stale-sequence market-data update</h3><p>追溯：<a href="test-spec-template.html#DEMO-REQ-STALE">DEMO-REQ-STALE</a> ↔ <a href="test-spec-template.html#RISK-OB-SEQ">RISK-OB-SEQ</a> ↔ <a href="test-scenario-template.html#DEMO-SC-BOOK">DEMO-SC-BOOK</a>。Priority P0，依據為舊行情覆寫的影響。</p><p>自動化適合度：可自動化，序號與完整快照可確定性比較。本文實作狀態：未提供執行腳本；站內合成 log 也不代表真實執行。</p></div>'+table(['項目','內容'],[
- ('Preconditions','獨立 DEMO-BOOK／build-demo-1；載入 SNAP-104，沒有背景行情來源。完成訊號與狀態擷取可用。'),
- ('Test Data','DEMO-BOOK-DATA-v1／STALE-103：current=104，bid 100×2，ask 101×3；E-103 企圖把 bid 100 的數量改為 9。'),
- ('Oracle','<a href="test-spec-template.html#DEMO-DC-MDQ">DEMO-DC-MDQ v1.0 C1～C4</a>。預期拒絕 E-103；sequence=104，bid 100×2，ask 101×3，整份狀態不變。'),
- ('等待／停止','事件處理完成後讀回，不設定未核定的產品 SLA。缺完成訊號或快照為 Blocked；已確認舊事件被接受或狀態改變為 Fail，保存資料後停止該案。'),
- ('AI','本案用確定性比較，模型／提示詞／K 不適用。若 AI 協助整理證據，須保存輸入及版本、人工對照原始結果；不讓 AI 改寫 Pass／Fail 判準。')])+table(['Step','操作','Expected／檢查點'],[
- ('S1','載入獨立 SNAP-104，保存基準快照與時間。','CP1：sequence=104、bid 100×2、ask 101×3；前提不符先停止。'),
- ('S2','只注入 E-103 一次，保存事件識別及完成訊號。','CP2：事件被拒絕，不套用任何更新。'),
- ('S3','讀回完整 Order Book，逐項比較基準。','CP3：sequence 仍為 104，bids／asks 完全相同，容差 0。')])+ '<p>Cleanup：保存前後快照後在隔離 fixture 還原；任何真實資料刪除另須授權。設計狀態：合成教學假設，實案規格與審閱待確認。</p>')
-case_body+=section('other-cases','其他獨立案例','<div class="panel" id="TC-MDQ-016"><h3>TC-MDQ-016 · v1.2｜接受連續遞增更新</h3><p>目的：驗證下一序號可套用。來源 DEMO-REQ-NEXT；Scenario DEMO-SC-BOOK；風險 RISK-OB-SEQ；P0，可自動化，本文未提供執行腳本。資料 DEMO-BOOK-DATA-v1／NEXT-105，依 <a href="test-spec-template.html#DEMO-DC-MDQ">契約 C1～C4</a>。</p><p>S1 載入並保存獨立 SNAP-104，CP1 確認基準；S2 注入 E-105 一次並等待完成訊號，CP2 接受事件；S3 讀回狀態，CP3 預期 sequence=105、bid 100×4、ask 101×3。證據、停止、Cleanup 與主案例相同。</p></div><div class="panel" id="TC-MDQ-018"><h3>TC-MDQ-018 · v1.2｜重連後恢復最新快照</h3><p>目的：驗證恢復時完整替換舊狀態。來源 DEMO-REQ-RECONNECT；Scenario DEMO-SC-BOOK；風險 RISK-OB-SEQ；P1，可自動化，本文未提供執行腳本。資料 DEMO-BOOK-DATA-v1／RECONNECT-106，依 <a href="test-spec-template.html#DEMO-DC-MDQ">契約 C1～C4</a>。</p><p>S1 載入並保存獨立 SNAP-104，CP1 確認基準；S2 在隔離 fixture 模擬斷線與重連，提供 SNAP-106，CP2 收到完整快照套用完成訊號；S3 讀回狀態，CP3 預期 sequence=106、bid 100×5、ask 101×6，沒有舊價位殘留。證據、停止、Cleanup 與主案例相同；不推定真實交易所的恢復演算法。</p></div>')
-case_body+=section('records','執行紀錄入口','<p>Actual Result、Status、時間與證據只放 <a href="run-log.html#sample">Run Log</a>；本頁保留連結。整輪推導見 <a href="quality-report.html#sample">品質報告</a>。</p>')
-
-bug_body=section('purpose','這份文件回答什麼','<div class="intro"><p>記錄觸發條件、預期與實際差異、影響及處置。缺陷分級與整輪結束條件判定分開。</p></div>')
-bug_body+=section('blank','空白範本',blank(bug_blank))
-bug_body+=section('sample','填寫示例','<div class="panel" id="DEF-MDQ-004"><h3>DEF-MDQ-004｜舊序號 103 覆寫已更新至 104 的 Order Book</h3><p>沿用本站 Fail Demo 的合成缺陷 ID；狀態 Triaged · demo，QA 建議 S1。無客戶裁定，根因 Unknown。</p></div>'+table(['欄位','內容'],[
- ('版本／環境／回報','build-demo-1／DEMO-BOOK；DEMO-TESTER（虛構）。時間與證據見 <a href="run-log.html#DEMO-RUN-FAIL-001">DEMO-RUN-FAIL-001</a>。'),
- ('案例／資料／檢查點','<a href="test-case-template.html#TC-MDQ-017">TC-MDQ-017 v1.2</a>／STALE-103／attempt 1／S2～S3、CP2～CP3。'),
- ('重現步驟','載入 SNAP-104；只送 E-103 一次；在事件完成後讀回完整狀態。基準與數值依 <a href="test-spec-template.html#DEMO-DC-MDQ">DEMO-DC-MDQ v1.0</a>。'),
- ('預期／實際','預期拒絕舊事件並維持 sequence=104、bid 100×2、ask 101×3；合成實際接受事件，sequence=103、bid 100×9、ask 101×3。'),
- ('影響與重現','行情狀態倒退，可能誤導下游判斷；未宣稱發生真實交易或損失。此處只展開一筆合成 attempt；本站另一處的合成重現敘述不作真實重現率。'),
- ('責任／處置','DEMO-ENGINEER 待調查；不得把猜測寫成根因。停止該案、保存快照，修正後新增 Run；未有修復或重測證據。')]))
-bug_body+=section('severity','分級與狀態',table(['欄位','規則'],[
- ('Severity','S1：核心狀態正確性或完整性受損；此例建議 S1。S2：重要功能失效；S3：局部受影響且可繞行；S4：輕微問題。實案由約定的有權人裁定，另記依據。'),
- ('Priority','案例 P0 決定測試順序；缺陷修復 Priority 由責任人另定，不能用 P0 代替 Severity。'),
- ('狀態','New → Triaged → In Progress → Fixed → Verified → Closed；重測失敗回 Reopened。Fixed 只表示有修正宣稱，仍須新 Run 證據；本例停在 Triaged。')]))
-bug_body+=section('retest','重測與回歸','<p>修正後以 TC-MDQ-017 原輸入新增 Run，查 CP2 與 CP3。回歸選 TC-MDQ-016，確認正常更新未被一起拒絕；選 TC-MDQ-018，確認重連完整替換未受影響。相同序號、跳號及亂序先取得判準再擴充。不得把尚未執行的安排填成 Pass。</p>')
-bug_body+=section('reports','相關紀錄','<p>原失敗保留於 <a href="run-log.html#DEMO-RUN-FAIL-001">Run Log</a>；品質報告的結論引用本缺陷與該輪證據，見 <a href="quality-report.html#sample">品質報告</a>。</p>')
-
-# Synthetic facts are shared by the Run table and report; no runtime ledger is created.
-RESULTS=[('TC-MDQ-016','NEXT-105','Pass','0.18','CP1～CP3 完成；實際 sequence=105、bid 100×4、ask 101×3。'),
-         ('TC-MDQ-017','STALE-103','Fail','0.21','CP1 成立；CP2 接受 E-103，CP3 實際 sequence=103、bid 100×9、ask 101×3，違反預期。'),
-         ('TC-MDQ-018','RECONNECT-106','Pass','0.44','CP1～CP3 完成；實際完整快照為 sequence=106、bid 100×5、ask 101×6。')]
-run_body=section('purpose','這份文件回答什麼','<div class="intro"><p>Run 固定當次案例與契約版本，保存逐案觀察及證據。此處是靜態填寫示例，沒有執行或儲存功能；本頁三筆結果都屬同一合成批次。</p></div>')
-run_body+=section('blank','空白範本',blank(run_blank))
-run_body+=section('sample','Run 填寫示例','<div class="notice" id="DEMO-RUN-FAIL-001"><strong>DEMO-RUN-FAIL-001 · 全部為合成資料</strong>沿用本站 Fail Demo 的 3 案、2 Pass／1 Fail、exit 1、合計 0.83 秒。v1.2 文件補上資料契約與檢查點；沒有重新執行測試，也沒有修改原 Run。</div>'+table(['欄位','示例值'],[
- ('版本／環境／人員','三案教學版本 v1.2；DEMO-BOOK／build-demo-1；DEMO-TESTER（虛構）。'),
- ('就緒紀錄','在合成設定中，三案都有獨立 SNAP-104、指定事件及完成訊號。真實規格核准與執行證據：未提供。'),
- ('契約／資料','<a href="test-spec-template.html#DEMO-DC-MDQ">DEMO-DC-MDQ v1.0</a>／DEMO-BOOK-DATA-v1；每案 attempt 1，資料列見下表。'),
- ('時間／快照','教學補充時間：2026-10-26，UTC+08:00。STALE-103 的基準 as-of 17:20:11.400，擷取 17:20:11.402；事件處理後快照 as-of 17:20:11.519，擷取 17:20:11.523。兩種時間分開記，全部為虛構。'),
- ('證據識別','DEMO-EV-INPUT、DEMO-EV-BEFORE、DEMO-EV-AFTER 表示每個 Case／資料列／attempt 的輸入、完整前後快照；僅為教學識別，無附件。失敗位置 CP2～CP3。'),
- ('覆核與缺陷','無真人結果覆核。TC-MDQ-017 連至 <a href="bug-report-template.html#DEF-MDQ-004">DEF-MDQ-004</a>；沒有修復後 Run。')]))
-run_body+=section('coverage','同一批次的逐案紀錄',table(['Case／版本／資料列','合成 Actual Result','Status／耗時'],[(f'<a href="test-case-template.html#{case}">{case} v1.2</a><br>{row}／attempt 1',actual,f'{status}（示意）／{duration}s') for case,row,status,duration,actual in RESULTS])+ '<p>三案各自使用隔離資料，舊事件失敗不污染另外兩案。耗時沿用本站合成示例，不是 SLA 或效能量測。未開始記 Not Run；缺必要前提記 Blocked；明確不做記 Skipped 並附理由。整輪判定見 <a href="quality-report.html#sample">品質報告</a>。</p>')
-
-selected=len(RESULTS)
-passed=sum(r[2]=='Pass' for r in RESULTS)
-failed=sum(r[2]=='Fail' for r in RESULTS)
-completed=passed+failed
-open_s1=1
-summary='Blocked' if open_s1 else ('Unknown' if completed < selected else 'Ready')
-quality_body=section('purpose','這份文件回答什麼','<div class="intro"><p>把已知問題、執行完整性、結束條件判定與未測部分分開交代。結果引用 <a href="run-log.html#sample">Run Log</a>；總結論由證據推導。</p></div>')
-quality_body+=section('blank','空白範本',blank(quality_blank))
-quality_body+=section('sample','填寫示例：全部執行仍未結束條件',f'<div class="panel"><h3>DEMO-QUALITY-MDQ · v1.2</h3><p>範圍：DEMO-SPEC-MDQ v1.2 的三個 Order Book 合成案例。截止時間為示意 2026-10-26 17:30 UTC+08:00；產品 build-demo-1，契約 DEMO-DC-MDQ v1.0。</p></div>'+table(['面向','本輪內容'],[
- ('已知問題','<a href="bug-report-template.html#DEF-MDQ-004">DEF-MDQ-004</a>：舊序號覆寫，S1 · Triaged · demo，未修復；無風險接受核准。'),
- ('執行完整性',f'選定 {selected} 案，{passed} Pass、{failed} Fail；完成率 ({passed}+{failed})/{selected} = {completed}/{selected} = 100%。Not Run／Blocked／Skipped 均為 0（合成）。完成率不是通過率。選定為 0 時應顯示 N/A。'),
- ('結束條件判定','條件 1：合成情境內三案必要步驟與檢查點已完成；真實當前證據未提供。條件 2：未達，仍有未解決 S1。條件 3：合成追溯鏈完整，無未解釋缺口。整輪不符合結束條件。'),
- ('未測部分','相同序號、跳號、亂序緩衝、零數量、缺值、壓力、真實 feed 與下單均未測。由產品／介接窗口確認規格，再按風險安排；不納入本輪三案分母。'),
- ('覆核／限制','所有結果是教學填寫；沒有真實產品執行、真人驗收或上線核准。文件 v1.2 沒有改變本站歷史 Run。')])+f'<div class="summary"><strong>推導摘要（僅示例）：{summary}</strong><p>雖然三案完成率 100%，仍有 {open_s1} 筆未解決 S1。安排修正與新 Run 後再評估；本頁不填獨立的總結論欄位，也不表示真實產品的當前狀態。</p></div><p>Ready 僅表示約定測試交付條件達成；Go 仍需當前證據與有權人決定。修復宣稱及尚未發生的 rerun 都不能自動放行。</p>')
-
-index_body=section('blank','從需要的文件開始','<div class="intro"><p>以「舊序號 103 覆寫最新 104」為例，從規格一路追到 Run、缺陷與品質報告。先閱讀填寫示例，再複製相同頁面的空白範本到案件文件；九份文件與本入口都是靜態閱讀資料，中英文各十頁。</p></div>'+table(['文件','負責內容','入口'],[
- ('00 QA Test Request','決策問題、subject、範圍、授權與缺項。','<a href="qa-test-request.html#sample">看示例</a> · <a href="qa-test-request.html#blank">空白範本</a>'),
- ('01 Quality Risk Assessment','風險、測試深度與剩餘問題。','<a href="quality-risk-assessment.html#sample">看示例</a> · <a href="quality-risk-assessment.html#blank">空白範本</a>'),
- ('02 Test Specification','來源、範圍、風險、判準、共用資料契約。','<a href="test-spec-template.html#sample">看示例</a> · <a href="test-spec-template.html#blank">空白範本</a>'),
- ('03 Test Scenario','情境、資料分區、案例優先與追溯。','<a href="test-scenario-template.html#sample">看示例</a> · <a href="test-scenario-template.html#blank">空白範本</a>'),
- ('04 Test Case','具體輸入、步驟、預期與檢查點。','<a href="test-case-template.html#sample">看示例</a> · <a href="test-case-template.html#blank">空白範本</a>'),
- ('05 Test Run Record','各次執行的實際結果與證據。','<a href="run-log.html#sample">看示例</a> · <a href="run-log.html#blank">空白範本</a>'),
- ('06 Defect Report','預期／實際差異、影響、分級、重測。','<a href="bug-report-template.html#sample">看示例</a> · <a href="bug-report-template.html#blank">空白範本</a>'),
- ('07 Release Quality Summary','已知問題、完成程度、結束條件與未測部分。','<a href="quality-report.html#sample">看示例</a> · <a href="quality-report.html#blank">空白範本</a>'),
- ('08 Dashboard Status Contract','由核准摘要產生唯讀公開狀態。','<a href="dashboard-status-contract.html#sample">看示例</a> · <a href="dashboard-status-contract.html#blank">空白範本</a>')]))
-index_body+=section('sample','文件如何追溯','<p class="flow">DEMO-SPEC-MDQ v1.2 / DEMO-DC-MDQ v1.0\n  DEMO-REQ-STALE ↔ RISK-OB-SEQ\n    DEMO-SC-BOOK → TC-MDQ-017 v1.2\n      DEMO-RUN-FAIL-001 → DEF-MDQ-004\n        DEMO-QUALITY-MDQ：Blocked（合成）</p><p><a href="test-spec-template.html#risk">追溯表</a> 往下連到案例與缺陷；<a href="bug-report-template.html#sample">缺陷</a> 也能回查失敗檢查點與 Run。</p>')
-index_body+=section('use','套用到自己的案件','<ol class="steps"><li>複製 <a href="test-spec-template.html#blank">空白規格</a>，填入實際來源與版本。</li><li>依目標產品重建資料、單位、時序、預期值、停止條件及證據。保留文件責任與追溯方法，不能只換產品名稱。</li><li>依 <a href="test-case-template.html#blank">Case 範本</a> 寫出可判定的檢查點；取得必要核准後才操作產品。</li><li>把當次結果記入新的 <a href="run-log.html#blank">Run</a>，保留歷史紀錄；由 <a href="quality-report.html#blank">品質報告</a> 推導整輪狀態。</li></ol>')
-index_body+=section('confirm','實案仍須確認的條件','<p>行情協定、帳號／資料權限、完成訊號、時限、AI 使用、證據保存及結束條件，見 <a href="test-spec-template.html#questions">待確認問題</a>。相同序號與跳號尚未定義；不要把教學假設當成交易所規則。</p><p>這組空白範本與方法源自公司範本；v1.3 已補齊 00～08 九份文件的中英文閱讀版，沿用本站 Order Book 情境。原始專案範本保持原樣；九份 Markdown 是正式撰寫庫。QA-Lite 維持 brief/design、run ledger、decision 三份紀錄；HTML 供閱讀與複製欄位，不新增狀態帳本。</p>')
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{escape(title)} · QA 範本與範例</title><style>{CSS}</style></head>
+<body><a class="skip" href="#main">跳到正文</a><aside class="sidebar" aria-label="文件導覽"><strong>QA 文件範本</strong><nav aria-label="文件">{nav}</nav><p>本頁內容</p><nav aria-label="章節">{links}</nav><p>範本與模擬範例 v0.4.0<br>2026 年 12 月 22 日<br>可離線閱讀與列印</p></aside><details class="mobile-nav"><summary>目錄與相關文件</summary><nav>{nav}{links}</nav></details><main id="main"><header><p class="eyebrow">QA TEMPLATE / SAMPLE · v0.4.0</p><h1>{escape(title)}</h1><p>{escape(subtitle)}</p><div class="actions"><a class="language-switch" lang="en" hreflang="en" href="{file.replace(".html", ".en.html")}">English</a><a href="#blank">查看空白範本</a><a href="#sample">查看填寫範例</a><button type="button" onclick="window.print()">列印／另存 PDF</button></div></header>{NOTICE}{body}<footer>QA 範本與範例 v0.4.0 · ShopLite 教學模擬範例 · 與主站作品集歷史紀錄各自獨立。本組中英文共 20 份 HTML，請保留同一資料夾與相對連結。</footer></main></body></html>'''
 
 
-request_blank="""〔必填〕Request ID／版本、文件狀態：[ ]
-〔必填〕Requester／QA owner、提出與預計決定時間：[ ]
-〔必填〕決策問題、業務目標、受影響使用者／資產與現在要決定的原因：[ ]
-〔必填〕Repository／release／branch／candidate full SHA：[ ]
-〔必填〕變更摘要、測試範圍、明確不測範圍：[ ]
-〔必填〕已知風險／缺陷／依賴／假設及證據：[ ]
-〔必填〕環境／平台、資料與存取條件：[ ]
-〔必填〕可用需求／設計、Issue／PR、Runbook、既有測試證據：[ ]
-〔必填〕時間、人力、環境與其他限制：[ ]
-〔必填〕公開分類、遮蔽要求、禁止欄位：[ ]
-〔必填〕Intake：accepted／needs-information／rejected；風險層級、缺項、負責人／審閱時間：[ ]
-〔必填〕問題表：Q ID｜來源／版本｜問題｜責任人｜影響 ID｜回答來源／日期｜新判準／重評：[ ]
-〔必填〕帳號／操作與額度、AI 服務／資料外傳、保存／清理授權：[ ]
-Unknown 不代表允許；問題回答後重評受影響項目，保留歷史結果。"""
-request_body=section('purpose','這份文件回答什麼','<div class="intro"><p>00 Test Request 鎖定要測什麼、為何要測及誰能決定。資訊不足時維持 needs-information；需求尚未確認，不能直接排成可執行測試。</p></div>')
-request_body+=section('blank','空白範本',blank(request_blank))
-request_body+=section('sample','填寫示例：行情順序測試申請',table(['欄位','合成示例'],[
- ('Request／責任','<span id="DEMO-REQUEST-MDQ">DEMO-REQUEST-MDQ v1.3</span>；DEMO-REQUESTER／DEMO-QA（虛構角色）；提出日 2026-10-26，預計決定時間未定。'),
- ('決策問題','針對舊序號更新可能覆寫最新狀態，哪些行情測試需要執行、什麼條件才可進入 release review？目標是避免下游讀到倒退的 Order Book；沒有真實下單或損失主張。'),
- ('Subject／變更','教學 subject DEMO-BOOK／build-demo-1；真實目標 repo、branch、candidate SHA 與實際程式變更均 Unknown，不能拿本網站 SHA 冒充受測產品版本。'),
- ('範圍／排除','納入連續更新、舊事件拒絕、重連快照；排除真實 feed、下單、成交、資產及壓力。'),
- ('已知資料／來源','本站合成 TC-MDQ-016～018、DEF-MDQ-004 提供教材；實案的官方行情規格、Issue／PR、操作 Runbook、版本與有效測試證據均待提供。'),
- ('風險／依賴','<a href="quality-risk-assessment.html#RISK-OB-SEQ">RISK-OB-SEQ</a>；依賴隔離 fixture、序號判準、完成訊號及快照存取。'),
- ('限制／授權','本示例只讀合成資料，不連外部服務；真實帳號、操作額度、AI 服務／可讀資料、證據存放／期限與清理均待核定。人力與實際交付時間未承諾。'),
- ('公開／Intake','教材可公開；禁止加入帳號、憑證、私有資料、內部連結。真實測試申請為 needs-information，風險層級 Unknown；尚無真人接受或審閱。')]))
-request_body+=section('questions','待確認與接續','<p><a href="test-spec-template.html#DEMO-Q-SEQ">DEMO-Q-SEQ</a> 由產品／介接窗口確認行情協定、時序與完成訊號；影響三案及 DEMO-DC-MDQ。另確認真實 subject、資料授權、決定日期與責任人。回答需附來源版本及日期，再交 <a href="quality-risk-assessment.html#sample">風險評估</a> 與 <a href="test-spec-template.html#sample">Test Spec</a> 重評；已有 Run 維持原判準版本。</p>')
+# ---------------------------------------------------------------------------
+# Structured Markdown blank templates (v0.4.0)
+# ---------------------------------------------------------------------------
 
-risk_blank="""〔必填〕Assessment ID／版本、subject、QA owner、reviewer／時間：[ ]
-〔必填〕Repository／release／branch／candidate full SHA、風險層級：[ ]
-〔必填〕風險表：Risk ID｜Product Area｜風險敘述｜失效模式／觸發｜使用者／資產｜Impact｜Likelihood／uncertainty｜Detectability｜Recoverability｜既有控制與證據｜Target coverage｜測試回應｜Owner｜Residual risk｜接受人｜重評日期
-〔必填〕未知／假設：ID｜類型｜敘述｜決策影響｜Owner｜期限｜處置
-〔條件式〕觸發表：複雜／敏感資料、跨服務／權限、資安／隱私、無障礙／相容性、migration／正式環境變更；適用 yes／no／unknown、需要的補充、Owner／連結
-〔必填〕審閱：關鍵區域有 target coverage、未處置風險有安排、是否需獨立覆核、approved／changes-required／blocked、備註
-〔必填〕追溯：Requirement／版本 ↔ Risk ↔ Scenario／版本 ↔ Case／版本 ↔ Run／Defect；缺口／Owner／恢復條件
-Unknown 不填成 Low；Severity、案例 Priority 與風險排序分開；此表不另維護 Pass／Fail。"""
-risk_body=section('purpose','這份文件回答什麼','<div class="intro"><p>01 Risk Assessment 先確定失效影響與所需測試深度，再安排案例。coverage 是測試深度，值為 0、1、1+、2、2+、3；不代表程式覆蓋百分比。</p></div>')
-risk_body+=section('blank','空白範本',blank(risk_blank))
-risk_body+=section('sample','填寫示例：舊行情覆寫風險','<div class="panel" id="RISK-OB-SEQ"><h3>RISK-OB-SEQ／DEMO-RISK-ASSESSMENT v1.3</h3><p>來源 <a href="qa-test-request.html#DEMO-REQUEST-MDQ">DEMO-REQUEST-MDQ</a>；subject DEMO-BOOK／build-demo-1，真實版本與風險層級 Unknown；QA owner DEMO-QA，尚無真人 reviewer／審閱時間。</p></div>'+table(['評估面向','合成示例'],[
- ('失效／影響','已更新至 104 後接受舊事件 103，Order Book 倒退，下游行情判斷可能受影響。影響高為教學建議；沒有真實發生機率或損失證據。'),
- ('可能性／可偵測性／復原','可能性 Unknown；若能保留事件與前後快照，合成情境可偵測，實際監控能力 Unknown。重連快照可作候選復原路徑，真實復原保證未驗。'),
- ('控制／Target','控制要求是拒絕舊事件與重連後完整載入；僅有合成示例。教學建議 target coverage=2，須覆核；不宣稱實際深度已達標。'),
- ('測試回應','<a href="test-case-template.html#TC-MDQ-017">TC-MDQ-017</a> 查舊事件拒絕；016 保護正常更新；018 查重連。三案皆引用 DEMO-DC-MDQ v1.0。'),
- ('剩餘風險／接受','相同序號、跳號、亂序、真實負載未涵蓋。DEMO-QA 追蹤；接受人與重評日期待定，沒有風險接受核准。'),
- ('未知／觸發','DEMO-Q-SEQ 影響 oracle、資料與回歸範圍，產品／介接窗口待答、期限未定。合成教材無敏感資料／正式變更；真實案的五類條件式觸發均 Unknown，先確認再選補充文件。'),
- ('審閱／接續','真實範圍仍 blocked；關鍵區域 target 及未處置風險安排待審，是否需獨立覆核待決。規則新解讀回判準，新失效模式回風險；依 <a href="test-spec-template.html#questions">恢復規則</a> 追加必要 Run。')]))
-risk_body+=section('trace','追溯與分級','<p>DEMO-REQ-STALE ↔ RISK-OB-SEQ ↔ DEMO-SC-BOOK ↔ TC-MDQ-017 v1.2 ↔ <a href="run-log.html#DEMO-RUN-FAIL-001">DEMO-RUN-FAIL-001</a> ↔ <a href="bug-report-template.html#DEF-MDQ-004">DEF-MDQ-004</a>。詳表見 <a href="test-spec-template.html#risk">Test Spec</a>。</p><p>此處記風險與深度建議；案例 P0 是執行順序，缺陷 S1 是對已觀察影響的分級建議。三者不可機械換算，接受風險也不能代替關鍵路徑證據。</p>')
+request_blank = """# 00 QA Test Request（templateVersion: 0.4.0）
 
-status_blank="""〔必填〕Assessment source／版本、contractVersion、schema、exporter／policy／publisher workflow 版本與 SHA：[ ]
-〔必填〕公開 subject：repository／release／branch／fullSha；objective、environment、testedScope、excludedScope：[ ]
-〔必填〕核准的 releaseAssessment：status／rationale／decidedAt／expiresAt／qaOwner／reviewer／decisionOwner：[ ]
-〔必填〕summary：effortLevel／coverage／quality／comment：[ ]
-〔必填〕productAreas：id／name／effortLevel／executionState／coverage／targetCoverage／quality／comment／evidenceLinks：[ ]
-〔必填〕gates：id／title／note／state；runs：runId／executedAt／evidenceUrl：[ ]
-〔必填〕provenance：generatedAt／syncedAt／sourceSha；dataStatus／publicDisclosure：[ ]
-〔必填〕檢查：subject 相符、來源授權、schema／版本、時效、阻斷／waiver、allowlist／連結、祕密／PII、atomic manifest／last-known-good：[ ]
-〔必填〕公開覆核人／結果／時間、允許與禁止欄位：[ ]
-〔必填〕發布與修正：產生／同步時間、manifest／hash、last-known-good、修正／撤回程序、rollback owner、發布後 smoke 證據：[ ]
-由核准的 07 產生唯讀投影，不另填第二份決策；無核准不輸出可發布 snapshot。"""
-status_body=section('purpose','這份文件回答什麼','<div class="intro"><p>08 Dashboard Status Contract 規定如何把已核准的 07 Release Quality Summary 投影成公開狀態。Run 保存執行，07 保存判斷，08 定義可公開的欄位及驗證方式。</p></div>')
-status_body+=section('blank','空白範本',blank(status_blank))
-status_body+=section('sample','填寫示例：Blocked 的投影規劃',table(['欄位','合成示例'],[
- ('來源／版本','<a href="quality-report.html#sample">DEMO-QUALITY-MDQ v1.2</a>；contractVersion 1.0.0；schema/test-status.schema.json；current policy 2.1.0。exporter／publisher SHA 待填，沒有核准來源。'),
- ('Subject／範圍','DEMO-BOOK／build-demo-1；真實 repository／branch／fullSha Unknown。三案與未測範圍引用 07；不填假的 full SHA，不產出可發布 JSON。'),
- ('產品狀態／理由','教學推導 Blocked：DEF-MDQ-004 是未解決 S1，且 TC-MDQ-017 有合成 Fail。QA／reviewer／decision owner、decidedAt／expiresAt 尚未核准；不是正式 release assessment。'),
- ('資料狀態','正式 snapshot 尚未設定，閱讀標籤 Not Configured。沒有真實同步或時效證據，不能把教材日期當 Fresh。'),
- ('Summary／Product Area','教學區域 Order Book：quality=bad，executionState=complete（合成三案已完成）；coverage／effort 未核定，不由 100% 完成率推定。comment 指向合成 S1；正式 evidenceLinks 待核准。'),
- ('Gates／Runs／provenance','G3／G6 未有正式證據或核准；教材 Run 引用 <a href="run-log.html#DEMO-RUN-FAIL-001">DEMO-RUN-FAIL-001</a>，不得冒充真實執行。generatedAt／syncedAt／sourceSha 未產生。'),
- ('公開檢查／發布','只含合成 ID、教學假設及角色；真實 schema／subject／時效／授權驗證尚未執行。publicDisclosure、公開 reviewer／時間、manifest／hash、last-known-good、rollback owner 與 smoke 證據皆待實案提供；本頁沒有發布。')]))
-status_body+=section('rules','產品狀態與資料狀態分開',table(['狀態','判定'],[
- ('Blocked','可信且同版本的未解決 S1、未接受 S2 或關鍵路徑不符合；證據過期仍保留已知問題，另列資料不足。'),
- ('At Risk','沒有阻斷問題，但仍有剩餘缺陷或已接受風險；記責任與後續，不等於准許發布。'),
- ('Unknown','沒有可信的已知阻斷或剩餘問題，但判準、證據或覆核不足；損毀／subject 不符資料不能建立產品事實。'),
- ('Ready','四面向均支持測試交付、沒有已知剩餘缺陷／接受風險，且有 human-owned assessment；實際發布另需 Go。歷史 Ready 不代表目前核准。'),
- ('Data Status','Fresh／Stale／Invalid／Not Configured／Unreachable 說明來源可用性；不能直接推論產品好壞，也不是即時監控。')]))
-status_body+=section('recovery','修正與恢復','<p>來源改版先比對受影響案例，新增必要 Run 與覆核；資料不合法時保留 last-known-good 並標失敗，不改寫舊 snapshot。修正、撤回、rollback 與發布後驗證由原責任流程處理；發送、發布或上線仍須授權。三種異常處理見 <a href="test-spec-template.html#questions">來源改版、覆核分歧與 AI 誤判</a>。</p>')
+## 基本資訊（全案主檔）
+- 〔必填〕Request ID：[ ]
+- 〔必填〕文件狀態：[draft / accepted / needs-information / rejected]
+- 〔必填〕Requester / QA owner：[ ]
+- 〔必填〕提出日期 / 預計決定日期：[ ] / [ ]
+- 〔必填〕Repository：[ ]
+- 〔必填〕Release / Branch：[ ] / [ ]
+- 〔必填〕candidateSha：[ ]
 
-PAGES={
- 'qa-test-request.html':page('qa-test-request.html','00 QA Test Request','測試申請｜範圍、決策問題與授權',request_body,[('purpose','用途'),('blank','空白範本'),('sample','填寫示例'),('questions','待確認與接續')]),
- 'quality-risk-assessment.html':page('quality-risk-assessment.html','01 Quality Risk Assessment','風險評估｜影響、未知與測試深度',risk_body,[('purpose','用途'),('blank','空白範本'),('sample','填寫示例'),('trace','追溯與分級')]),
- 'dashboard-status-contract.html':page('dashboard-status-contract.html','08 Dashboard Status Contract','公開投影｜來源、狀態與發布邊界',status_body,[('purpose','用途'),('blank','空白範本'),('sample','填寫示例'),('rules','狀態規則'),('recovery','修正與恢復')]),
- 'index.html':page('index.html','QA 文件範本與示例','用 Order Book 合成失敗案例練習文件追溯。',index_body,[('blank','文件入口'),('sample','文件關係'),('use','如何套用'),('confirm','需要確認')]),
- 'test-spec-template.html':page('test-spec-template.html','Test Specification','測試規格｜來源、範圍、風險與執行依據',spec_body,[('purpose','用途'),('blank','空白範本'),('sample','填寫示例'),('contract','資料契約'),('risk','風險與追溯'),('questions','問題影響'),('gates','關卡與結束條件')]),
- 'test-scenario-template.html':page('test-scenario-template.html','Test Scenario','測試情境｜行情流程與獨立案例',scenario_body,[('purpose','用途'),('blank','空白範本'),('sample','填寫示例'),('boundaries','資料與邊界'),('trace','執行追溯')]),
- 'test-case-template.html':page('test-case-template.html','Test Case','測試案例｜步驟、資料、預期與獨立 Run',case_body,[('purpose','用途'),('blank','空白範本'),('sample','完整案例'),('other-cases','其他條件'),('records','執行紀錄入口')]),
- 'bug-report-template.html':page('bug-report-template.html','Bug Report','缺陷回報｜序號覆寫、影響與處置',bug_body,[('purpose','用途'),('blank','空白範本'),('sample','填寫示例'),('severity','分級與狀態'),('retest','重測與回歸'),('reports','相關紀錄')]),
- 'run-log.html':page('run-log.html','Run Log','執行紀錄｜三案各自保留實際觀察',run_body,[('purpose','用途'),('blank','空白範本'),('sample','填寫示例'),('coverage','逐案結果')]),
- 'quality-report.html':page('quality-report.html','品質報告','整輪結果｜完成率 100% 仍有 S1',quality_body,[('purpose','用途'),('blank','空白範本'),('sample','填寫示例')]),
+## 決策問題與範圍
+- 〔必填〕這輪要回答的發布問題：[ ]
+- 〔必填〕業務目標與受影響使用者：[ ]
+- 〔必填〕變更摘要：[ ]
+- 〔必填〕納入測試範圍：[ ]
+- 〔必填〕明確不測範圍：[ ]
+
+## 已知背景與限制
+- 〔必填〕已知風險／缺陷／依賴：[ ]
+- 〔必填〕可用需求、設計文件與既有測試：[ ]
+- 〔必填〕測試環境、資料與帳號限制：[ ]
+- 〔必填〕時程、人力與其他限制：[ ]
+
+## 公開分類與授權（NDA / AI 邊界）
+- 〔必填〕公開分類：[internal / public-candidate / public]
+- 〔必填〕遮蔽要求與禁止欄位：[ ]
+- 〔必填〕允許的帳號、操作與費用上限：[ ]
+- 〔必填〕允許使用的 AI 模型、可讀資料與外傳範圍：[ ]
+- 〔必填〕證據保存位置、期限與清理授權：[ ]
+
+## 待確認問題（Questions）
+- 〔條件式〕Q ID | 問題 | 責任人 | 影響 ID | 回答來源／日期：[ ]
+
+## QA Intake 決定（放文件最底）
+- 〔必填〕Intake 狀態：[accepted / needs-information / rejected]
+- 〔必填〕風險層級：[QA-Lite / QA-Standard / QA-High-Risk / Unknown]
+- 〔必填〕缺項與審閱時間：[ ]"""
+
+risk_blank = """# 01 Quality Risk Assessment（templateVersion: 0.4.0）
+
+## Subject（引用主檔）
+- 〔必填〕Assessment ID：[ ]
+- 〔必填〕subjectRef（對應 00 Request ID）：[ ]
+- 〔必填〕candidateSha：[ ]
+- 〔必填〕風險層級：[QA-Lite / QA-Standard / QA-High-Risk / Unknown]
+
+## 風險評分與測試回應（8 欄）
+- 〔必填〕Risk ID | 產品區域 | 風險與失效模式 | 受影響對象 | 影響/發生/偵測/復原 | Target coverage | 測試回應 | Owner：[ ]
+
+## 殘餘風險與接受簽核（6 欄，有殘餘風險才填）
+- 〔條件式〕Risk ID | 既有控制與證據 | 殘餘風險 | 接受人 | 重評日期 | 備註：[ ]
+
+## 未知與假設 / 條件式觸發
+- 〔必填〕UA ID | 類型(unknown/assumption) | 敘述 | 決策影響 | Owner | 處置：[ ]
+- 〔條件式〕敏感資料/跨服務權限/資安隱私/無障礙/正式環境變更：[ ]
+
+## 變更與追溯檢查
+- 〔必填〕Requirement ↔ Risk ↔ Scenario ↔ Case ↔ Run/Defect 缺口：[ ]
+
+## Review（放文件最底）
+- 〔必填〕關鍵區域都有 target coverage：[yes / no]
+- 〔必填〕是否需要真人獨立覆核：[yes / no]
+- 〔必填〕Review 結果 / 覆核人 / 日期：[ ]"""
+
+spec_blank = """# 02 Test Specification（templateVersion: 0.4.0）
+
+## Subject（引用主檔）
+- 〔必填〕Spec ID：[ ]
+- 〔必填〕subjectRef：[ ]
+- 〔必填〕candidateSha：[ ]
+- 〔必填〕測試環境與 branch：[ ]
+
+## 目的、範圍與測法
+- 〔必填〕目的與要支援的決策：[ ]
+- 〔必填〕納入範圍 / 排除範圍：[ ]
+- 〔必填〕覆蓋設計（區域 / 風險 / Target coverage / 測試類型 / 證據 / Owner）：[ ]
+- 〔必填〕Test design decision（風險 / 規格特徵 / 可觀察限制 / 測法 / 參數 / Oracle / 覆蓋範圍 / 排除）：[ ]
+
+## 執行前關卡、暫停與結束條件
+- 〔必填〕執行前核對（版本/帳號/判準/資料/觀察/停止/授權）：[ ]
+- 〔必填〕暫停與恢復條件：[ ]
+- 〔必填〕結束條件（關鍵路徑證據、未解 S1/S2 處置、追溯無缺口）：[ ]
+
+## 環境、資料與執行計畫
+- 〔必填〕測試環境與資料準備：[ ]
+- 〔必填〕執行順序、指令或步驟來源、時限與執行人：[ ]
+- 〔必填〕證據保存、Hash 驗證與覆核方式：[ ]
+- 〔必填〕缺陷分級、重測與回歸規則：[ ]
+
+## 共用資料契約（條件式）
+- 〔條件式〕DC ID / 版本 / 核准狀態：[ ]
+- 〔條件式〕單位 / 公式 / 四捨五入與容差 / 缺值與零值 / 時區：[ ]
+
+## 覆核分歧與 AI 非確定性測試（條件式）
+- 〔必填〕覆核分歧處理與 AI 輔助邊界：[ ]
+- 〔條件式〕AI 模型 / prompt / 資料版本 / K 次 / 變異允許範圍：[ ]
+
+## Approval（放文件最底）
+- 〔必填〕Review 結果：[approved / changes-required / blocked]
+- 〔必填〕Approved by / Approved at：[ ] / [ ]"""
+
+scenario_blank = """# 03 Test Scenario（templateVersion: 0.4.0）
+
+## 基本資訊
+- 〔必填〕Scenario ID：[ ]
+- 〔必填〕subjectRef：[ ]
+- 〔必填〕標題（驗證＿當＿）：[ ]
+- 〔必填〕關聯需求 / 風險 ID：[ ] / [ ]
+- 〔必填〕預設 Priority（案例可覆寫）/ Target coverage：[ ] / [ ]
+
+## 起始狀態與流程邊界
+- 〔必填〕角色與起始狀態：[ ]
+- 〔必填〕觸發動作與預期商業結果：[ ]
+- 〔必填〕環境與必要資料：[ ]
+
+## 路徑覆蓋
+- 〔必填〕正常路徑（Happy path）：[ ]
+- 〔必填〕失敗路徑（Sad path）：[ ]
+- 〔必填〕邊界與狀態變化：[ ]
+
+## 排除與假設
+- 〔必填〕明確排除 / 假設 / 已知盲點：[ ]
+
+## Case 選取（Case selection）
+- 〔必填〕Case ID | 單一目的 | 資料分區/邊界 | Priority/依據 | 自動化適合度：[ ]
+
+## Review（放文件最底）
+- 〔必填〕覆核人 / 結果 / 日期：[ ]"""
+
+case_blank = """# 04 Test Case（templateVersion: 0.4.0）
+
+## 精簡表模式（Batch table mode，一般案例適用）
+- 〔條件式〕Case ID | 標題 | 前置條件 | 步驟 | 預期結果 | Oracle | Priority：[ ]
+
+## 完整單案模式（高風險或需對資料契約時展開）
+- 〔必填〕Case ID / 版本 / 標題：[ ]
+- 〔必填〕subjectRef / 需求 / 風險 / Scenario ID：[ ]
+- 〔必填〕案例 Priority（執行順序）與風險依據：[ ]
+- 〔必填〕Oracle（核准判準來源 / Assumption / Unknown）：[ ]
+- 〔必填〕自動化適合度與腳本狀態：[ ]
+
+## 前置條件與步驟
+- 〔必填〕Preconditions（版本 candidateSha / 環境 / 帳號 / 資料）：[ ]
+- 〔必填〕S1 操作 → CP1 檢查點：[ ]
+- 〔必填〕S2 操作 → CP2 檢查點：[ ]
+- 〔必填〕Cleanup / 還原方式：[ ]
+
+## 資料契約與停止條件
+- 〔條件式〕引用 DC ID / 條款 / 具體輸入與預期值：[ ]
+- 〔必填〕等待條件、時限、停止條件與證據要求：[ ]
+
+## 執行連結（不手填實際結果）
+- 〔必填〕Run Record 連結 / Defect 連結：[ ]
+
+## Review（放文件最底）
+- 〔必填〕測法對應風險、Oracle 清楚、他人可重現：[yes / no]
+- 〔必填〕Review 結果 / 備註：[ ]"""
+
+run_blank = """# 05 Test Run Record（templateVersion: 0.4.0）
+
+## Subject（引用主檔）
+- 〔必填〕Run ID：[ ]
+- 〔必填〕subjectRef：[ ]
+- 〔必填〕testedSha / Branch：[ ] / [ ]
+- 〔必填〕Worktree 狀態 / 範圍 / 排除：[ ]
+
+## 環境與執行程序
+- 〔必填〕OS / Runtime / 測試工具 / 瀏覽器或裝置：[ ]
+- 〔必填〕測試資料重置方式與遮蔽規範：[ ]
+- 〔必填〕執行指令或手動程序 / 版本：[ ]
+
+## Attempt log（9 欄，只能追加）
+- 〔必填〕Event ID | Attempt | Started–Ended | 指令/程序 | Exit code | 筆數 | P/F/B/S | 警告或重試原因 | Artifact/Hash：[ ]
+
+## 逐案結果（Case results）
+- 〔必填〕Case ID | 資料列/檢查點 | 實際結果 | Status | Defect/阻塞 | 證據：[ ]
+
+## 證據與截圖規範（Artifacts）
+- 〔必填〕檔案路徑 / SHA-256 / 保存期限 / 可公開：[ ]
+- 〔條件式〕截圖紅框標註、遮個資、另留原圖；改 viewport 或縮放後讀回並還原：[ ]
+
+## 執行前就緒與結果依據（Readiness）
+- 〔必填〕就緒檢查 / 實際案例版本 / 資料契約版本 / 系統時間與時區：[ ]
+- 〔必填〕完成率 = (Pass + Fail) / 選定案例數（0 記 N/A）：[ ]
+
+## 結束狀態與 Review（放文件最底）
+- 〔必填〕最終 Run 狀態：[Not Run / Skipped / Blocked / Pass / Fail]
+- 〔必填〕證據可讀 / 可重現 / 覆核結果 / 日期：[ ]"""
+
+bug_blank = """# 06 Defect Report（templateVersion: 0.4.0）
+
+## 摘要（Summary）
+- 〔必填〕Defect ID / 標題（觸發條件 + 觀察影響）：[ ]
+- 〔必填〕影響與發布影響：[ ]
+- 〔必填〕Defect 狀態：[New / Triaged / In Progress / Fixed / Verified / Closed / Reopened / Rejected / Duplicate / Deferred]
+- 〔必填〕成因分類：[product / test / environment / data / unknown]
+
+## Severity（S1–S4，兩方並存不覆寫）
+- 〔必填〕QA 建議 / 依據 / 日期：[ ]
+- 〔條件式〕委託方裁定 / 依據 / 日期：[ ]
+- 〔必填〕最終等級與修復 Priority（與 Severity 分開）：[ ]
+
+## Subject 與追溯
+- 〔必填〕subjectRef / testedSha / 環境：[ ]
+- 〔必填〕需求 / 風險 / Scenario / Case / Run ID：[ ]
+
+## 重現步驟與結果
+- 〔必填〕前置條件與測試資料：[ ]
+- 〔必填〕步驟 1 → 2 → 3（照畫面按鈕與欄位名寫）：[ ]
+- 〔必填〕Expected / Actual：[ ]
+- 〔必填〕重現率（例如 3/3 或 1/5）：[ ]
+
+## 證據與根因
+- 〔必填〕截圖或 log 連結（紅框標註、遮個資、另留原圖）：[ ]
+- 〔必填〕推測成因 vs 已確認根因（沒證據寫 unknown）：[ ]
+
+## 修復與重測（Resolution & Verification）
+- 〔條件式〕Fixed SHA / 修復說明 / 預防措施：[ ]
+- 〔條件式〕Retest Run ID（開新 Run，留原 Fail）/ 回歸範圍 / 驗證結果：[ ]
+
+## 詳細 Run 關聯（Detailed Run linkage）
+- 〔必填〕Run ID | Case ID | 資料列 | Attempt | 失敗步驟 | 證據 | 重測 Run：[ ]
+
+## Disposition（放文件最底，只留延期/拒絕/風險接受簽核）
+- 〔條件式〕Decision owner / 理由 / 殘餘風險 / 重評日期：[ ]"""
+
+quality_blank = """# 07 Release Quality Summary（templateVersion: 0.4.0）
+
+## 決策摘要（Decision at a glance）
+- 〔必填〕Decision ID：[ ]
+- 〔必填〕測試交付狀態：[Ready / At Risk / Blocked / Unknown]
+- 〔必填〕覆核方式：[跨模型 AI 覆核 / 同家 AI 唯讀覆核 / 真人獨立覆核]
+- 〔必填〕為什麼 / 證據在哪 / 下一個必要動作：[ ]
+
+## Subject 與範圍風險
+- 〔必填〕subjectRef / testedSha / Branch / 環境 / 效期：[ ]
+- 〔必填〕納入範圍 / 排除範圍 / 限制 / 本次證據不證明：[ ]
+
+## 四面向與結束證據（Four dimensions）
+- 〔必填〕已知問題（未解 S1–S4 與處置）：[ ]
+- 〔必填〕執行完整性（Pass/Fail/Blocked/Skipped/Not Run，完成率）：[ ]
+- 〔必填〕結束條件判定：[ ]
+- 〔必填〕未測部分（原因、影響、責任人）：[ ]
+
+## 覆蓋、Run 清單與未解項目
+- 〔必填〕各區域 Target vs Actual coverage / Quality：[ ]
+- 〔必填〕Run 清單（Run ID / 環境 / 結果 / Freshness）：[ ]
+- 〔必填〕未解項目與處置：[ ]
+
+## Ready 規則檢查與建議
+- 〔必填〕範圍、關鍵路徑、Freshness、四面向一致檢查：[ ]
+- 〔必填〕推導建議：[Ready / At Risk / Blocked / Unknown]
+
+## 人類決策紀錄（Human decision record，放文件最底）
+- 〔必填〕QA owner 建議 / Reviewer 結果：[ ]
+- 〔必填〕Decision owner 決定：[Go / No-Go / Hold / Unknown]
+- 〔必填〕決定人 / 日期：[ ]
+
+## Override / Waiver（條件式，最底）
+- 〔條件式〕是否適用 / 原判定 / 補償措施 / 核准人 / 到期日：[ ]"""
+
+status_blank = """# 08 Dashboard Status Contract（templateVersion: 0.4.0）
+
+## 權威來源與欄位映射
+- 〔必填〕subjectRef（展開為 JSON repository 物件）：[ ]
+- 〔必填〕testedSha（映射至 repository.fullSha 與 provenance.sourceSha）：[ ]
+- 〔必填〕來源 07 Decision ID / contractVersion / schema：[ ]
+
+## 公開投影欄位
+- 〔必填〕releaseAssessment（status: ready/at-risk/blocked/hold/unknown）：[ ]
+- 〔必填〕summary / productAreas（effortLevel, executionState, coverage, quality）：[ ]
+- 〔必填〕gates（G3 / G6）/ runs / provenance（generatedAt, syncedAt, sourceSha）：[ ]
+- 〔必填〕dataStatus（fresh/stale/invalid/not-configured/unreachable）：[ ]
+
+## Fail-closed 檢查
+- 〔必填〕subject 與 SHA 相符 / 來源已核准 / schema 合法 / 未過期：[ ]
+- 〔必填〕allowlist 欄位檢查 / 機密與個資掃描 / atomic manifest：[ ]
+
+## 發布與修正（放文件最底）
+- 〔必填〕產生時間 / 同步時間 / manifest hash / last-known-good：[ ]
+- 〔必填〕Rollback owner / 發布後 smoke 證據：[ ]
+
+## 公開揭露覆核（Public disclosure review，放文件最底）
+- 〔必填〕Reviewer / 結果（approved/changes-required/blocked）/ 日期：[ ]"""
+
+
+# ---------------------------------------------------------------------------
+# Page bodies (ShopLite Checkout synthetic example, v0.4.0)
+# ---------------------------------------------------------------------------
+
+index_body = section(
+    'blank',
+    '從需要的文件開始',
+    '<div class="intro">'
+    '<p><strong>背景故事（ShopLite 結帳折扣碼）：</strong>ShopLite 結帳頁剛上線「滿千折百」折扣碼（<code>SAVE100</code>）。買家把 1,200 元商品放進購物車、輸入 <code>SAVE100</code> 後，應該實付 1,100 元。如果網路慢、買家連點兩次「確認付款」，系統不該扣兩次款或開兩筆訂單——但測試發現連點真的扣了兩次 1,100 元。</p>'
+    '<p>先看每頁的填寫範例，再按右上角按鈕複製空白範本到你的案件文件。全站 10 頁繁中與 10 頁英文皆為靜態離線閱讀版，不與主站作品集的歷史紀錄混在一起。</p>'
+    '</div>'
+    + table(
+        ['文件', '負責內容', 'QA-Lite 做法', '入口'],
+        [
+            ('00 QA Test Request', '鎖定主檔、範圍、授權與 NDA、AI 邊界與待決問題。', '併入摘要與設計', '<a href="qa-test-request.html#sample">看範例</a> · <a href="qa-test-request.html#blank">空白範本</a>'),
+            ('01 Quality Risk Assessment', '風險分級、覆蓋目標與殘餘風險簽核。', '併入摘要與設計', '<a href="quality-risk-assessment.html#sample">看範例</a> · <a href="quality-risk-assessment.html#blank">空白範本</a>'),
+            ('02 Test Specification', '測法、判準、共用資料契約與停止條件。', '併入摘要與設計', '<a href="test-spec-template.html#sample">看範例</a> · <a href="test-spec-template.html#blank">空白範本</a>'),
+            ('03 Test Scenario', '正常、失敗與邊界情境及案例選取。', '併入摘要與設計', '<a href="test-scenario-template.html#sample">看範例</a> · <a href="test-scenario-template.html#blank">空白範本</a>'),
+            ('04 Test Case', '精簡表與完整單案步驟、預期結果與檢查點。', '併入摘要與設計', '<a href="test-case-template.html#sample">看範例</a> · <a href="test-case-template.html#blank">空白範本</a>'),
+            ('05 Test Run Record', '每次執行的實際結果與證據（只能追加）。', '必出', '<a href="run-log.html#sample">看範例</a> · <a href="run-log.html#blank">空白範本</a>'),
+            ('06 Defect Report', '重現步驟、嚴重度、截圖證據與修復重測。', '有缺陷才開', '<a href="bug-report-template.html#sample">看範例</a> · <a href="bug-report-template.html#blank">空白範本</a>'),
+            ('07 Release Quality Summary', '覆核方式、四面向證據、測試判定與人拍板。', '必出', '<a href="quality-report.html#sample">看範例</a> · <a href="quality-report.html#blank">空白範本</a>'),
+            ('08 Dashboard Status Contract', '把核准後的 07 投影成公開唯讀狀態 JSON。', '有看板才用', '<a href="dashboard-status-contract.html#sample">看範例</a> · <a href="dashboard-status-contract.html#blank">空白範本</a>'),
+        ],
+    ),
+)
+index_body += section(
+    'sample',
+    'ShopLite 完整追溯鏈',
+    '<p class="flow">'
+    '00 REQ-CHK-001 (accepted, QA-Standard)\n'
+    '  └─ 01 RISK-CHK-001 (連點重複扣款, Target coverage: 3)\n'
+    '       └─ 02 SPEC-CHK-001 (approved) + DC-CHK-001 v1.0 (TWD, 容差 0 元)\n'
+    '            ├─ Q-CHK-001 (Unknown：退貨是否退回 SAVE100，待 PM 定案)\n'
+    '            └─ 03 SCN-CHK-001 (正常 / 失敗 / 邊界)\n'
+    '                 ├─ 04 TC-CHK-001 (P0, 正常折抵 1,100 元) → Pass\n'
+    '                 ├─ 04 TC-CHK-002 (P0, 連點防重複扣款)   → Fail\n'
+    '                 └─ 04 TC-CHK-003 (P0, 逾時重試不重複開單) → Pass\n'
+    '                      └─ 05 RUN-CHK-001 (2 Pass / 1 Fail, 完成率 100%)\n'
+    '                           └─ 06 DEF-CHK-001 (S1 / Triaged / 重現率 3/3)\n'
+    '                                └─ 07 SUM-CHK-001 (Blocked / 人拍板 No-Go)\n'
+    '                                     └─ 08 JSON 投影 (status: "blocked")'
+    '</p>'
+    '<p>整條鏈裡<strong>只有 <code>Q-CHK-001</code> 刻意留 <code>Unknown</code></strong>，用來示範「沒有核准來源就不讓 AI 亂猜判準」。其餘欄位都填了可直接照抄的範例值。</p>',
+)
+index_body += section(
+    'use',
+    '怎麼套用到自己的案件',
+    '<ol class="steps">'
+    '<li>如果是輕量案（<code>QA-Lite</code>），只要維護 3 份文件：<strong><code>brief/design</code>（摘要與設計）</strong>、<strong><code>run ledger</code>（執行紀錄）</strong>、<strong>放行決定</strong>；有產品缺陷再補開 <code>06</code>。</li>'
+    '<li>標準或高風險案（<code>QA-Standard</code> / <code>QA-High-Risk</code>），依序由 <code>00</code> 鎖定主檔，<code>01</code>～<code>08</code> 只填 <code>subjectRef</code> 避免改版漏改。</li>'
+    '<li>設計階段（<code>00</code>、<code>01</code>、<code>02</code>）記 <code>candidateSha</code>；執行與交付階段（<code>05</code>、<code>06</code>、<code>07</code>、<code>08</code>）記 <code>testedSha</code>。</li>'
+    '<li>每次重測都開新的 Run，保留原本的 Fail；審批與人類決策一律放在每份文件最底部。</li>'
+    '</ol>',
+)
+index_body += section(
+    'confirm',
+    '範本維護與邊界',
+    '<p>這組範本結構已同步至 <strong>v0.4.0</strong>，並保留本 repo 專屬的 <code>08</code> 公開狀態契約。教學範例與主站作品集（<code>cex-market-data-quality-lab</code>、<code>sanyoii.github.io</code> 歷史紀錄與 Fail Demo）各自獨立。</p>',
+)
+
+request_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>00 QA Test Request 是整案的主檔，用來鎖定要測什麼、為什麼現在要測、授權與 AI 邊界在哪裡，以及哪些問題還沒定案。</p></div>',
+)
+request_body += section('blank', '空白範本', blank(request_blank))
+request_body += section(
+    'sample',
+    '填寫範例：ShopLite 折扣碼與防重複扣款申請',
+    '<div class="panel" id="REQ-CHK-001"><h3>REQ-CHK-001 · 結帳頁折扣碼與防重複扣款測試申請</h3><p>狀態：<code>accepted</code>｜風險層級：<code>QA-Standard</code>｜主檔角色：<code>01</code>～<code>08</code> 統一引用 <code>subjectRef: REQ-CHK-001</code>，不重複抄寫 Repo 與版號。</p></div>'
+    + table(
+        ['欄位', '範例值'],
+        [
+            ('申請人 / QA Owner', '林怡君（ShopLite PM）/ 陳柏宇（QA Owner）'),
+            ('提出 / 預計決定', '2026-12-20 / 2026-12-24（系統時間 UTC+08:00）'),
+            ('Subject 主檔', 'Repo：<code>shoplite/checkout-web</code>｜Branch：<code>release/2026.12-save100</code>｜<code>candidateSha</code>：<code>a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>'),
+            ('決策問題', '結帳頁新增 <code>SAVE100</code> 折扣碼與付款防連點鎖定，這輪驗證結果是否足夠支援雙十二活動前上線決定？'),
+            ('納入 / 不測範圍', '納入：滿 1,000 元折 100 元計算、連點付款防重複扣款、逾時後重試不重複開單。排除：物流運費規則、會員點數折抵與高併發壓力測試。'),
+            ('可用來源', 'PRD-SAVE100 v1.2、Checkout API 規格 v2.4、既有結帳 Smoke test 12 案。'),
+            ('授權與 NDA', '僅限使用獨立測試環境 <code>staging-checkout</code> 與測試卡號；禁止真實信用卡交易與正式環境下單。'),
+            ('AI 使用邊界', '允許 AI 協助整理案例與檢查缺口，不可讀取買家真實個資與金流金鑰；所有產出須經 QA Owner 覆核。'),
+            ('證據保存與清理', '測試截圖與 log 保留於內部加密空間 90 天，遮除帳號與卡號末四碼後才可引用。'),
+            ('QA Intake 決定', '<code>accepted</code>｜風險層級：<code>QA-Standard</code>｜審閱時間：2026-12-20 16:30 (UTC+08:00)。'),
+        ],
+    ),
+)
+request_body += section(
+    'questions',
+    '待確認問題與接續',
+    table(
+        ['Q ID', '問題與責任人', '影響範圍', '目前狀態'],
+        [
+            ('<a href="test-spec-template.html#Q-CHK-001">Q-CHK-001</a>', '退貨後已使用的 <code>SAVE100</code> 折扣碼是否退回給買家？責任人：林怡君（PM）。', '退貨相關規格與未來回歸案例；不影響本次結帳扣款驗證。', '<code>Unknown</code>（刻意保留範例：尚未定案，不讓 AI 自行補判準）'),
+        ],
+    ),
+)
+
+risk_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>01 Quality Risk Assessment 先排出最怕出事的地方與需要的測試深度（<code>Target coverage</code>），再決定怎麼測。風險等級（高／中／低）、案例 Priority（<code>P0</code>–<code>P2</code>）與缺陷 Severity（<code>S1</code>–<code>S4</code>）彼此分開，不能混用。</p></div>',
+)
+risk_body += section('blank', '空白範本', blank(risk_blank))
+risk_body += section(
+    'guide',
+    'Target coverage 白話定義',
+    table(
+        ['Target coverage', '測試深度', '最低要求'],
+        [
+            ('0', '不測', '明確排除或未改動區塊，寫清楚理由與同意人。'),
+            ('1', 'Smoke test', '低風險區，確認主流程跑得動、設定沒錯。'),
+            ('1+', '主流程＋常見錯誤', '低到中風險，補空值、權限不足與常見錯誤。'),
+            ('2', '正常＋異常＋邊界', '中高風險，正反路徑、邊界值與狀態切換都要測到。'),
+            ('2+', '完整測試＋跨層回歸', '改動面大或高風險，多加 API 與資料核對及回歸。'),
+            ('3', '最高規格', '金流、扣款與核心主流程；全邊界＋狀態組合，留原始證據並找真人獨立覆核。'),
+        ],
+    ),
+)
+risk_body += section(
+    'sample',
+    '填寫範例：重複扣款風險評分與殘餘風險',
+    '<div class="panel" id="RISK-CHK-001"><h3>RISK-CHK-001 · 連點付款導致重複扣款／重複開單</h3><p><code>subjectRef: REQ-CHK-001</code>｜<code>candidateSha: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>｜風險層級：<code>QA-Standard</code>（本案核心風險為高）。</p></div>'
+    + table(
+        ['Risk ID', '產品區域', '風險與失效模式', '影響/發生/偵測/復原', 'Target coverage', '測試回應', 'Owner'],
+        [
+            ('RISK-CHK-001', '結帳與金流', '網路慢時連點兩次「確認付款」，送出兩筆扣款請求並產生重複訂單。', '高 / 中 / 中 / 高成本', '3', '必測正常折抵、連點防重複、逾時重試三案；留前後訂單與金流紀錄並獨立覆核。', '陳柏宇'),
+        ],
+    )
+    + table(
+        ['Risk ID', '既有控制與證據', '殘餘風險', '接受人', '重評日期', '備註'],
+        [
+            ('RISK-CHK-001', '前端送出後停用按鈕；後端預計加 Idempotency Key。', '若高併發同時到達兩台伺服器仍待壓測；本次僅測單一買家連點。', '林怡君（待修正後重評）', '2026-12-28', '退貨是否退回折扣碼另見 Q-CHK-001。'),
+        ],
+    ),
+)
+risk_body += section(
+    'trace',
+    'Review 與分級原則',
+    '<p>追溯：<code>REQ-CHK-001</code> ↔ <code>RISK-CHK-001</code> ↔ <a href="test-spec-template.html#SPEC-CHK-001">SPEC-CHK-001</a> ↔ <a href="test-scenario-template.html#SCN-CHK-001">SCN-CHK-001</a> ↔ <a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a> ↔ <a href="run-log.html#RUN-CHK-001">RUN-CHK-001</a> ↔ <a href="bug-report-template.html#DEF-CHK-001">DEF-CHK-001</a>。</p>'
+    '<p>Review 結果：<code>approved</code>（關鍵區域已設定 <code>Target coverage: 3</code>，需真人獨立覆核；覆核人：王志豪，2026-12-20）。</p>',
+)
+
+spec_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>02 Test Specification 把風險轉成明確的測法、判準、資料契約與停止條件。這一頁寫的是規格與契約，不含實際執行結果。</p></div>',
+)
+spec_body += section('blank', '空白範本', blank(spec_blank))
+spec_body += section(
+    'sample',
+    '填寫範例：ShopLite 結帳計算與防重複提交規格',
+    '<div class="panel" id="SPEC-CHK-001"><h3>SPEC-CHK-001 · 結帳計算、防重複提交與逾時重試規格</h3><p>狀態：<code>approved</code>｜<code>subjectRef: REQ-CHK-001</code>｜<code>candidateSha: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>｜環境：<code>staging-checkout</code>。</p></div>'
+    + table(
+        ['規格項目', '內容與判準', '測法與覆蓋'],
+        [
+            ('正常折扣計算', '商品小計滿 1,000 元輸入 <code>SAVE100</code>，實付金額為 <code>小計 - 100</code>（例：1,200 - 100 = 1,100 元）。', 'Equivalence partitioning＋資料契約比對（TC-CHK-001）。'),
+            ('防重複提交', '買家在 1 秒內連點兩次「確認付款」，後端只能扣款 1 次並建立 1 筆訂單。', '異常操作＋狀態與金流查核（TC-CHK-002）。'),
+            ('逾時重試', '付款請求逾時後再按一次「重試付款」，系統須回傳既有交易結果，不可重複開單。', '邊界／失敗恢復（TC-CHK-003）。'),
+        ],
+    ),
+)
+spec_body += section(
+    'contract',
+    '共用資料契約 DC-CHK-001',
+    '<div class="panel" id="DC-CHK-001"><h3>DC-CHK-001 · v1.0（金額計算與容差契約）</h3><p>單份範例文件自帶版本號 v1.0，所有結帳金額案例統一以這份契約為準。</p></div>'
+    + table(
+        ['條款', '定義'],
+        [
+            ('幣別與單位', '<code>TWD</code> 新台幣，整數元，不含小數。'),
+            ('計算公式', '<code>實付金額 = 商品小計 - 折扣金額</code>（本範例：<code>1200 - 100 = 1100</code>）。'),
+            ('四捨五入與容差', '不涉及百分比計算，不四捨五入；絕對容差 <strong>0 元</strong>。'),
+            ('缺值與零值', '折扣欄為空視為「未使用折扣碼」（0 元）；若系統沒回傳商品小計，視為異常，不可當 0 處理。'),
+            ('系統時間與時區', '統一記 <code>YYYY-MM-DD HH:mm:ss (UTC+08:00)</code>。'),
+        ],
+    ),
+)
+spec_body += section(
+    'risk',
+    '風險追溯與執行關卡',
+    table(
+        ['風險 / 契約', '對應情境與案例', '結果入口'],
+        [
+            ('<a href="quality-risk-assessment.html#RISK-CHK-001">RISK-CHK-001</a> / DC-CHK-001 v1.0', '<a href="test-scenario-template.html#SCN-CHK-001">SCN-CHK-001</a> → <a href="test-case-template.html#TC-CHK-001">TC-CHK-001</a>、<a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a>、<a href="test-case-template.html#TC-CHK-003">TC-CHK-003</a>', '<a href="run-log.html#RUN-CHK-001">RUN-CHK-001</a> → <a href="bug-report-template.html#DEF-CHK-001">DEF-CHK-001</a>'),
+        ],
+    )
+    + '<p>結束條件：1) 關鍵路徑 3 案都有本輪有效證據；2) 沒有未解 S1，S2 已修復或經有權人簽核延期；3) 追溯表沒有未解釋缺口。</p>',
+)
+spec_body += section(
+    'questions',
+    '待確認問題（保留 1 處 Unknown 示範）',
+    '<div class="panel" id="Q-CHK-001"><h3>Q-CHK-001 · 退貨後已使用的 SAVE100 折扣碼要不要退回？</h3><p>目前狀態：<strong><code>Unknown</code></strong>｜責任人：林怡君（PM）｜處理原則：PM 尚未定案前，不可讓 AI 或 QA 自行補判準，暫不納入本輪結帳驗收；定案後另開新版規格與測試案例。</p></div>',
+)
+spec_body += section(
+    'gates',
+    'Approval（放文件最底）',
+    '<p>Review 結果：<code>approved</code>（範圍、判準與 <code>DC-CHK-001 v1.0</code> 已確認；核准人：王志豪，2026-12-20 18:00 (UTC+08:00)）。</p>',
+)
+
+scenario_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>03 Test Scenario 把結帳流程拆成正常、失敗與邊界三種情境，清楚列出要選哪些案例，但不塞逐步點擊細節。</p></div>',
+)
+scenario_body += section('blank', '空白範本', blank(scenario_blank))
+scenario_body += section(
+    'sample',
+    '填寫範例：使用折扣碼結帳與付款異常情境',
+    '<div class="panel" id="SCN-CHK-001"><h3>SCN-CHK-001 · 使用折扣碼結帳與付款異常情境</h3><p><code>subjectRef: REQ-CHK-001</code>｜角色：已登入一般買家｜起始狀態：購物車有 1,200 元商品、尚未付款｜預設 Priority：<code>P1</code>（高風險案例可覆寫為 <code>P0</code>）。</p></div>'
+    + table(
+        ['路徑類型', '情境說明', '選取案例'],
+        [
+            ('正常路徑', '輸入 <code>SAVE100</code> 折抵 100 元並單次付款成功，訂單實付 1,100 元。', '<a href="test-case-template.html#TC-CHK-001">TC-CHK-001</a>（P0）'),
+            ('失敗路徑', '網路延遲時 1 秒內連點兩次「確認付款」，只應扣款 1 次、建立 1 筆訂單。', '<a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a>（P0）'),
+            ('邊界／恢復', '付款請求逾時後按下「重試付款」，只應沿用原交易，不可重複開單。', '<a href="test-case-template.html#TC-CHK-003">TC-CHK-003</a>（P0）'),
+        ],
+    ),
+)
+scenario_body += section(
+    'boundaries',
+    '排除與假設',
+    '<p>本情境尚未涵蓋：折扣碼過期、金額剛好 1,000 元邊界、多件商品部分退貨（受 <a href="test-spec-template.html#Q-CHK-001">Q-CHK-001</a> 影響）與信用卡拒刷。</p>',
+)
+scenario_body += section(
+    'trace',
+    'Review 與執行追溯',
+    '<p>完整步驟見 <a href="test-case-template.html#sample">04 Test Case</a>；本輪實際結果見 <a href="run-log.html#RUN-CHK-001">05 Test Run Record</a>。</p>'
+    '<p>Review 結果：<code>approved</code>（覆核人：王志豪，2026-12-21 10:00 (UTC+08:00)）。</p>',
+)
+
+case_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>04 Test Case 在 <code>v0.4.0</code> 提供兩種模式：一般案例先用 7 欄精簡表（Batch table mode），高風險或要核對資料契約的案例再展開完整單案。實際結果一律寫在 <code>05 Run Record</code>，這裡不填 Pass／Fail。</p></div>',
+)
+case_body += section('blank', '空白範本', blank(case_blank))
+case_body += section(
+    'sample',
+    '填寫範例：精簡表與完整單案',
+    '<h3>Batch table mode（一般案例精簡表）</h3>'
+    + table(
+        ['Case ID', '標題', '前置條件', '步驟', '預期結果', 'Oracle', 'Priority'],
+        [
+            ('TC-CHK-001', '滿 1,200 元輸入 SAVE100 正常結帳', '購物車 1,200 元', '輸入 SAVE100 → 按確認付款', '實付 1,100 元、1 筆訂單', 'DC-CHK-001 v1.0', 'P0'),
+            ('TC-CHK-002', '網路延遲時連點兩次「確認付款」', '模擬 2 秒延遲、購物車 1,200 元', '1 秒內連點兩次確認付款', '只扣款 1 次（1,100 元）、1 筆訂單', 'SPEC-CHK-001', 'P0'),
+            ('TC-CHK-003', '付款逾時後按重試不重複開單', '已觸發付款逾時畫面', '按「重試付款」1 次', '沿用原訂單，不產生第 2 筆訂單', 'SPEC-CHK-001', 'P0'),
+        ],
+    )
+    + '<div class="panel" id="TC-CHK-002"><h3>TC-CHK-002（完整單案展開）｜網路延遲時連點兩次「確認付款」，只應扣款一次</h3><p>追溯：<a href="quality-risk-assessment.html#RISK-CHK-001">RISK-CHK-001</a> ↔ <a href="test-spec-template.html#SPEC-CHK-001">SPEC-CHK-001</a> ↔ <a href="test-scenario-template.html#SCN-CHK-001">SCN-CHK-001</a>｜Priority：<code>P0</code>｜自動化適合度：可自動化（本案採 Playwright + API 查核，人工覆核金流截圖）。</p></div>'
+    + table(
+        ['欄位', '內容'],
+        [
+            ('Preconditions', '獨立測試環境 <code>staging-checkout</code>，<code>candidateSha: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>，測試買家 <code>buyer_demo_01</code>，瀏覽器設定網路延遲 2 秒。'),
+            ('Test Data', '商品小計 1,200 元、折扣碼 <code>SAVE100</code>（折 100 元）、預期實付 1,100 元（依 <a href="test-spec-template.html#DC-CHK-001">DC-CHK-001 v1.0</a>，容差 0 元）。'),
+            ('停止條件', '看到重複扣款或兩筆訂單立即停止該案，保留當下畫面、金流 API 回應與訂單列表截圖。'),
+            ('證據要求', '記錄系統時間、金流交易編號、訂單編號、前後帳戶扣款紀錄；截圖遮除帳號與卡號末四碼，並保留未畫框原圖。'),
+        ],
+    )
+    + table(
+        ['Step', '操作', 'Expected / 檢查點'],
+        [
+            ('S1', '將 1,200 元商品加入購物車，輸入 <code>SAVE100</code> 並核對金額。', 'CP1：畫面顯示商品小計 1,200 元、折扣 100 元、應付 1,100 元。'),
+            ('S2', '在 2 秒網路延遲狀態下，於 1 秒內連續點擊「確認付款」2 次。', 'CP2：按鈕立即鎖定或後端擋下重複請求，不產生第 2 筆扣款。'),
+            ('S3', '進入「我的訂單」並查詢測試金流紀錄。', 'CP3：只有 1 筆 1,100 元扣款與 1 筆對應訂單，絕對容差 0 元。'),
+        ],
+    ),
+)
+case_body += section(
+    'other-cases',
+    '另外兩支獨立案例',
+    '<div class="panel" id="TC-CHK-001"><h3>TC-CHK-001｜滿 1,200 元輸入 SAVE100 正常結帳，實付 1,100 元</h3><p>Priority：<code>P0</code>｜結果固定，可直接比對。S1 加入 1,200 元商品並輸入 <code>SAVE100</code> → CP1 實付顯示 1,100 元；S2 單次點擊「確認付款」→ CP2 完成付款；S3 查訂單與金流 → CP3 只有 1 筆 1,100 元扣款與 1 筆訂單。</p></div>'
+    '<div class="panel" id="TC-CHK-003"><h3>TC-CHK-003｜付款逾時後按重試，不應產生重複訂單</h3><p>Priority：<code>P0</code>｜模擬金流端 1 次逾時回應後，按「重試付款」1 次。CP1 顯示逾時提示與重試按鈕；CP2 送出重試沿用同一組請求識別碼；CP3 訂單列表僅保留 1 筆訂單，無重複開單。</p></div>',
+)
+case_body += section(
+    'records',
+    '執行紀錄與 Review',
+    '<p>實際執行結果只放 <a href="run-log.html#RUN-CHK-001">05 Test Run Record（RUN-CHK-001）</a>，缺陷見 <a href="bug-report-template.html#DEF-CHK-001">06 Defect Report（DEF-CHK-001）</a>。</p>'
+    '<p>Review 結果：<code>approved</code>（三案皆對應風險與核准判準，他人可重現；覆核人：王志豪，2026-12-21 11:30 (UTC+08:00)）。</p>',
+)
+
+run_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>05 Test Run Record（Run Log）以「只能追加、不能覆蓋」的方式記錄每一輪實際測試結果。修好之後要重測，一律開新的 Run，保留原本的 Fail。</p></div>',
+)
+run_body += section('blank', '空白範本', blank(run_blank))
+run_body += section(
+    'sample',
+    '填寫範例：RUN-CHK-001（2 Pass / 1 Fail）',
+    '<div class="panel" id="RUN-CHK-001"><h3>RUN-CHK-001 · 結帳折扣碼與防重複扣款首輪執行</h3><p><code>subjectRef: REQ-CHK-001</code>｜<code>testedSha: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>｜執行人：陳柏宇｜環境：<code>staging-checkout</code>（Chrome 131、獨立測試環境）。</p></div>'
+    + table(
+        ['Event ID', 'Attempt', 'Started–Ended (UTC+08:00)', '指令／程序', 'Exit code', '筆數', 'P/F/B/S', '警告或重試原因', 'Artifact／Hash'],
+        [
+            ('EVT-CHK-001', '1', '2026-12-21 14:00:10–14:08:45', '手動＋Playwright 驗證三案', '1', '3', '2/1/0/0', 'TC-CHK-002 出現重複扣款，當場停止並留證', 'checkout-run-001.zip / sha256:9f2c...8a11'),
+        ],
+    ),
+)
+run_body += section(
+    'coverage',
+    '逐案結果（Case results）',
+    table(
+        ['Case ID', '資料列 / 檢查點', '實際結果', 'Status', 'Defect / 證據'],
+        [
+            ('<a href="test-case-template.html#TC-CHK-001">TC-CHK-001</a>', '1,200 元 + SAVE100 / CP1–CP3', '畫面顯示 1,100 元，金流扣款 1 次 1,100 元，訂單 1 筆。', 'Pass', 'EV-CHK-001（原圖＋遮蔽圖）'),
+            ('<a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a>', '連點兩次 / CP2–CP3', '1 秒內連點兩次送出 2 筆請求，金流扣款 2 次各 1,100 元，產生 2 筆訂單。', 'Fail', '<a href="bug-report-template.html#DEF-CHK-001">DEF-CHK-001</a> · EV-CHK-002'),
+            ('<a href="test-case-template.html#TC-CHK-003">TC-CHK-003</a>', '逾時重試 / CP1–CP3', '重試沿用原請求識別碼，訂單列表只有 1 筆訂單。', 'Pass', 'EV-CHK-003（API 回應紀錄）'),
+        ],
+    )
+    + '<p>完成率 = <code>(2 + 1) / 3 = 100%</code>。完成率不等於通過率；本輪最終 Run 狀態為 <strong><code>Fail</code></strong>。</p>',
+)
+run_body += section(
+    'readiness',
+    '證據規範與 Review',
+    '<ul>'
+    '<li>截圖：用紅框標出兩筆重複扣款紀錄，遮掉帳號與測試卡號末四碼，並另外保留 1 份未畫框的原圖。</li>'
+    '<li>視窗設定：若測試期間改過瀏覽器 viewport 或縮放比例，操作後讀回實際數值確認，測完還原。</li>'
+    '<li>就緒檢查：三案皆於 <code>staging-checkout</code> 與 <code>DC-CHK-001 v1.0</code> 核定後執行，無外部干擾。</li>'
+    '</ul>'
+    '<p>Review 結果：<code>accepted</code>（證據齊全且可重現；覆核人：王志豪，2026-12-21 15:20 (UTC+08:00)）。</p>',
+)
+
+bug_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>06 Defect Report 記錄清楚的重現步驟、實際與預期差異、截圖證據與嚴重度。QA 建議與委託方裁定分開並存，不能互相覆寫。</p></div>',
+)
+bug_body += section('blank', '空白範本', blank(bug_blank))
+bug_body += section(
+    'sample',
+    '填寫範例：DEF-CHK-001（連點觸發重複扣款）',
+    '<div class="panel" id="DEF-CHK-001"><h3>DEF-CHK-001 · 連點「確認付款」觸發重複扣款（兩筆 1,100 元交易）</h3><p>狀態：<code>Triaged</code>｜最終等級：<strong><code>S1</code></strong>｜成因分類：<code>product</code>｜<code>subjectRef: REQ-CHK-001</code>｜<code>testedSha: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>。</p></div>'
+    + table(
+        ['欄位', '內容'],
+        [
+            ('環境與回報', '<code>staging-checkout</code> / Chrome 131｜回報人：陳柏宇｜時間：2026-12-21 14:25 (UTC+08:00)'),
+            ('影響與重現率', '單一買家被重複扣款 1,100 元（共 2,200 元）並建立 2 筆相同訂單；重現率：<strong><code>3/3</code></strong>。'),
+            ('重現步驟', '1. 用 <code>buyer_demo_01</code> 登入，把 1,200 元商品加入購物車。2. 在結帳頁輸入折扣碼 <code>SAVE100</code>，確認應付為 1,100 元。3. 在 2 秒網路延遲狀態下，1 秒內連點兩次「確認付款」按鈕。4. 開啟「我的訂單」與金流紀錄頁。'),
+            ('Expected vs Actual', '預期：只扣款 1 次（1,100 元）與 1 筆訂單。實際：產生 2 筆 1,100 元扣款交易（<code>TX-9001</code>、<code>TX-9002</code>）與 2 筆訂單。'),
+            ('證據', 'EV-CHK-002 截圖（紅框標註兩筆交易、已遮除帳號與卡號）＋未畫框原圖＋API 請求 log。'),
+            ('根因分析', '推測成因：前端按鈕停用晚於第 2 次點擊，且後端建立付款 API 尚未驗證 Idempotency Key（待開發工程師確認並補 <code>Fixed SHA</code>）。'),
+        ],
+    ),
+)
+bug_body += section(
+    'severity',
+    'Severity 判定與分級原則',
+    table(
+        ['判定方', '等級', '依據', '判定者', '日期'],
+        [
+            ('QA 建議', 'S1', '重複扣款屬金流錯誤，即使事後可退款仍列 S1。', '陳柏宇', '2026-12-21'),
+            ('委託方裁定', 'S1', '同意列 S1，阻擋雙十二活動前上線。', '林怡君', '2026-12-21'),
+        ],
+    )
+    + '<p>修復 Priority 由專案排程決定（本案排為最高），與案例 Priority（<code>P0</code>）和缺陷 Severity（<code>S1</code>）分開記錄。</p>',
+)
+bug_body += section(
+    'retest',
+    '詳細 Run 關聯與重測計畫',
+    table(
+        ['Run ID', 'Case ID', '資料列', 'Attempt', '失敗步驟', '原始證據', '重測 Run'],
+        [
+            ('<a href="run-log.html#RUN-CHK-001">RUN-CHK-001</a>', '<a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a>', '連點兩次', '1', 'S2 / CP2–CP3', 'EV-CHK-002', '待修復後開新 Run'),
+        ],
+    )
+    + '<p>修復後必開新 Run 重測 <code>TC-CHK-002</code>，並回歸 <code>TC-CHK-001</code> 與 <code>TC-CHK-003</code>；原本的 Fail 不可刪除。</p>',
+)
+bug_body += section(
+    'reports',
+    'Disposition（放文件最底）',
+    '<p>本缺陷<strong>不延期、不接受帶病上線</strong>，須修復並驗證通過後才可放行。目前狀態統一記於上方摘要（<code>Triaged</code>）。</p>',
+)
+
+quality_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>07 Release Quality Summary（放行品質摘要）把已知問題、執行完整性、結束條件與未測部分攤開在同一張表上，最後交由人類決定要不要上線。</p></div>',
+)
+quality_body += section('blank', '空白範本', blank(quality_blank))
+quality_body += section(
+    'sample',
+    '填寫範例：全部執行完，仍未達成結束條件',
+    '<div class="panel" id="SUM-CHK-001"><h3>SUM-CHK-001 · ShopLite 結帳折扣碼放行品質摘要</h3><p><code>subjectRef: REQ-CHK-001</code>｜<code>testedSha: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>｜環境：<code>staging-checkout</code>｜覆核方式：<strong>真人獨立覆核</strong>（王志豪）。</p></div>'
+    + table(
+        ['面向', '本輪事實與證據', '缺口與下一步'],
+        [
+            ('已知問題', '1 筆未解 <code>S1</code>：<a href="bug-report-template.html#DEF-CHK-001">DEF-CHK-001</a>（連點重複扣款，<code>Triaged</code>，無延期核准）。', '後端補 Idempotency Key 後開新 Run 重測。'),
+            ('執行完整性', '選定 3 案，2 Pass / 1 Fail / 0 Blocked / 0 Skipped / 0 Not Run；完成率 <code>(2+1)/3 = 100%</code>。', '完成率 100% 不代表可以上線。'),
+            ('結束條件判定', '條件 1 通過（3 案皆有本輪證據）；條件 2 未過（仍有 1 筆未解 S1）；條件 3 通過（追溯無缺口）。', '未達成結束條件。'),
+            ('未測部分', '退貨是否退回 <code>SAVE100</code>（<a href="test-spec-template.html#Q-CHK-001">Q-CHK-001</a>，<code>Unknown</code>）、高併發壓力測試與信用卡拒刷。', 'PM 定案後另排下一輪測試。'),
+        ],
+    )
+    + '<div class="summary"><strong>推導摘要（模擬範例）：Blocked</strong><p>雖然 3 案完成率 100%，但仍有 1 筆未解 S1（<code>DEF-CHK-001</code>）。依優先順序 <code>Blocked &gt; Hold = Unknown &gt; At Risk &gt; Ready</code>，測試判定為 <code>Blocked</code>。</p></div>',
+)
+quality_body += section(
+    'decision',
+    'Human decision record（放文件最底）',
+    table(
+        ['角色', '結論與紀錄'],
+        [
+            ('QA Owner 建議', '陳柏宇：建議 <code>No-Go</code>（未解 S1 阻擋上線）。'),
+            ('獨立覆核人', '王志豪：<code>approved</code>（確認證據與 <code>Blocked</code> 推導一致，2026-12-21 16:00 (UTC+08:00)）。'),
+            ('Decision owner 決定', '林怡君：<strong><code>No-Go</code></strong>（暫緩發布雙十二活動版，修復完成並重測通過後再議；2026-12-21 16:30 (UTC+08:00)）。'),
+        ],
+    )
+    + '<p>Override／waiver：<code>no</code>（本輪不使用豁免放行）。</p>',
+)
+
+status_json_example = """{
+  "contractVersion": "1.1.0",
+  "snapshotId": "shoplite--checkout-web--20261221",
+  "repository": {
+    "name": "checkout-web",
+    "url": "https://github.com/shoplite/checkout-web",
+    "releaseTarget": "release/2026.12-save100",
+    "branch": "release/2026.12-save100",
+    "fullSha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+  },
+  "releaseAssessment": {
+    "status": "blocked",
+    "rationale": "Open S1 DEF-CHK-001: double-click charge reproduces 3/3.",
+    "decidedAt": "2026-12-21T16:30:00+08:00",
+    "expiresAt": "2026-12-28T16:30:00+08:00"
+  },
+  "gates": [
+    { "id": "G3", "title": "Required checks completed", "state": "blocked" },
+    { "id": "G6", "title": "Release decision recorded", "state": "complete" }
+  ],
+  "provenance": {
+    "generatedAt": "2026-12-21T16:35:00+08:00",
+    "syncedAt": "2026-12-21T16:36:00+08:00",
+    "sourceSha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+  },
+  "dataStatus": "fresh",
+  "publicDisclosure": "public"
+}"""
+
+status_body = section(
+    'purpose',
+    '這份文件回答什麼',
+    '<div class="intro"><p>08 Dashboard Status Contract 說明怎麼把核准後的 <code>07</code> 摘要，投影成給公開看板讀的唯讀 JSON。它不自己產生第二份判斷。</p></div>',
+)
+status_body += section('blank', '空白範本', blank(status_blank))
+status_body += section(
+    'sample',
+    '填寫範例：把 SUM-CHK-001 投影成 Blocked JSON',
+    table(
+        ['欄位映射與詞彙說明', '範例與白話解釋'],
+        [
+            ('<code>subjectRef</code> → JSON <code>repository</code>', '從 <code>REQ-CHK-001</code> 展開出 <code>name</code>、<code>url</code>、<code>releaseTarget</code>、<code>branch</code>。'),
+            ('<code>testedSha</code> → <code>fullSha</code> / <code>sourceSha</code>', 'Markdown 寫 <code>testedSha</code>；JSON 契約保留欄位名 <code>repository.fullSha</code> 與 <code>provenance.sourceSha</code>。'),
+            ('<code>G3 / G6</code>（關卡代號）', '<code>G3</code> 代表必要測試是否完成；<code>G6</code> 代表負責人是否已留下發布決定。'),
+            ('<code>provenance</code>（來源追蹤）', '記錄這份 JSON 是何時產生、何時同步、對應哪一版 SHA。'),
+            ('<code>allowlist</code>（公開白名單）', '只有清單上允許的欄位才能公開，禁止帳號、金鑰、個資與內部網址。'),
+            ('<code>atomic manifest</code>（整批切換清單）', '整份資料驗證通過才一起換成新版，避免讀到一半的新舊混雜資料。'),
+            ('<code>last-known-good</code>（上一份可用舊版）', '如果新產生的 JSON 格式錯了，就保留上一份驗證通過的舊版資料，並把資料狀態標成失敗。'),
+        ],
+    )
+    + '<pre class="template">' + escape(status_json_example) + '</pre>',
+)
+status_body += section(
+    'rules',
+    '狀態規則與 JSON Enum 對照',
+    table(
+        ['狀態（顯示名稱 / JSON enum）', '判定說明'],
+        [
+            ('Blocked / <code>"blocked"</code>', '有未解 S1、未獲接受的 S2 或已確認關鍵路徑失敗；本例 <code>SUM-CHK-001</code> 對應此狀態。'),
+            ('Hold / <code>"hold"</code>（schema 1.1.0）', '核准已過期或暫緩放行，保留原核准紀錄與重測條件。'),
+            ('At Risk / <code>"at-risk"</code>', '無阻斷問題，但有剩餘缺陷或已接受風險。'),
+            ('Unknown / <code>"unknown"</code>', '沒有已知阻斷，但證據、判準或覆核不足。'),
+            ('Ready / <code>"ready"</code>', '四面向都支持測試交付且無剩餘缺陷；實際上線仍需人類具名 <code>Go</code>。'),
+            ('Data Status（JSON enum）', '<code>"fresh"</code> / <code>"stale"</code> / <code>"invalid"</code> / <code>"not-configured"</code> / <code>"unreachable"</code>，只說明資料是否可用，不等於產品好壞。'),
+        ],
+    ),
+)
+status_body += section(
+    'recovery',
+    '修正與公開揭露覆核（放文件最底）',
+    '<p>來源改版時先重跑受影響案例並保留舊 Run；若 JSON 驗證失敗，維持 <code>last-known-good</code> 並通報負責人。公開揭露覆核：王志豪 / <code>approved</code> / 2026-12-21 16:40 (UTC+08:00)。</p>',
+)
+
+PAGES = {
+    'index.html': page('index.html', 'QA 文件範本與範例', '用 ShopLite 電商結帳與折扣碼案例，練習從申請一路追到 No-Go。', index_body, [('blank', '文件入口'), ('sample', '追溯鏈'), ('use', '如何套用'), ('confirm', '維護與邊界')]),
+    'qa-test-request.html': page('qa-test-request.html', '00 QA Test Request', '測試申請｜範圍、授權邊界與全案主檔', request_body, [('purpose', '用途'), ('blank', '空白範本'), ('sample', '填寫範例'), ('questions', '待確認問題')]),
+    'quality-risk-assessment.html': page('quality-risk-assessment.html', '01 Quality Risk Assessment', '風險評估｜風險分級、測試深度與殘餘風險', risk_body, [('purpose', '用途'), ('blank', '空白範本'), ('guide', '覆蓋深度表'), ('sample', '填寫範例'), ('trace', 'Review 與追溯')]),
+    'test-spec-template.html': page('test-spec-template.html', '02 Test Specification', '測試規格｜測法、資料契約 DC-CHK-001 與核准', spec_body, [('purpose', '用途'), ('blank', '空白範本'), ('sample', '填寫範例'), ('contract', '資料契約'), ('risk', '追溯與關卡'), ('questions', '待確認問題'), ('gates', 'Approval')]),
+    'test-scenario-template.html': page('test-scenario-template.html', '03 Test Scenario', '測試情境｜正常、失敗與邊界路徑', scenario_body, [('purpose', '用途'), ('blank', '空白範本'), ('sample', '填寫範例'), ('boundaries', '排除與假設'), ('trace', 'Review 與追溯')]),
+    'test-case-template.html': page('test-case-template.html', '04 Test Case', '測試案例｜精簡表與完整單案步驟', case_body, [('purpose', '用途'), ('blank', '空白範本'), ('sample', '精簡表與主案例'), ('other-cases', '其他案例'), ('records', '執行紀錄與 Review')]),
+    'run-log.html': page('run-log.html', '05 Test Run Record', '執行紀錄（Run Log）｜逐案結果與證據保留', run_body, [('purpose', '用途'), ('blank', '空白範本'), ('sample', 'Attempt log'), ('coverage', '逐案結果'), ('readiness', '證據與 Review')]),
+    'bug-report-template.html': page('bug-report-template.html', '06 Defect Report', '缺陷報告｜重現步驟、嚴重度與處置', bug_body, [('purpose', '用途'), ('blank', '空白範本'), ('sample', '填寫範例'), ('severity', 'Severity 判定'), ('retest', 'Run 關聯與重測'), ('reports', 'Disposition')]),
+    'quality-report.html': page('quality-report.html', '07 Release Quality Summary', '放行品質摘要｜完成率 100% 仍有 S1', quality_body, [('purpose', '用途'), ('blank', '空白範本'), ('sample', '填寫範例'), ('decision', '人類決策紀錄')]),
+    'dashboard-status-contract.html': page('dashboard-status-contract.html', '08 Dashboard Status Contract', '公開投影｜JSON Enum 與欄位映射', status_body, [('purpose', '用途'), ('blank', '空白範本'), ('sample', '欄位映射與範例'), ('rules', '狀態規則'), ('recovery', '修正與覆核')]),
 }
 
 
@@ -264,7 +870,7 @@ class EnglishPage(HTMLParser):
     def translate(self, value):
         if re.search('[\u3400-\u9fff]', value):
             if value not in self.translations:
-                raise ValueError('Missing English translation: ' + value[:100])
+                raise ValueError('Missing English translation: ' + repr(value[:120]))
             return self.translations[value]
         return value.replace('。', '.').replace('／', ' / ').replace('；', ';').replace('：', ':')
 
@@ -279,7 +885,7 @@ class EnglishPage(HTMLParser):
             if value is None:
                 translated.append(key)
                 continue
-            if key in ('aria-label', 'data-label', 'title'):
+            if key in ('aria-label', 'data-label', 'title', 'data-copied'):
                 value = self.translate(value)
             elif tag == 'html' and key == 'lang':
                 value = 'en'
@@ -312,37 +918,60 @@ def bilingual_pages(chinese_pages, translations):
         result[name.replace('.html', '.en.html')] = ''.join(translated.parts)
     return result
 
+
 PAGES = bilingual_pages(PAGES, json.loads(Path(__file__).with_name('translations_en.json').read_text(encoding='utf-8')))
+
 
 class Check(HTMLParser):
     def __init__(self):
-        super().__init__();self.ids=[];self.hrefs=[];self.external=[];self.tags=set()
-    def handle_starttag(self, tag, attrs):
-        a=dict(attrs);self.tags.add(tag)
-        if 'id' in a:self.ids.append(a['id'])
-        if 'href' in a:self.hrefs.append(a['href'])
-        for k in ['src','href']:
-            if a.get(k,'').startswith(('https://','http://','//')):self.external.append(a[k])
+        super().__init__()
+        self.ids = []
+        self.hrefs = []
+        self.external = []
+        self.tags = set()
 
-if __name__=='__main__':
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        self.tags.add(tag)
+        if 'id' in a:
+            self.ids.append(a['id'])
+        if 'href' in a:
+            self.hrefs.append(a['href'])
+        for k in ['src', 'href']:
+            if a.get(k, '').startswith(('https://', 'http://', '//')):
+                self.external.append(a[k])
+
+
+if __name__ == '__main__':
     ROOT.mkdir(parents=True, exist_ok=True)
-    parsed={}
+    parsed = {}
     for name in PAGES:
-        c=Check();c.feed(PAGES[name]);parsed[name]=c
-        assert len(c.ids)==len(set(c.ids)), (name,'duplicate IDs')
-        assert not c.external,(name,'external dependency')
-        allowed=set('html head meta title style body a aside strong nav p br details summary main header div button footer section h1 h2 h3 pre table thead tbody tr th td span ol ul li'.split())
-        assert not c.tags-allowed,(name,'unexpected HTML tag',c.tags-allowed)
-        assert ('not a real exchange test' if name.endswith('.en.html') else '非真實交易所實測') in PAGES[name]
+        c = Check()
+        c.feed(PAGES[name])
+        parsed[name] = c
+        assert len(c.ids) == len(set(c.ids)), (name, 'duplicate IDs')
+        assert not c.external, (name, 'external dependency')
+        allowed = set('html head meta title style body a aside strong nav p br details summary main header div button footer section h1 h2 h3 pre table thead tbody tr th td span ol ul li code'.split())
+        assert not c.tags - allowed, (name, 'unexpected HTML tag', c.tags - allowed)
+        assert ('ShopLite synthetic teaching example' if name.endswith('.en.html') else 'ShopLite 教學模擬範例') in PAGES[name]
+        assert '\u793a\u4f8b' not in PAGES[name], (name, 'leftover non-TW term')
         assert 'id="blank"' in PAGES[name] and 'id="sample"' in PAGES[name]
-    count=0
-    for name,c in parsed.items():
+    count = 0
+    for name, c in parsed.items():
         for href in c.hrefs:
-            target,_,anchor=href.partition('#');target=unquote(target) or name
-            assert target in parsed,(name,href,'missing file')
-            assert not anchor or unquote(anchor) in parsed[target].ids,(name,href,'missing anchor')
-            count+=1
-    for name,html in PAGES.items():
-        (ROOT/name).write_text(html,encoding='utf-8',newline='\n')
-    result={'files':list(PAGES),'staticLinksChecked':count,'duplicateIds':0,'externalDependencies':0,'syntheticExamplesOnly':True,'browserAndPrintVerified':False}
-    print(json.dumps(result,ensure_ascii=False))
+            target, _, anchor = href.partition('#')
+            target = unquote(target) or name
+            assert target in parsed, (name, href, 'missing file')
+            assert not anchor or unquote(anchor) in parsed[target].ids, (name, href, 'missing anchor')
+            count += 1
+    for name, html in PAGES.items():
+        (ROOT / name).write_text(html, encoding='utf-8', newline='\n')
+    result = {
+        'files': list(PAGES),
+        'staticLinksChecked': count,
+        'duplicateIds': 0,
+        'externalDependencies': 0,
+        'syntheticExamplesOnly': True,
+        'version': '0.4.0',
+    }
+    print(json.dumps(result, ensure_ascii=False))

@@ -1,18 +1,17 @@
 ---
 type: release-quality-summary
-templateVersion: 0.3.0
+templateVersion: 0.4.0
 status: draft
 decisionId:
-repository:
-releaseTarget:
-fullSha:
+subjectRef:
+testedSha:
 environment:
 riskTier:
 qaOwner:
 reviewer:
 decisionOwner:
-decidedAt:
-expiresAt:
+decidedAt: # {{date}}
+expiresAt: # {{date}}
 releaseAssessment: Unknown
 publicDisclosure: internal
 tags:
@@ -29,18 +28,19 @@ tags:
 | Question | Answer |
 |---|---|
 | 測試交付狀態（發布決定另見 Human decision record） | `Ready` / `At Risk` / `Blocked` / `Unknown` |
+| 覆核方式 | `跨模型 AI 覆核` / `同家 AI 唯讀覆核` / `真人獨立覆核` |
 | 為什麼？ | |
 | Evidence 在哪裡？ | |
 | 下一個必要動作 | |
 
 ## Subject
 
+> Repo、版本號、`testedSha` 見 `00` 與 frontmatter，這邊補這次判定的環境與有效期限。
+
 | Field | Value |
 |---|---|
-| Repository | |
-| Release／tag | |
+| Subject ref | （對應 `00` `requestId` 或 `case.json`） |
 | Branch | |
-| Full SHA | |
 | Environment | |
 | Worktree state | |
 | Assessment expiry | |
@@ -53,6 +53,19 @@ tags:
 - Critical Product Areas：
 - Known limitations：
 - 本次 evidence 不會證明：
+
+## Four dimensions and exit evidence
+
+| Dimension | Current facts／versioned evidence | Gap／owner／next action |
+|---|---|---|
+| Known issues | Open S1／S2／S3／S4、處置、接受風險及原始缺陷／Run | |
+| Execution completeness | 選定案例；Pass／Fail／Blocked／Skipped／Not Run；(Pass+Fail)/選定案例數，0 記 N/A | |
+| Exit decision | 關鍵路徑完整證據；無未解決 S1；S2 修復及重測／回歸或有權延期；無未解釋追溯缺口 | |
+| Untested scope | 案例／風險、未測原因、影響及責任人 | |
+
+由四面向推導摘要，不另維護第二份總結狀態。S3 加上未測關鍵路徑應是 At Risk 且退出條件未達，不把已知問題藏成 Unknown。接受 S2 仍屬 At Risk；缺少 S1 不代表 Ready。
+
+覆核分歧保留雙方判準／證據、受影響結論、裁決人與時間；未解決時不得升級受影響的 Ready／Go。AI 自查不是真人或獨立驗收。已知風險與證據有效性分開列；更新建置時間不延長核准。
 
 ## Coverage and quality assessment
 
@@ -113,17 +126,3 @@ tags:
 - Required retest／follow-up：
 - Related defect／run／release：
 - Public wording：
-
-
-## Four dimensions and exit evidence
-
-| Dimension | Current facts／versioned evidence | Gap／owner／next action |
-|---|---|---|
-| Known issues | Open S1／S2／S3／S4、處置、接受風險及原始缺陷／Run | |
-| Execution completeness | 選定案例；Pass／Fail／Blocked／Skipped／Not Run；(Pass+Fail)/選定案例數，0 記 N/A | |
-| Exit decision | 關鍵路徑完整證據；無未解決 S1；S2 修復及重測／回歸或有權延期；無未解釋追溯缺口 | |
-| Untested scope | 案例／風險、未測原因、影響及責任人 | |
-
-由四面向推導摘要，不另維護第二份總結狀態。S3 加上未測關鍵路徑應是 At Risk 且退出條件未達，不把已知問題藏成 Unknown。接受 S2 仍屬 At Risk；缺少 S1 不代表 Ready。
-
-覆核分歧保留雙方判準／證據、受影響結論、裁決人與時間；未解決時不得升級受影響的 Ready／Go。AI 自查不是真人或獨立驗收。已知風險與證據有效性分開列；更新建置時間不延長核准。

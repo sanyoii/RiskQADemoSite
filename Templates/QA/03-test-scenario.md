@@ -1,10 +1,9 @@
 ---
 type: test-scenario
-templateVersion: 0.3.0
+templateVersion: 0.4.0
 status: designed
 scenarioId:
-repository:
-releaseTarget:
+subjectRef:
 productArea:
 priority:
 targetCoverage:
@@ -72,13 +71,6 @@ tags:
 - Assumptions：
 - Known blind spots：
 
-## Review
-
-- Domain／product reviewer：
-- Outcome：`approved` / `changes-required` / `blocked`
-- Reviewed at：
-
-
 ## Case selection
 
 - Scenario version／requirement and criteria version：
@@ -89,3 +81,9 @@ tags:
 | | | | | |
 
 每筆參數資料有獨立 ID 與結果；只改本案要驗的條件，其他前提保持有效。交互作用另立案例。追溯表的 Status／latest evidence 只能是指向具名 Run、Case version、環境的唯讀投影，Scenario 不另填整體 Pass。
+
+## Review
+
+- Domain／product reviewer：
+- Outcome：`approved` / `changes-required` / `blocked`
+- Reviewed at：

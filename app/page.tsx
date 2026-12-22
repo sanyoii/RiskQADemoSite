@@ -59,13 +59,13 @@ function HomeBrief() {
         </ul>
         <PendingPageLink id="exit-criteria"><T en="See all" zh="看全部" /></PendingPageLink>
       </section>
-      <section className="home-brief-card" data-home-section="risks" data-s1-count={risks.s1.length} data-other-risks={risks.otherCount} aria-labelledby="home-risk-title">
+      <section className="home-brief-card" data-home-section="risks" data-high-risk-count={risks.high.length} data-other-risks={risks.otherCount} aria-labelledby="home-risk-title">
         <h2 id="home-risk-title"><T en="Risks" zh="風險" /></h2>
-        <p className="home-brief-lead"><T en="By priority, the homepage shows S1 only." zh="依優先順序，首頁只顯示 S1。" /></p>
+        <p className="home-brief-lead"><T en="By risk level, the homepage shows High risk only." zh="依風險等級，首頁只顯示高風險項目。" /></p>
         <ul className="home-brief-list">
-          {risks.s1.map((risk: { id: string; severity: string; repository: string; title: { en: string; zh: string }; handling: { en: string; zh: string } }) => (
-            <li key={risk.id} data-risk-id={risk.id} data-severity={risk.severity}>
-              <code>{risk.severity}</code>
+          {risks.high.map((risk: { id: string; riskLevel: string; repository: string; title: { en: string; zh: string }; handling: { en: string; zh: string } }) => (
+            <li key={risk.id} data-risk-id={risk.id} data-risk-level={risk.riskLevel}>
+              <code><T en="High" zh="高" /></code>
               <span>{risk.repository}</span>
               <T en={risk.title.en} zh={risk.title.zh} />
               <T en={risk.handling.en} zh={risk.handling.zh} />

@@ -28,4 +28,7 @@ test("relatedExitCriterion accepts EC-1 through EC-4 or null and rejects anythin
   for (const value of ["EC-5", "EC-0", "G1", "", "ec-1"]) {
     assert.equal(validate({ risks: [{ ...base, relatedExitCriterion: value }] }), false, value);
   }
+  for (const legacy of ["S1", "S2", "S3"]) {
+    assert.equal(validate({ risks: [{ ...base, riskLevel: legacy }] }), false, `must reject legacy ${legacy}`);
+  }
 });

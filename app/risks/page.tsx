@@ -11,7 +11,8 @@ export const dynamic = "force-static";
 type RiskRow = {
   id: string;
   repository: string;
-  severity: string;
+  riskLevel: string;
+  riskLevelLabel: { en: string; zh: string };
   title: { en: string; zh: string };
   owner: string;
   handling: { en: string; zh: string };
@@ -24,33 +25,33 @@ function Cell({ en, zh, children }: { en: string; zh: string; children: ReactNod
   return <td data-label={en} data-label-en={en} data-label-zh={zh}>{children}</td>;
 }
 
-const S2_ACCOUNTS_ID = "RISK-auth-orders-funds";
+const MEDIUM_ACCOUNTS_ID = "RISK-auth-orders-funds";
 
-function exclusionAlsoListedAsS2(item: { repository: string; en: string }, s2: RiskRow | undefined) {
-  return s2?.id === S2_ACCOUNTS_ID
-    && item.repository === s2.repository
+function exclusionAlsoListedAsMedium(item: { repository: string; en: string }, medium: RiskRow | undefined) {
+  return medium?.id === MEDIUM_ACCOUNTS_ID
+    && item.repository === medium.repository
     && item.en === "Authenticated accounts, orders and funds";
 }
 
 export default function RisksPage() {
   const rows = sortRisks(catalog.risks) as RiskRow[];
-  const s2Accounts = rows.find((risk) => risk.id === S2_ACCOUNTS_ID);
+  const mediumAccounts = rows.find((risk) => risk.id === MEDIUM_ACCOUNTS_ID);
   const excluded = exclusionScope(dashboardData.repositories) as Array<{ repository: string; en: string; zh: string }>;
   return (
     <RecordPage
       active="risks"
       title={{ en: "Risks — QA Decision Desk", zh: "風險 — QA 決策台" }}
       description={{
-        en: "Risks in priority order from S1 to S3, plus scope that has no severity.",
-        zh: "依優先順序由 S1 排到 S3 的風險，以及沒有嚴重度的排除範圍。",
+        en: "Risks ordered by risk level (High to Low), plus excluded scope with no risk level. Defect Severity (S1–S4) is tracked separately.",
+        zh: "依風險等級（高／中／低）排列的風險，以及不評風險等級的排除範圍。缺陷嚴重度（S1–S4）另外獨立記錄。",
       }}
       heading={{ en: "Risks", zh: "風險" }}
-      eyebrow={{ en: "Priority order S1 to S3", zh: "優先順序由 S1 到 S3" }}
+      eyebrow={{ en: "Risk levels: High to Low", zh: "風險等級：高／中／低" }}
     >
       <p className="record-lead">
         <T
-          en="Settled severity, owners, and handling are recorded as decisions."
-          zh="嚴重度、負責人與處置都是已定案內容。"
+          en="Risk level (High / Medium / Low), case Priority (P0–P2), and defect Severity (S1–S4) are separate; S1–S4 is reserved for observed defects."
+          zh="風險等級（高／中／低）、案例 Priority（P0–P2）與缺陷 Severity（S1–S4）彼此分開；S1–S4 專用於已發生的缺陷。"
         />
       </p>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
@@ -58,7 +59,7 @@ export default function RisksPage() {
         <table className="risk-table">
           <thead>
             <tr>
-              <th scope="col"><T en="Severity" zh="嚴重度" /></th>
+              <th scope="col"><T en="Risk level" zh="風險等級" /></th>
               <th scope="col"><T en="Repository" zh="專案" /></th>
               <th scope="col"><T en="Risk" zh="風險" /></th>
               <th scope="col"><T en="Owner" zh="負責人" /></th>
@@ -69,8 +70,8 @@ export default function RisksPage() {
           </thead>
           <tbody>
             {rows.map((risk) => (
-              <tr id={risk.id} data-risk-id={risk.id} data-severity={risk.severity} data-synthetic={risk.synthetic ? "true" : "false"} key={risk.id}>
-                <Cell en="Severity" zh="嚴重度"><code>{risk.severity}</code></Cell>
+              <tr id={risk.id} data-risk-id={risk.id} data-risk-level={risk.riskLevel} data-synthetic={risk.synthetic ? "true" : "false"} key={risk.id}>
+                <Cell en="Risk level" zh="風險等級"><code><T en={risk.riskLevelLabel.en} zh={risk.riskLevelLabel.zh} /></code></Cell>
                 <Cell en="Repository" zh="專案">{risk.repository}</Cell>
                 <Cell en="Risk" zh="風險"><T en={risk.title.en} zh={risk.title.zh} /></Cell>
                 <Cell en="Owner" zh="負責人">{risk.owner}</Cell>
@@ -90,8 +91,8 @@ export default function RisksPage() {
         <h2 id="excluded-scope-title"><T en="Excluded scope" zh="排除範圍" /></h2>
         <p>
           <T
-            en="Load testing, browsers other than Chromium, and the other boundaries below have no severity."
-            zh="負載測試、Chromium 以外的瀏覽器，以及下面其他邊界，都沒有嚴重度。"
+            en="Load testing, browsers other than Chromium, and the other boundaries below have no risk level."
+            zh="負載測試、Chromium 以外的瀏覽器，以及下面其他邊界，都不評風險等級。"
           />
         </p>
         <ul className="exclusion-list">
@@ -99,8 +100,8 @@ export default function RisksPage() {
             <li data-repository={item.repository} key={`${item.repository}-${item.en}`}>
               <span>{item.repository}</span>
               <T en={item.en} zh={item.zh} />
-              {exclusionAlsoListedAsS2(item, s2Accounts) ? (
-                <a href={`#${S2_ACCOUNTS_ID}`}><T en="also listed as S2" zh="另列 S2" /></a>
+              {exclusionAlsoListedAsMedium(item, mediumAccounts) ? (
+                <a href={`#${MEDIUM_ACCOUNTS_ID}`}><T en="also listed as Medium risk" zh="另列中風險" /></a>
               ) : null}
             </li>
           ))}

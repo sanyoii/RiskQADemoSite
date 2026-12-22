@@ -48,7 +48,7 @@ test("QA templates expose a reviewable test-design decision contract", async () 
 
 test("Case templates link to Runs without maintaining a second actual-result record", async () => {
   const content = await readTemplate("04-test-case.md");
-  const links = content.split("## Execution links")[1]?.split("## Review")[0];
+  const links = content.split("## Execution links")[1]?.split("## ")[0];
   assert.ok(links);
   assert.match(links, /Run Record links/);
   assert.doesNotMatch(links, /^- (Status|Actual result|Executed by|Executed at)[：:]/m);
@@ -65,11 +65,11 @@ test("all twenty bilingual offline pages have valid sibling links, anchors and s
     assert.equal(all.length, ids.get(name).size, `${name}: duplicate IDs`);
     if (name.endsWith(".en.html")) {
       assert.match(html, /<html lang="en"/);
-      assert.match(html, /not a real exchange test/);
+      assert.match(html, /ShopLite synthetic teaching example/);
       assert.doesNotMatch(html.replaceAll("繁體中文", ""), /\p{Script=Han}/u);
     } else {
       assert.match(html, /<html lang="zh-Hant-TW"/);
-      assert.match(html, /非真實交易所實測/);
+      assert.match(html, /ShopLite 教學模擬範例/);
     }
     assert.doesNotMatch(html, /(?:src|href)=["'](?:https?:|\/\/|file:)|[A-Z]:\\|<script\b/i);
   }
@@ -81,36 +81,60 @@ test("all twenty bilingual offline pages have valid sibling links, anchors and s
       if (anchor) assert.ok(ids.get(target).has(decodeURIComponent(anchor)), `${name}: missing anchor ${href}`);
     }
   }
-  assert.ok(!ids.get("test-case-template.html").has("DEMO-RUN-FAIL-001"));
-  assert.ok(ids.get("run-log.html").has("DEMO-RUN-FAIL-001"));
+  assert.ok(!ids.get("test-case-template.html").has("RUN-CHK-001"));
+  assert.ok(ids.get("run-log.html").has("RUN-CHK-001"));
   assert.doesNotMatch(pages.get("bug-report-template.html"), /推導摘要/);
-  assert.match(pages.get("quality-report.html"), /推導摘要（僅示例）：Blocked/);
+  assert.match(pages.get("quality-report.html"), /推導摘要（模擬範例）：Blocked/);
 });
 
 
-test("Order Book samples retain the site's synthetic failure and remove billing assumptions", async () => {
+test("ShopLite Checkout samples establish a complete traceability chain separate from Fail Demo", async () => {
   const read = name => readFile(new URL(`../public/qa-templates/${name}.html`, import.meta.url), "utf8");
-  const [spec, cases, runs, bug, report, demo] = await Promise.all([
-    read("test-spec-template"), read("test-case-template"), read("run-log"), read("bug-report-template"), read("quality-report"),
+  const [idx, req, risk, spec, scn, cases, runs, bug, report, status, demo] = await Promise.all([
+    read("index"),
+    read("qa-test-request"),
+    read("quality-risk-assessment"),
+    read("test-spec-template"),
+    read("test-scenario-template"),
+    read("test-case-template"),
+    read("run-log"),
+    read("bug-report-template"),
+    read("quality-report"),
+    read("dashboard-status-contract"),
     readFile(new URL("../app/run-records/fail-demo/page.tsx", import.meta.url), "utf8"),
   ]);
-  for (const id of ["TC-MDQ-016", "TC-MDQ-017", "TC-MDQ-018"]) {
-    assert.ok(demo.includes(id));
-    assert.ok(cases.includes(id));
-    assert.ok(runs.includes(id));
+
+  assert.match(req, /id="REQ-CHK-001"/);
+  assert.match(risk, /id="RISK-CHK-001"/);
+  assert.match(spec, /id="SPEC-CHK-001"/);
+  assert.match(spec, /id="DC-CHK-001"/);
+  assert.match(spec, /id="Q-CHK-001"/);
+  assert.match(scn, /id="SCN-CHK-001"/);
+  for (const id of ["TC-CHK-001", "TC-CHK-002", "TC-CHK-003"]) {
+    assert.ok(cases.includes(id), `missing ${id} in cases`);
+    assert.ok(runs.includes(id), `missing ${id} in runs`);
   }
-  for (const html of [spec, cases, runs, bug, report]) {
-    assert.doesNotMatch(html, /FinMAS|扣點|餘額|DEMO-TASK|DEMO-LEDGER|DEMO-TC-0/);
-    assert.match(html, /合成/);
+  assert.match(runs, /id="RUN-CHK-001"/);
+  assert.match(bug, /id="DEF-CHK-001"/);
+  assert.match(report, /id="SUM-CHK-001"/);
+  assert.match(report, /2 Pass \/ 1 Fail/);
+  assert.match(report, /100%/);
+  assert.match(report, /No-Go/);
+  assert.match(report, /推導摘要（模擬範例）：Blocked/);
+  assert.match(status, /&quot;status&quot;: &quot;blocked&quot;/);
+
+  for (const html of [idx, req, risk, spec, scn, cases, runs, bug, report, status]) {
+    assert.doesNotMatch(html, /TC-MDQ-017|DEF-MDQ-004|DEMO-RUN-FAIL-001|DEMO-DC-MDQ|FinMAS|扣點|餘額/);
   }
-  assert.match(spec, /incoming.*103.*current.*104|current.*104.*incoming.*103/s);
-  assert.match(cases, /預期.*104/s);
-  assert.match(runs, /實際.*103/s);
-  assert.ok(demo.includes("DEF-MDQ-004"));
-  assert.ok(bug.includes('id="DEF-MDQ-004"'));
-  assert.match(report, /2.*Pass.*1.*Fail/s);
-  assert.match(report, /3.*3.*100%/s);
-  assert.match(report, /推導摘要（僅示例）：Blocked/);
+  for (const html of [idx, spec, cases, bug]) {
+    assert.match(html, /SAVE100/);
+    assert.match(html, /1,200/);
+    assert.match(html, /1,100/);
+  }
+  // Main portfolio Fail Demo stays intact.
+  for (const id of ["TC-MDQ-016", "TC-MDQ-017", "TC-MDQ-018", "DEF-MDQ-004"]) {
+    assert.ok(demo.includes(id), `Fail Demo missing ${id}`);
+  }
 });
 
 
@@ -140,7 +164,7 @@ test("all nine templates have bilingual blanks, examples and README mappings", a
     }
     assert.ok(zh.includes(`href="${stem}.en.html"`));
     assert.ok(en.includes(`href="${stem}.html"`));
-    assert.deepEqual([...zh.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]), [...en.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]), `${stem}: anchor parity`);
+    assert.deepEqual([...zh.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]), [...en.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]), `${stem}: anchor parity`);
   }
   for (const doc of docs) assert.doesNotMatch(doc, /seven-page|七頁|QA-Lite.*one short document/);
 });
@@ -164,25 +188,31 @@ test("bilingual examples retain numeric facts, blank fields and canonical order"
 });
 
 
-test("sample source and generated pages use current QA terminology", async () => {
+test("sample source and generated pages use current Taiwan QA terminology", async () => {
   const source = await readTemplate("samples/build_samples.py");
   const translations = await readTemplate("samples/translations_en.json");
+  const templateReadme = await readTemplate("README.md");
+  const rootReadmeZh = await readFile(new URL("../README.zh-TW.md", import.meta.url), "utf8");
   const canonical = (await readdir(new URL("../Templates/QA/", import.meta.url))).filter(name => /^\d{2}-.*\.md$/.test(name));
-  for (const name of canonical) assert.doesNotMatch(await readTemplate(name), /複測|出場/, name);
+  for (const name of canonical) assert.doesNotMatch(await readTemplate(name), /複測|出場|示例/, name);
   const triage = await readFile(new URL("../Playbooks/QA/defect-triage.md", import.meta.url), "utf8");
   assert.doesNotMatch(triage, /複測|出場/);
   const root = new URL("../public/qa-templates/", import.meta.url);
   const names = (await readdir(root)).filter(name => name.endsWith(".html"));
   for (const [name, content] of [
-    ["generator", source], ["translations", translations],
+    ["generator", source],
+    ["translations", translations],
+    ["Templates/QA/README.md", templateReadme],
+    ["README.zh-TW.md", rootReadmeZh],
     ...await Promise.all(names.map(async name => [name, await readFile(new URL(name, root), "utf8")])),
-  ]) assert.doesNotMatch(content, /複測|出場/, `${name}: outdated QA terminology`);
+  ]) assert.doesNotMatch(content, /複測|出場|示例/, `${name}: outdated QA terminology`);
 });
 
 test("README version and generator reference match the delivered template library", async () => {
   const readme = await readTemplate("README.md");
   const version = readme.match(/九份 Markdown v(\d+\.\d+\.\d+)/)?.[1];
   assert.ok(version, "README must state the canonical template version");
+  assert.equal(version, "0.4.0");
   const names = (await readdir(new URL("../Templates/QA/", import.meta.url))).filter(name => /^\d{2}-.*\.md$/.test(name));
   assert.equal(names.length, 9);
   for (const name of names) {

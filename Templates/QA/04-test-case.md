@@ -1,10 +1,9 @@
 ---
 type: test-case
-templateVersion: 0.3.0
+templateVersion: 0.4.0
 status: designed
 caseId:
-repository:
-releaseTarget:
+subjectRef:
 productArea:
 priority:
 testType:
@@ -18,6 +17,18 @@ tags:
 ---
 
 # Test Case
+
+## Batch table mode（一般案例精簡表）
+
+> 一般案例直接用下表，一列一案；只有高風險、牽涉複雜資料契約或要細拆多步證據的，才展開成下面的完整單案。
+
+| Case ID | 標題 | 前置條件 | 步驟 | 預期結果 | Oracle | Priority |
+|---|---|---|---|---|---|---|
+| TC-001 | | | | | approved source / `Assumption` / `Unknown` | `P0` / `P1` / `P2` |
+
+---
+
+> 完整單案格式：
 
 ## Identity and traceability
 
@@ -43,7 +54,7 @@ tags:
 
 ## Preconditions
 
-- Subject release／full SHA：
+- Subject release／`candidateSha`（實際執行 SHA 見 `05` Run Record）：
 - Environment／versions：
 - Account／permission state：
 - Concrete test data：
@@ -74,16 +85,6 @@ Actual result、Status、執行人、時間與證據只寫入 Run Record。此�
 - Run Record links：
 - Defect links：
 
-## Review
-
-- Technique traces to risk／failure mode：`yes` / `no` / `not-reviewed`
-- Expected results have an approved Oracle／source or explicit `Assumption`／`Unknown`：`yes` / `no` / `not-reviewed`
-- Coverage claim and Residual risk are explainable：`yes` / `no` / `not-reviewed`
-- Reproducible by another tester：`yes` / `no` / `not-reviewed`
-- Review outcome：`approved` / `changes-required` / `blocked`
-- Reviewer notes：
-
-
 ## Versioned data and stopping conditions
 
 - 共用資料契約 ID／version／條款：
@@ -93,3 +94,12 @@ Actual result、Status、執行人、時間與證據只寫入 Run Record。此�
 - 條件式 AI 設計：模型、prompt、資料及評測版本，K 次、允許變異、逐次與彙整判準；不適用寫原因。
 
 一案一個主要目的，每組資料獨立判定。核定產品時限違反記 Fail；判準或觀察條件不足記 Blocked。已確認的不符合不因其他部分受阻而消失。Cleanup 仍須在明確授權內。
+
+## Review
+
+- Technique traces to risk／failure mode：`yes` / `no` / `not-reviewed`
+- Expected results have an approved Oracle／source or explicit `Assumption`／`Unknown`：`yes` / `no` / `not-reviewed`
+- Coverage claim and Residual risk are explainable：`yes` / `no` / `not-reviewed`
+- Reproducible by another tester：`yes` / `no` / `not-reviewed`
+- Review outcome：`approved` / `changes-required` / `blocked`
+- Reviewer notes：

@@ -170,16 +170,16 @@ test("hold and unknown together list both reasons and display unknown", () => {
   assertActions(view);
 });
 
-test("unresolved S1 cannot be Ready while a resolved S1 or an S2 cannot invent Hold", () => {
+test("unresolved high risk cannot be Ready while a resolved high risk or medium/low risk cannot invent Hold", () => {
   const inside = new Date(Date.parse(base.releaseAssessment.expiresAt) - 1);
-  const open = decisionView(base, { now: inside, risks: [{ id: "RISK-s1", severity: "S1", owner: "William", handling: { en: "Retest after the revamp launches.", zh: "改版上線後重測。" } }] });
+  const open = decisionView(base, { now: inside, risks: [{ id: "RISK-high", riskLevel: "high", owner: "William", handling: { en: "Retest after the revamp launches.", zh: "改版上線後重測。" } }] });
   assert.equal(open.status, "hold");
   assert.equal(open.approvalValidity.expired, false);
   assert.equal(open.exitCriteria.find(item => item.id === "EC-2").result, "not-met");
   assert.match(open.reasons.find(reason => reason.code === "UNRESOLVED_S1").action.zh, /重測/);
-  const resolved = decisionView(base, { now: inside, risks: [{ id: "RISK-s1", severity: "S1", resolved: true }] });
+  const resolved = decisionView(base, { now: inside, risks: [{ id: "RISK-high", riskLevel: "high", resolved: true }] });
   assert.equal(resolved.status, "ready");
-  const lower = decisionView(base, { now: inside, risks: [{ id: "RISK-s2", severity: "S2" }, { id: "RISK-s3", severity: "S3" }] });
+  const lower = decisionView(base, { now: inside, risks: [{ id: "RISK-med", riskLevel: "medium" }, { id: "RISK-low", riskLevel: "low" }] });
   assert.equal(lower.status, "ready");
 });
 
@@ -191,7 +191,7 @@ test("historical snapshots still validate and both current repositories are Hold
   assert.equal(isSyntheticExample({ synthetic: false }), false);
   const accounts = catalog.risks.find(risk => risk.id === "RISK-auth-orders-funds");
   assert.equal(accounts.repository, "cex-market-data-quality-lab");
-  assert.equal(accounts.severity, "S2");
+  assert.equal(accounts.riskLevel, "medium");
   assert.equal(accounts.owner, "William");
   assert.equal(accounts.dueAt, null);
   assert.equal(accounts.relatedExitCriterion, null);
@@ -199,9 +199,9 @@ test("historical snapshots still validate and both current repositories are Hold
   assert.equal(accounts.handling.en, "Retest together with the two archived repos after the revamp launches.");
   assert.equal(catalog.risks.length, 6);
   assert.equal(catalog.risks.some(risk => isSyntheticExample(risk) || /範例資料/.test(JSON.stringify(risk))), false);
-  const s2 = catalog.risks.filter(risk => risk.severity === "S2");
-  assert.deepEqual(s2.map(risk => risk.repository), ["cex-market-data-quality-lab"]);
-  for (const risk of catalog.risks.filter(item => item.severity === "S3")) {
+  const medium = catalog.risks.filter(risk => risk.riskLevel === "medium");
+  assert.deepEqual(medium.map(risk => risk.repository), ["cex-market-data-quality-lab"]);
+  for (const risk of catalog.risks.filter(item => item.riskLevel === "low")) {
     assert.equal(risk.owner, "William");
     assert.equal(risk.dueAt, null);
     assert.match(risk.handling.zh, /重測/);

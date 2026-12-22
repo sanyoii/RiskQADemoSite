@@ -79,11 +79,11 @@ Fail Demo 使用合成資料，示範 Test Case Fail、示範 S1、新 Run 重�
 
 ## 核心模板與放置位置
 
-九份 Markdown 是正式撰寫用的模板庫。中英文 HTML 閱讀版各有 **1 個入口＋9 份對應文件**，合計 20 頁；每份都有空白範本與 Order Book 合成填寫示例。入口：[繁體中文](public/qa-templates/index.html)／[English](public/qa-templates/index.en.html)，各頁可切換對應語言。HTML 供閱讀與複製欄位，沒有編輯、執行記錄或核准功能；以下連結指向 repository 檔案，本次更新不表示已發布到線上網站。
+九份 Markdown（`v0.4.0`）是正式撰寫用的模板庫。中英文 HTML 閱讀版各有 **1 個入口＋9 份對應文件**，合計 20 頁；每份都有可一鍵複製的空白範本與 **ShopLite 電商結帳模擬範例**（`SAVE100` 折扣碼、連點重複扣款與逾時重試）。入口：[繁體中文](public/qa-templates/index.html)／[English](public/qa-templates/index.en.html)，各頁可切換對應語言。HTML 供閱讀與複製欄位，沒有編輯、執行記錄或核准功能。
 
-依下表從示例找到 Markdown 原始模板，再把填好的文件放進實際案件 repository，跟著 release version 審閱。歷史 Run 與 FinMAS 原始範本保留；Order Book 的價格、數量與時間明示為教學假設，不能當成交易所規則或新的實測證據。
+依下表從範例找到 Markdown 原始模板，再把填好的文件放進實際案件 repository，跟著 release version 審閱。ShopLite 教學模擬範例與主站作品集歷史紀錄（`cex-market-data-quality-lab`、`sanyoii.github.io` 與 `/run-records/fail-demo/`）各自獨立，互不改寫。
 
-| 正式 Markdown 模板 | 英文示例 | 繁體中文示例 | 套用後的 repository 位置 |
+| 正式 Markdown 模板 | 英文範例 | 繁體中文範例 | 套用後的 repository 位置 |
 |---|---|---|---|
 | [00 QA Test Request](Templates/QA/00-qa-test-request.md) | [English](public/qa-templates/qa-test-request.en.html) | [繁體中文](public/qa-templates/qa-test-request.html) | `docs/quality/<release>/quality-decision-brief.md` |
 | [01 Quality Risk Assessment](Templates/QA/01-quality-risk-assessment.md) | [English](public/qa-templates/quality-risk-assessment.en.html) | [繁體中文](public/qa-templates/quality-risk-assessment.html) | `docs/quality/<release>/risk-assessment.md` |

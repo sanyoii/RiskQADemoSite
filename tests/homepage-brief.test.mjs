@@ -56,10 +56,10 @@ test("exit criteria summary counts EC-1 through EC-4 and names unmet repositorie
   assert.equal(/G1|G3|G6|V1/.test(JSON.stringify(summary)), false);
 });
 
-test("homepage risks keep S1 and count the rest", () => {
+test("homepage risks keep high risk and count the rest", () => {
   const summary = summarizeRisks(risks.risks);
-  assert.equal(summary.s1.length, 2);
-  assert.ok(summary.s1.every((risk) => risk.severity === "S1"));
+  assert.equal(summary.high.length, 2);
+  assert.ok(summary.high.every((risk) => risk.riskLevel === "high"));
   assert.equal(summary.otherCount, 4);
   assert.equal(summary.total, 6);
 });

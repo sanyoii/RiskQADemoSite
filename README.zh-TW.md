@@ -16,7 +16,7 @@ QA Decision Desk 把 repository、CI、manual check 與 release review 的結果
 
 完整契約、遷移與減量取捨見 [決策流程](docs/decision-workflow.md)。主要實作已統一在此 repository，原 TestDashboard pilot 保留為歷史參考。
 
-- **QA-Lite 三份記錄**：brief／design、只能追加的 run ledger、由人持有的決策。九份模板仍是模板庫。
+- **QA-Lite 三份記錄**：brief／design、只能追加的 run ledger、由人持有的決策。九份範本仍是範本庫。
 - **填寫內容可驗證**：Requirement → Risk → Design → Case → Run → Review 的 ID 鏈、oracle source hash、產物檔案雜湊、同一個 subject／environment／config、例外期限，以及審查 input digest。
 - **目前與歷史分開**：`npm test` 驗證軟體與歷史一致性。`npm run gate:release` 驗證目前發布資格。過期證據不會因為改日期而變綠。
 - **Decision replay／change impact**：畫面只回放已記錄的歷史。合成的後續步驟停在核准前。CLI `review:release --previous` 輸出保守的 must-run 清單。
@@ -40,7 +40,7 @@ flowchart LR
 一次 release 的證據鏈：
 
 1. Test Request 鎖定 repository、release、完整 SHA、範圍與決策問題。
-2. Risk Assessment 為每個 Product Area 設定目標涵蓋深度。
+2. Risk Assessment 為每個 Product Area 設定目標覆蓋深度。
 3. Test Spec 把風險轉成自動化、人工、探索、檢查或即時檢查。
 4. Scenario 與 Test Case 定義使用者路徑、失敗路徑、資料與可觀察結果。
 5. Run Record 追加保存每次 attempt。Fail、Blocked、retry 與後來的 Pass 都留在時序裡。
@@ -77,13 +77,13 @@ Coverage 的 `0`、`1`、`1+`、`2`、`2+`、`3` 是測試深度，不是程式�
 
 Fail Demo 使用合成資料，示範 Test Case Fail、示範 S1、新 Run 重測（原 Fail 保留）與 No-Go。它不是目前兩個 repository 的正式結果，也不是簽核。
 
-## 核心模板與放置位置
+## 核心範本與放置位置
 
-九份 Markdown（`v0.4.0`）是正式撰寫用的模板庫。中英文 HTML 閱讀版各有 **1 個入口＋9 份對應文件**，合計 20 頁；每份都有可一鍵複製的空白範本與 **ShopLite 電商結帳模擬範例**（`SAVE100` 折扣碼、連點重複扣款與逾時重試）。入口：[繁體中文](public/qa-templates/index.html)／[English](public/qa-templates/index.en.html)，各頁可切換對應語言。HTML 供閱讀與複製欄位，沒有編輯、執行記錄或核准功能。
+九份 Markdown（`v0.4.0`）是正式撰寫用的範本庫。中英文 HTML 閱讀版各有 **1 個入口＋9 份對應文件**，合計 20 頁；每份都有可複製的空白範本與 **ShopLite 電商結帳模擬範例**（`SAVE100` 折扣碼、連點重複扣款與逾時重試）。入口：[繁體中文](public/qa-templates/index.html)／[English](public/qa-templates/index.en.html)，各頁可切換對應語言。HTML 供閱讀與複製欄位，沒有編輯、執行記錄或核准功能。
 
-依下表從範例找到 Markdown 原始模板，再把填好的文件放進實際案件 repository，跟著 release version 審閱。ShopLite 教學模擬範例與主站作品集歷史紀錄（`cex-market-data-quality-lab`、`sanyoii.github.io` 與 `/run-records/fail-demo/`）各自獨立，互不改寫。
+依下表從範例找到 Markdown 原始範本，再把填好的文件放進實際案件 repository，跟著 release version 審閱。ShopLite 教學模擬範例與主站作品集歷史紀錄（`cex-market-data-quality-lab`、`sanyoii.github.io` 與 `/run-records/fail-demo/`）各自獨立，互不改寫。
 
-| 正式 Markdown 模板 | 英文範例 | 繁體中文範例 | 套用後的 repository 位置 |
+| 正式 Markdown 範本 | 英文範例 | 繁體中文範例 | 套用後的 repository 位置 |
 |---|---|---|---|
 | [00 QA Test Request](Templates/QA/00-qa-test-request.md) | [English](public/qa-templates/qa-test-request.en.html) | [繁體中文](public/qa-templates/qa-test-request.html) | `docs/quality/<release>/quality-decision-brief.md` |
 | [01 Quality Risk Assessment](Templates/QA/01-quality-risk-assessment.md) | [English](public/qa-templates/quality-risk-assessment.en.html) | [繁體中文](public/qa-templates/quality-risk-assessment.html) | `docs/quality/<release>/risk-assessment.md` |
@@ -95,15 +95,15 @@ Fail Demo 使用合成資料，示範 Test Case Fail、示範 S1、新 Run 重�
 | [07 Release Quality Summary](Templates/QA/07-release-quality-summary.md) | [English](public/qa-templates/quality-report.en.html) | [繁體中文](public/qa-templates/quality-report.html) | `docs/quality/<release>/release-quality-summary.md` |
 | [08 Dashboard Status Contract](Templates/QA/08-dashboard-status-contract.md) | [English](public/qa-templates/dashboard-status-contract.en.html) | [繁體中文](public/qa-templates/dashboard-status-contract.html) | `.test-dashboard/status.json` |
 
-九份模板不等於每次 release 要建立九份檔案。**QA-Lite 維持 brief/design、run ledger、decision 三份紀錄**：brief/design 收斂申請、風險、設計與案例引用；run ledger 追加各次執行；decision 保存品質摘要與有權人的建議。QA-Standard、QA-High-Risk 或命中條件式觸發時，再展開詳細模板。Dashboard 讀取經遮蔽的唯讀投影，不另開第二份帳。
+九份範本不等於每次 release 要建立九份檔案。**QA-Lite 維持 brief/design、run ledger、decision 三份紀錄**：brief/design 收斂申請、風險、設計與案例引用；run ledger 追加各次執行；decision 保存品質摘要與有權人的建議。QA-Standard、QA-High-Risk 或命中條件式觸發時，再展開詳細範本。Dashboard 讀取經遮蔽的唯讀投影，不另開第二份帳。
 
 ### 00 QA Test Request
 
-鎖定 requester、release subject、business objective、範圍、已知風險、限制，以及要支援的 release question。資訊不足時維持 `needs-information`。
+鎖定申請人、release subject、業務目標、範圍、已知風險、限制，以及要支援的發布問題。資訊不足時維持 `needs-information`。
 
 ### 01 Quality Risk Assessment
 
-逐一列出 Product Area、failure mode、impact、uncertainty、recoverability、existing controls、目標涵蓋深度、剩餘風險與 owner。Unknown 不會被預設成 Low。
+逐一列出 Product Area、failure mode、impact、uncertainty、recoverability、既有控制、目標覆蓋深度、剩餘風險與 owner。Unknown 不會被預設成 Low。
 
 ### 02 Test Spec
 
@@ -127,7 +127,7 @@ Fail Demo 使用合成資料，示範 Test Case Fail、示範 S1、新 Run 重�
 
 ### 07 Release Quality Summary
 
-整理涵蓋目標／實際、run inventory、未關閉缺陷、已接受風險、豁免、限制與建議，再由 decision owner 記錄 Go、No-Go 或 Hold。
+整理覆蓋目標／實際、run inventory、未關閉缺陷、已接受風險、豁免、限制與建議，再由 decision owner 記錄 Go、No-Go 或 Hold。
 
 ### 08 Dashboard Status Contract
 
@@ -153,7 +153,7 @@ Playbook 輸出一律先標成草稿／建議。外部輸入視為不可信資�
 
 | 層 | 保存內容 | 規則 |
 |---|---|---|
-| QA 模板庫 | 可重用的空白模板 | 只定義欄位與流程，不代表已經執行 |
+| QA 範本庫 | 可重用的空白範本 | 只定義欄位與流程，不代表已經執行 |
 | Repository 證據 | 該 release 的文件、run records、機器結果、產物 | 綁定完整 SHA、environment、範圍與時序 |
 | Status contract | 已核准 assessment 的機器可讀投影 | 驗證器不猜測缺值。失敗時保留 last-known-good，並標示 Stale／Invalid／Unreachable |
 | 公開儀表板 | 支援決策所需、經過清理的 snapshot | 只顯示 allowlist 欄位與可公開連結 |
@@ -163,7 +163,7 @@ Playbook 輸出一律先標成草稿／建議。外部輸入視為不可信資�
 ## 儲存庫導覽
 
 - [正式儀表板](app/page.tsx)
-- [九個核心 QA 模板](Templates/QA/README.md)
+- [九個核心 QA 範本](Templates/QA/README.md)
 - [Status contract schema](schema/test-status.schema.json)
 - [已核准的來源紀錄](data/approved)
 - [公開 snapshot 登錄](data/repos/index.json)

@@ -378,7 +378,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
       { label: { en: "TC-MDQ-016 · Sequential Update Accepted", zh: "TC-MDQ-016 · 接受依序遞增之更新" }, result: "PASS (0.18s)", tone: "pass" },
       { label: { en: "TC-MDQ-017 · Stale Sequence 103 After 104", zh: "TC-MDQ-017 · 收到 104 後拒絕舊序號 103" }, result: "FAIL (Exit 1)", tone: "fail" },
       { label: { en: "TC-MDQ-018 · Reconnect Snapshot Recovery", zh: "TC-MDQ-018 · 斷線重連後恢復最新快照" }, result: "PASS (0.44s)", tone: "pass" },
-      { label: { en: "Pytest Execution Log & Assertion Trace", zh: "Pytest 執行日誌與 Assertion 追蹤" }, result: "CAPTURED", tone: "warn" },
+      { label: { en: "Pytest Execution Log & Assertion Trace", zh: "Pytest 執行紀錄與 Assertion 追蹤" }, result: "CAPTURED", tone: "warn" },
     ],
     secondaryTitle: { en: "Decision Replay Boundary (3 Stages)", zh: "決策邊界回放（三階段狀態機）" },
     secondaryTag: "STOPS AT HOLD",
@@ -851,9 +851,9 @@ export function DecisionDashboard() {
             <span className="ct-kpi-sub"><T en="45 CEX + 22 Portfolio Checks" zh="45 項 CEX + 22 項主站檢查" /></span>
           </div>
           <div className="ct-kpi-card">
-            <span className="ct-kpi-title"><T en="Evidence Pack" zh="QA 證據鏈模板" /></span>
+            <span className="ct-kpi-title"><T en="Evidence Pack" zh="QA 證據鏈範本" /></span>
             <strong className="ct-kpi-val ct-val-purple">00–08 Linked</strong>
-            <span className="ct-kpi-sub"><T en="9 Canonical QA Templates" zh="9 份標準 QA 模板串接" /></span>
+            <span className="ct-kpi-sub"><T en="9 Canonical QA Templates" zh="9 份標準 QA 範本串接" /></span>
           </div>
           <div className="ct-kpi-card">
             <span className="ct-kpi-title"><T en="Commit Truth Sync" zh="版本與雜湊同步" /></span>
@@ -1155,7 +1155,7 @@ export function DecisionDashboard() {
             <code className="ct-badge-hold">DEF-MDQ-004 · S1 demo</code>
           </div>
           <h3><T en="Failure and Decision Replay" zh="失敗案例與決定回放" /></h3>
-          <p><T en="4-stage counterfactual incident pipeline for TC-MDQ-017, interactive 3-step Hold boundary simulator, Expected/Actual diff, and Exit Code 1 pytest log." zh="TC-MDQ-017 四步事故追蹤看板、三階段 Hold 決策邊界模擬器、Expected/Actual 狀態差異與 Pytest Exit Code 1 執行日誌。" /></p>
+          <p><T en="4-stage counterfactual incident pipeline for TC-MDQ-017, interactive 3-step Hold boundary simulator, Expected/Actual diff, and Exit Code 1 pytest log." zh="TC-MDQ-017 四步事故追蹤看板、三階段 Hold 決策邊界模擬器、Expected/Actual 狀態差異與 Pytest Exit Code 1 執行紀錄。" /></p>
           <span className="ct-portal-cta"><T en="Launch Failure & Gate Replay →" zh="啟動失敗案例與決定回放 →" /></span>
         </EvidenceLink>
 

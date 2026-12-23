@@ -40,7 +40,7 @@ test("QA templates expose a reviewable test-design decision contract", async () 
     assert.match(testCase, new RegExp(field), `Test Case is missing ${field}`);
   }
 
-  assert.match(readme, /不新增第十個核心模板/);
+  assert.match(readme, /不新增第十個核心範本/);
   assert.match(readme, /Risk.*Failure mode.*Method.*Oracle.*Execution evidence.*Decision/s);
   assert.match(readme, /Assumption.*Unknown/s);
 });
@@ -66,7 +66,9 @@ test("all twenty bilingual offline pages have valid sibling links, anchors and s
     if (name.endsWith(".en.html")) {
       assert.match(html, /<html lang="en"/);
       assert.match(html, /ShopLite synthetic teaching example/);
-      assert.doesNotMatch(html.replaceAll("繁體中文", ""), /\p{Script=Han}/u);
+      const enCheck = html.replaceAll("繁體中文", "");
+      assert.doesNotMatch(enCheck, /\p{Script=Han}/u);
+      assert.doesNotMatch(enCheck, /[\u3000-\u303f\uff00-\uffef]/u, `${name}: leftover fullwidth CJK punctuation`);
     } else {
       assert.match(html, /<html lang="zh-Hant-TW"/);
       assert.match(html, /ShopLite 教學模擬範例/);
@@ -131,6 +133,8 @@ test("ShopLite Checkout samples establish a complete traceability chain separate
     assert.match(html, /1,200/);
     assert.match(html, /1,100/);
   }
+  assert.match(cases, /\[結帳／重複扣款\]/);
+  assert.match(cases, /curl -s/);
   // Main portfolio Fail Demo stays intact.
   for (const id of ["TC-MDQ-016", "TC-MDQ-017", "TC-MDQ-018", "DEF-MDQ-004"]) {
     assert.ok(demo.includes(id), `Fail Demo missing ${id}`);
@@ -194,7 +198,7 @@ test("sample source and generated pages use current Taiwan QA terminology", asyn
   const templateReadme = await readTemplate("README.md");
   const rootReadmeZh = await readFile(new URL("../README.zh-TW.md", import.meta.url), "utf8");
   const canonical = (await readdir(new URL("../Templates/QA/", import.meta.url))).filter(name => /^\d{2}-.*\.md$/.test(name));
-  for (const name of canonical) assert.doesNotMatch(await readTemplate(name), /複測|出場|示例/, name);
+  for (const name of canonical) assert.doesNotMatch(await readTemplate(name), /複測|出場|示例|台帳/, name);
   const triage = await readFile(new URL("../Playbooks/QA/defect-triage.md", import.meta.url), "utf8");
   assert.doesNotMatch(triage, /複測|出場/);
   const root = new URL("../public/qa-templates/", import.meta.url);
@@ -205,7 +209,7 @@ test("sample source and generated pages use current Taiwan QA terminology", asyn
     ["Templates/QA/README.md", templateReadme],
     ["README.zh-TW.md", rootReadmeZh],
     ...await Promise.all(names.map(async name => [name, await readFile(new URL(name, root), "utf8")])),
-  ]) assert.doesNotMatch(content, /複測|出場|示例/, `${name}: outdated QA terminology`);
+  ]) assert.doesNotMatch(content, /複測|出場|示例|台帳/, `${name}: outdated QA terminology`);
 });
 
 test("README version and generator reference match the delivered template library", async () => {

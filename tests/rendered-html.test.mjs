@@ -173,7 +173,7 @@ test("server-renders the synthetic failed Test Case and Run demo", async () => {
     "python -m pytest tests/test_order_book.py::test_rejects_stale_update -q",
     "expected=reject actual=accepted incoming_sequence=103",
     "stale update replaced current order-book state",
-    "查看 raw log excerpt",
+    "查看原始 log 摘錄",
     "1 failed, 2 passed in 0.83s",
   ]) {
     assert.match(html, new RegExp(text));
@@ -447,7 +447,8 @@ test("QA template page links to nine readable copies", async () => {
   const ids = [...html.matchAll(/data-template-id="(\d\d)"/g)].map((match) => match[1]);
   assert.deepEqual(ids, ["00", "01", "02", "03", "04", "05", "06", "07", "08"]);
   const hrefs = [...html.matchAll(/data-href-en="([^"]+)" data-href-zh="([^"]+)"/g)];
-  assert.equal(hrefs.length, 9);
+  assert.equal(hrefs.length, 10);
+  assert.ok(hrefs.some(([, en, zh]) => en.endsWith("/qa-templates/index.en.html") && zh.endsWith("/qa-templates/index.html")));
   for (const [, en, zh] of hrefs) {
     for (const href of [en, zh]) {
       await access(new URL(`../dist/client${href}`, import.meta.url));

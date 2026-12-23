@@ -30,7 +30,7 @@ CSS = r'''
 '''
 
 NOTICE = '<div class="notice"><strong>本區為 ShopLite 教學模擬範例，所有帳號、訂單與金額皆為虛構。</strong></div>'
-COPY_JS = "var b=this,p=b.parentElement.nextElementSibling,t=b.textContent;navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(function(){b.textContent=b.dataset.copied;setTimeout(function(){b.textContent=t},1800)})"
+COPY_JS = "var b=this,p=b.parentElement.nextElementSibling,t=b.textContent,f=function(){b.textContent=b.dataset.failed;setTimeout(function(){b.textContent=t},1800)},s=function(){b.textContent=b.dataset.copied;setTimeout(function(){b.textContent=t},1800)},fb=function(){try{var a=document.createElement('textarea');a.value=p.textContent;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=document.execCommand('copy');document.body.removeChild(a);ok?s():f()}catch(e){f()}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p.textContent).then(s,fb)}else{fb()}"
 
 
 def table(headers, rows):
@@ -56,7 +56,7 @@ def blank(text):
     return (
         '<div class="blank-bar">'
         '<p class="small">〔必填〕每案都要填；〔條件式〕適用時才填，不適用寫原因。點右上角按鈕複製後，把方括號換成你的案件內容。</p>'
-        f'<button type="button" class="copy-btn" data-copied="已複製" onclick="{COPY_JS}">一鍵複製空白範本</button>'
+        f'<button type="button" class="copy-btn" data-copied="已複製" data-failed="複製失敗" onclick="{COPY_JS}">複製空白範本</button>'
         '</div>'
         '<pre class="template">' + escape(text.strip()) + '</pre>'
     )
@@ -68,9 +68,14 @@ def page(file, title, subtitle, body, local_nav):
         for f, t in FILES
     )
     links = ''.join('<a href="#' + i + '">' + t + '</a>' for i, t in local_nav)
+    action_links = (
+        '<a href="#blank">查看文件入口</a><a href="#sample">查看完整追溯鏈</a>'
+        if file == 'index.html'
+        else '<a href="#blank">查看空白範本</a><a href="#sample">查看填寫範例</a>'
+    )
     return f'''<!doctype html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{escape(title)} · QA 範本與範例</title><style>{CSS}</style></head>
-<body><a class="skip" href="#main">跳到正文</a><aside class="sidebar" aria-label="文件導覽"><strong>QA 文件範本</strong><nav aria-label="文件">{nav}</nav><p>本頁內容</p><nav aria-label="章節">{links}</nav><p>範本與模擬範例 v0.4.0<br>2026 年 12 月 22 日<br>可離線閱讀與列印</p></aside><details class="mobile-nav"><summary>目錄與相關文件</summary><nav>{nav}{links}</nav></details><main id="main"><header><p class="eyebrow">QA TEMPLATE / SAMPLE · v0.4.0</p><h1>{escape(title)}</h1><p>{escape(subtitle)}</p><div class="actions"><a class="language-switch" lang="en" hreflang="en" href="{file.replace(".html", ".en.html")}">English</a><a href="#blank">查看空白範本</a><a href="#sample">查看填寫範例</a><button type="button" onclick="window.print()">列印／另存 PDF</button></div></header>{NOTICE}{body}<footer>QA 範本與範例 v0.4.0 · ShopLite 教學模擬範例 · 與主站作品集歷史紀錄各自獨立。本組中英文共 20 份 HTML，請保留同一資料夾與相對連結。</footer></main></body></html>'''
+<body><a class="skip" href="#main">跳到正文</a><aside class="sidebar" aria-label="文件導覽"><strong>QA 文件範本</strong><nav aria-label="文件">{nav}</nav><p>本頁內容</p><nav aria-label="章節">{links}</nav><p>範本與模擬範例 v0.4.0<br>2026 年 12 月 22 日<br>可離線閱讀與列印</p></aside><details class="mobile-nav"><summary>目錄與相關文件</summary><nav>{nav}{links}</nav></details><main id="main"><header><p class="eyebrow">QA TEMPLATE / SAMPLE · v0.4.0</p><h1>{escape(title)}</h1><p>{escape(subtitle)}</p><div class="actions"><a class="language-switch" lang="en" hreflang="en" href="{file.replace(".html", ".en.html")}">English</a>{action_links}<button type="button" onclick="window.print()">列印／另存 PDF</button></div></header>{NOTICE}{body}<footer>QA 範本與範例 v0.4.0 · ShopLite 教學模擬範例 · 與主站作品集歷史紀錄各自獨立。本組中英文共 20 份 HTML，請保留同一資料夾與相對連結。</footer></main></body></html>'''
 
 
 # ---------------------------------------------------------------------------
@@ -496,7 +501,7 @@ risk_body += section(
     + table(
         ['Risk ID', '既有控制與證據', '殘餘風險', '接受人', '重評日期', '備註'],
         [
-            ('RISK-CHK-001', '前端送出後停用按鈕；後端預計加 Idempotency Key。', '若高併發同時到達兩台伺服器仍待壓測；本次僅測單一買家連點。', '林怡君（待修正後重評）', '2026-12-28', '退貨是否退回折扣碼另見 Q-CHK-001。'),
+            ('RISK-CHK-001', '前端送出後停用按鈕；後端預計加 Idempotency Key（防止重送造成重複扣款的唯一識別碼）。', '若高併發同時到達兩台伺服器仍待壓測；本次僅測單一買家連點。', '林怡君（待修正後重評）', '2026-12-28', '退貨是否退回折扣碼另見 Q-CHK-001。'),
         ],
     ),
 )
@@ -520,7 +525,7 @@ spec_body += section(
     + table(
         ['規格項目', '內容與判準', '測法與覆蓋'],
         [
-            ('正常折扣計算', '商品小計滿 1,000 元輸入 <code>SAVE100</code>，實付金額為 <code>小計 - 100</code>（例：1,200 - 100 = 1,100 元）。', 'Equivalence partitioning＋資料契約比對（TC-CHK-001）。'),
+            ('正常折扣計算', '商品小計滿 1,000 元輸入 <code>SAVE100</code>，實付金額為 <code>小計 - 100</code>（例：1,200 - 100 = 1,100 元）。', 'Equivalence partitioning（等價類分區）＋資料契約比對（TC-CHK-001）。'),
             ('防重複提交', '買家在 1 秒內連點兩次「確認付款」，後端只能扣款 1 次並建立 1 筆訂單。', '異常操作＋狀態與金流查核（TC-CHK-002）。'),
             ('逾時重試', '付款請求逾時後再按一次「重試付款」，系統須回傳既有交易結果，不可重複開單。', '邊界／失敗恢復（TC-CHK-003）。'),
         ],
@@ -607,35 +612,49 @@ case_body += section(
     + table(
         ['Case ID', '標題', '前置條件', '步驟', '預期結果', 'Oracle', 'Priority'],
         [
-            ('TC-CHK-001', '滿 1,200 元輸入 SAVE100 正常結帳', '購物車 1,200 元', '輸入 SAVE100 → 按確認付款', '實付 1,100 元、1 筆訂單', 'DC-CHK-001 v1.0', 'P0'),
-            ('TC-CHK-002', '網路延遲時連點兩次「確認付款」', '模擬 2 秒延遲、購物車 1,200 元', '1 秒內連點兩次確認付款', '只扣款 1 次（1,100 元）、1 筆訂單', 'SPEC-CHK-001', 'P0'),
-            ('TC-CHK-003', '付款逾時後按重試不重複開單', '已觸發付款逾時畫面', '按「重試付款」1 次', '沿用原訂單，不產生第 2 筆訂單', 'SPEC-CHK-001', 'P0'),
+            ('TC-CHK-001', '[結帳／折扣計算] 滿 1,200 元輸入 SAVE100，實付應為 1,100 元且只開 1 筆訂單', '購物車 1,200 元', '輸入 SAVE100 → 按套用 → 按確認付款', '實付 1,100 元、1 筆訂單', 'DC-CHK-001 v1.0', 'P0'),
+            ('TC-CHK-002', '[結帳／重複扣款] 2 秒網路延遲下 1 秒內連點兩次「確認付款」，只應扣款 1 次', '模擬 2 秒延遲、購物車 1,200 元', '1 秒內連點兩次確認付款', '只扣款 1 次（1,100 元）、1 筆訂單', 'SPEC-CHK-001', 'P0'),
+            ('TC-CHK-003', '[結帳／逾時重試] 付款逾時後點擊「重試付款」，應沿用原交易不重複開單', '已觸發付款逾時畫面', '按「重試付款」1 次', '沿用原訂單，不產生第 2 筆訂單', 'SPEC-CHK-001', 'P0'),
         ],
     )
-    + '<div class="panel" id="TC-CHK-002"><h3>TC-CHK-002（完整單案展開）｜網路延遲時連點兩次「確認付款」，只應扣款一次</h3><p>追溯：<a href="quality-risk-assessment.html#RISK-CHK-001">RISK-CHK-001</a> ↔ <a href="test-spec-template.html#SPEC-CHK-001">SPEC-CHK-001</a> ↔ <a href="test-scenario-template.html#SCN-CHK-001">SCN-CHK-001</a>｜Priority：<code>P0</code>｜自動化適合度：可自動化（本案採 Playwright + API 查核，人工覆核金流截圖）。</p></div>'
+    + '<div class="panel" id="TC-CHK-002"><h3>TC-CHK-002（完整單案展開）｜[結帳／重複扣款] 2 秒網路延遲下連點兩次「確認付款」，只應扣款 1 次</h3><p>追溯：<a href="quality-risk-assessment.html#RISK-CHK-001">RISK-CHK-001</a> ↔ <a href="test-spec-template.html#SPEC-CHK-001">SPEC-CHK-001</a> ↔ <a href="test-scenario-template.html#SCN-CHK-001">SCN-CHK-001</a>｜Priority：<code>P0</code>｜自動化適合度：可自動化（本案採 Playwright + API 查核，人工覆核金流截圖）。</p></div>'
     + table(
         ['欄位', '內容'],
         [
-            ('Preconditions', '獨立測試環境 <code>staging-checkout</code>，<code>candidateSha: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>，測試買家 <code>buyer_demo_01</code>，瀏覽器設定網路延遲 2 秒。'),
-            ('Test Data', '商品小計 1,200 元、折扣碼 <code>SAVE100</code>（折 100 元）、預期實付 1,100 元（依 <a href="test-spec-template.html#DC-CHK-001">DC-CHK-001 v1.0</a>，容差 0 元）。'),
+            ('Preconditions', '獨立測試環境 <code>staging-checkout</code>，<code>candidateSha: a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2</code>，測試買家 <code>buyer_demo_01</code>（購物車已清空）。'),
+            ('Test Data', '測試商品「經典帆布包」單價 1,200 元、折扣碼 <code>SAVE100</code>（折 100 元）、預期實付 1,100 元（依 <a href="test-spec-template.html#DC-CHK-001">DC-CHK-001 v1.0</a>，容差 0 元）。'),
             ('停止條件', '看到重複扣款或兩筆訂單立即停止該案，保留當下畫面、金流 API 回應與訂單列表截圖。'),
             ('證據要求', '記錄系統時間、金流交易編號、訂單編號、前後帳戶扣款紀錄；截圖遮除帳號與卡號末四碼，並保留未畫框原圖。'),
         ],
     )
     + table(
-        ['Step', '操作', 'Expected / 檢查點'],
+        ['Step', '操作（照畫面原字、一步一動作）', 'Expected / 檢查點'],
         [
-            ('S1', '將 1,200 元商品加入購物車，輸入 <code>SAVE100</code> 並核對金額。', 'CP1：畫面顯示商品小計 1,200 元、折扣 100 元、應付 1,100 元。'),
-            ('S2', '在 2 秒網路延遲狀態下，於 1 秒內連續點擊「確認付款」2 次。', 'CP2：按鈕立即鎖定或後端擋下重複請求，不產生第 2 筆扣款。'),
-            ('S3', '進入「我的訂單」並查詢測試金流紀錄。', 'CP3：只有 1 筆 1,100 元扣款與 1 筆對應訂單，絕對容差 0 元。'),
+            ('S1', '開啟商品頁，找到單價 1,200 元的「經典帆布包」，點擊「加入購物車」，再進入「結帳頁」。', 'CP1：畫面「商品小計」顯示 1,200 元。'),
+            ('S2', '在「折扣碼」輸入欄輸入 <code>SAVE100</code>，點擊「套用」。', 'CP2：畫面「折扣金額」顯示 -100 元，「應付金額」顯示 1,100 元（依 DC-CHK-001 v1.0，絕對容差 0 元）。'),
+            ('S3', '開啟瀏覽器開發者工具（Network）設定 2 秒網路延遲，於 1 秒內連續點擊「確認付款」按鈕 2 次。', 'CP3：第 1 次點擊後按鈕立即鎖定（顯示「處理中」），不應送出第 2 筆有效扣款請求。'),
+            ('S4', '開啟「我的訂單」核對筆數，並執行金流查核指令：<code>curl -s "$STAGING_PAY_API/v1/charges?buyer=buyer_demo_01"</code>。', 'CP4：「我的訂單」僅 1 筆；回傳 JSON 的 <code>charges</code> 陣列長度須為 1、<code>amount</code> 為 1100，絕對容差 0 元。'),
         ],
     ),
 )
 case_body += section(
     'other-cases',
     '另外兩支獨立案例',
-    '<div class="panel" id="TC-CHK-001"><h3>TC-CHK-001｜滿 1,200 元輸入 SAVE100 正常結帳，實付 1,100 元</h3><p>Priority：<code>P0</code>｜結果固定，可直接比對。S1 加入 1,200 元商品並輸入 <code>SAVE100</code> → CP1 實付顯示 1,100 元；S2 單次點擊「確認付款」→ CP2 完成付款；S3 查訂單與金流 → CP3 只有 1 筆 1,100 元扣款與 1 筆訂單。</p></div>'
-    '<div class="panel" id="TC-CHK-003"><h3>TC-CHK-003｜付款逾時後按重試，不應產生重複訂單</h3><p>Priority：<code>P0</code>｜模擬金流端 1 次逾時回應後，按「重試付款」1 次。CP1 顯示逾時提示與重試按鈕；CP2 送出重試沿用同一組請求識別碼；CP3 訂單列表僅保留 1 筆訂單，無重複開單。</p></div>',
+    '<p class="small">以下兩案共用 <code>TC-CHK-002</code> 的前置條件（獨立測試環境 <code>staging-checkout</code>、買家 <code>buyer_demo_01</code>、購物車已清空），不重複抄寫。</p>'
+    '<div class="panel" id="TC-CHK-001"><h3>TC-CHK-001｜[結帳／折扣計算] 滿 1,200 元輸入 SAVE100，實付應為 1,100 元且只開 1 筆訂單</h3><p>Priority：<code>P0</code>｜結果固定，可直接比對。</p>'
+    '<ol class="steps">'
+    '<li>開啟商品頁，將「經典帆布包」（1,200 元）點擊「加入購物車」，進入「結帳頁」 → CP1：「商品小計」顯示 1,200 元。</li>'
+    '<li>在「折扣碼」輸入欄輸入 <code>SAVE100</code>，點擊「套用」 → CP2：「折扣金額」為 -100 元、「應付金額」為 1,100 元（<code>DC-CHK-001 v1.0</code>，容差 0 元）。</li>'
+    '<li>維持正常網路，單次點擊「確認付款」 → CP3：畫面顯示「付款完成」。</li>'
+    '<li>開啟「我的訂單」並執行 <code>curl -s "$STAGING_PAY_API/v1/charges?buyer=buyer_demo_01"</code> → CP4：訂單 1 筆，<code>charges</code> 長度為 1、<code>amount</code> 為 1100。</li>'
+    '</ol></div>'
+    '<div class="panel" id="TC-CHK-003"><h3>TC-CHK-003｜[結帳／逾時重試] 付款逾時後點擊「重試付款」，應沿用原交易不重複開單</h3><p>Priority：<code>P0</code>｜前置：模擬金流端第 1 次付款回應逾時。</p>'
+    '<ol class="steps">'
+    '<li>完成 <code>TC-CHK-001</code> 的步驟 1–2（小計 1,200 元、套用 <code>SAVE100</code>、應付 1,100 元）。</li>'
+    '<li>點擊「確認付款」觸發模擬逾時 → CP1：畫面顯示逾時提示與「重試付款」按鈕。</li>'
+    '<li>解除逾時模擬後，點擊「重試付款」1 次 → CP2：Network 面板顯示請求沿用原 <code>Idempotency Key</code>（防止重送造成重複扣款的唯一識別碼）。</li>'
+    '<li>開啟「我的訂單」核對並執行 <code>curl -s "$STAGING_PAY_API/v1/charges?buyer=buyer_demo_01"</code> → CP3：訂單列表僅 1 筆訂單，<code>charges</code> 長度為 1。</li>'
+    '</ol></div>',
 )
 case_body += section(
     'records',
@@ -667,9 +686,9 @@ run_body += section(
     table(
         ['Case ID', '資料列 / 檢查點', '實際結果', 'Status', 'Defect / 證據'],
         [
-            ('<a href="test-case-template.html#TC-CHK-001">TC-CHK-001</a>', '1,200 元 + SAVE100 / CP1–CP3', '畫面顯示 1,100 元，金流扣款 1 次 1,100 元，訂單 1 筆。', 'Pass', 'EV-CHK-001（原圖＋遮蔽圖）'),
-            ('<a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a>', '連點兩次 / CP2–CP3', '1 秒內連點兩次送出 2 筆請求，金流扣款 2 次各 1,100 元，產生 2 筆訂單。', 'Fail', '<a href="bug-report-template.html#DEF-CHK-001">DEF-CHK-001</a> · EV-CHK-002'),
-            ('<a href="test-case-template.html#TC-CHK-003">TC-CHK-003</a>', '逾時重試 / CP1–CP3', '重試沿用原請求識別碼，訂單列表只有 1 筆訂單。', 'Pass', 'EV-CHK-003（API 回應紀錄）'),
+            ('<a href="test-case-template.html#TC-CHK-001">TC-CHK-001</a>', '1,200 元 + SAVE100 / CP1–CP4', '畫面顯示 1,100 元，金流扣款 1 次 1,100 元，訂單 1 筆。', 'Pass', 'EV-CHK-001（原圖＋遮蔽圖）'),
+            ('<a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a>', '連點兩次 / CP3–CP4', '1 秒內連點兩次送出 2 筆請求，金流扣款 2 次各 1,100 元，產生 2 筆訂單。', 'Fail', '<a href="bug-report-template.html#DEF-CHK-001">DEF-CHK-001</a> · EV-CHK-002'),
+            ('<a href="test-case-template.html#TC-CHK-003">TC-CHK-003</a>', '逾時重試 / CP1–CP3', '重試沿用原 Idempotency Key，訂單列表只有 1 筆訂單。', 'Pass', 'EV-CHK-003（API 回應紀錄）'),
         ],
     )
     + '<p>完成率 = <code>(2 + 1) / 3 = 100%</code>。完成率不等於通過率；本輪最終 Run 狀態為 <strong><code>Fail</code></strong>。</p>',
@@ -679,7 +698,7 @@ run_body += section(
     '證據規範與 Review',
     '<ul>'
     '<li>截圖：用紅框標出兩筆重複扣款紀錄，遮掉帳號與測試卡號末四碼，並另外保留 1 份未畫框的原圖。</li>'
-    '<li>視窗設定：若測試期間改過瀏覽器 viewport 或縮放比例，操作後讀回實際數值確認，測完還原。</li>'
+    '<li>視窗設定：若測試期間改過瀏覽器 viewport（瀏覽器可視視窗尺寸）或縮放比例，操作後讀回實際數值確認，測完還原。</li>'
     '<li>就緒檢查：三案皆於 <code>staging-checkout</code> 與 <code>DC-CHK-001 v1.0</code> 核定後執行，無外部干擾。</li>'
     '</ul>'
     '<p>Review 結果：<code>accepted</code>（證據齊全且可重現；覆核人：王志豪，2026-12-21 15:20 (UTC+08:00)）。</p>',
@@ -703,7 +722,7 @@ bug_body += section(
             ('重現步驟', '1. 用 <code>buyer_demo_01</code> 登入，把 1,200 元商品加入購物車。2. 在結帳頁輸入折扣碼 <code>SAVE100</code>，確認應付為 1,100 元。3. 在 2 秒網路延遲狀態下，1 秒內連點兩次「確認付款」按鈕。4. 開啟「我的訂單」與金流紀錄頁。'),
             ('Expected vs Actual', '預期：只扣款 1 次（1,100 元）與 1 筆訂單。實際：產生 2 筆 1,100 元扣款交易（<code>TX-9001</code>、<code>TX-9002</code>）與 2 筆訂單。'),
             ('證據', 'EV-CHK-002 截圖（紅框標註兩筆交易、已遮除帳號與卡號）＋未畫框原圖＋API 請求 log。'),
-            ('根因分析', '推測成因：前端按鈕停用晚於第 2 次點擊，且後端建立付款 API 尚未驗證 Idempotency Key（待開發工程師確認並補 <code>Fixed SHA</code>）。'),
+            ('根因分析', '推測成因：前端按鈕停用晚於第 2 次點擊，且後端建立付款 API 尚未驗證 Idempotency Key（防止重送造成重複扣款的唯一識別碼；待開發工程師確認並補 <code>Fixed SHA</code>）。'),
         ],
     ),
 )
@@ -725,7 +744,7 @@ bug_body += section(
     table(
         ['Run ID', 'Case ID', '資料列', 'Attempt', '失敗步驟', '原始證據', '重測 Run'],
         [
-            ('<a href="run-log.html#RUN-CHK-001">RUN-CHK-001</a>', '<a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a>', '連點兩次', '1', 'S2 / CP2–CP3', 'EV-CHK-002', '待修復後開新 Run'),
+            ('<a href="run-log.html#RUN-CHK-001">RUN-CHK-001</a>', '<a href="test-case-template.html#TC-CHK-002">TC-CHK-002</a>', '連點兩次', '1', 'S3–S4 / CP3–CP4', 'EV-CHK-002', '待修復後開新 Run'),
         ],
     )
     + '<p>修復後必開新 Run 重測 <code>TC-CHK-002</code>，並回歸 <code>TC-CHK-001</code> 與 <code>TC-CHK-003</code>；原本的 Fail 不可刪除。</p>',
@@ -749,7 +768,7 @@ quality_body += section(
     + table(
         ['面向', '本輪事實與證據', '缺口與下一步'],
         [
-            ('已知問題', '1 筆未解 <code>S1</code>：<a href="bug-report-template.html#DEF-CHK-001">DEF-CHK-001</a>（連點重複扣款，<code>Triaged</code>，無延期核准）。', '後端補 Idempotency Key 後開新 Run 重測。'),
+            ('已知問題', '1 筆未解 <code>S1</code>：<a href="bug-report-template.html#DEF-CHK-001">DEF-CHK-001</a>（連點重複扣款，<code>Triaged</code>，無延期核准）。', '後端補 Idempotency Key（防止重送造成重複扣款的唯一識別碼）後開新 Run 重測。'),
             ('執行完整性', '選定 3 案，2 Pass / 1 Fail / 0 Blocked / 0 Skipped / 0 Not Run；完成率 <code>(2+1)/3 = 100%</code>。', '完成率 100% 不代表可以上線。'),
             ('結束條件判定', '條件 1 通過（3 案皆有本輪證據）；條件 2 未過（仍有 1 筆未解 S1）；條件 3 通過（追溯無缺口）。', '未達成結束條件。'),
             ('未測部分', '退貨是否退回 <code>SAVE100</code>（<a href="test-spec-template.html#Q-CHK-001">Q-CHK-001</a>，<code>Unknown</code>）、高併發壓力測試與信用卡拒刷。', 'PM 定案後另排下一輪測試。'),
@@ -872,7 +891,20 @@ class EnglishPage(HTMLParser):
             if value not in self.translations:
                 raise ValueError('Missing English translation: ' + repr(value[:120]))
             return self.translations[value]
-        return value.replace('。', '.').replace('／', ' / ').replace('；', ';').replace('：', ':')
+        out = (
+            value.replace('。', '.')
+            .replace('／', ' / ')
+            .replace('；', '; ')
+            .replace('：', ': ')
+            .replace('，', ', ')
+            .replace('、', ', ')
+            .replace('～', '–')
+            .replace('｜', ' | ')
+            .replace('（', ' (')
+            .replace('）', ')')
+        )
+        out = re.sub(r'[ \t]{2,}', ' ', out)
+        return out
 
     def handle_decl(self, decl):
         self.parts.append('<!' + decl + '>')
@@ -885,7 +917,7 @@ class EnglishPage(HTMLParser):
             if value is None:
                 translated.append(key)
                 continue
-            if key in ('aria-label', 'data-label', 'title', 'data-copied'):
+            if key in ('aria-label', 'data-label', 'title', 'data-copied', 'data-failed'):
                 value = self.translate(value)
             elif tag == 'html' and key == 'lang':
                 value = 'en'
@@ -905,7 +937,7 @@ class EnglishPage(HTMLParser):
 
     def handle_data(self, value):
         if self.in_style:
-            self.parts.append(value)
+            self.parts.append(value.replace('content:attr(data-label)"："', 'content:attr(data-label)": "'))
         else:
             self.parts.append(escape('繁體中文' if self.language_link else self.translate(value)))
 
@@ -954,6 +986,9 @@ if __name__ == '__main__':
         allowed = set('html head meta title style body a aside strong nav p br details summary main header div button footer section h1 h2 h3 pre table thead tbody tr th td span ol ul li code'.split())
         assert not c.tags - allowed, (name, 'unexpected HTML tag', c.tags - allowed)
         assert ('ShopLite synthetic teaching example' if name.endswith('.en.html') else 'ShopLite 教學模擬範例') in PAGES[name]
+        if name.endswith('.en.html'):
+            en_check = PAGES[name].replace('>繁體中文<', '><')
+            assert not re.search(r'[\u3000-\u303f\uff00-\uffef]', en_check), (name, 'leftover fullwidth CJK punctuation')
         assert '\u793a\u4f8b' not in PAGES[name], (name, 'leftover non-TW term')
         assert 'id="blank"' in PAGES[name] and 'id="sample"' in PAGES[name]
     count = 0

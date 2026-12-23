@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.zip binary
+*.pdf binary
+
+# Hashed release evidence and artifacts must keep exact LF bytes across OSes.
+test-records/releases/** text eol=lf

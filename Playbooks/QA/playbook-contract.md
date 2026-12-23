@@ -49,7 +49,7 @@ External actions: none
 
 ## Template mapping
 
-Playbook 只能把 review 後內容送到既有模板或 release-specific artifact：
+Playbook 只能把 review 後內容送到既有範本或該版證據文件：
 
 | Output | Target |
 |---|---|

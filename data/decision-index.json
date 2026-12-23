@@ -1,6 +1,6 @@
 {
   "policyVersion": "3.0.0",
-  "evaluatedOn": "2026-12-22",
+  "evaluatedOn": "2026-12-23",
   "repositories": [
     {
       "snapshot": {
@@ -165,7 +165,7 @@
           "repository": "cex-market-data-quality-lab",
           "riskLevel": "low",
           "title": {
-            "zh": "決定性檢查證據已過期",
+            "zh": "固定測試（Deterministic check）證據已過期",
             "en": "Deterministic check evidence has expired"
           },
           "owner": "William",

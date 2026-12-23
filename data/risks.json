@@ -46,7 +46,7 @@
       "id": "RISK-deterministic",
       "repository": "cex-market-data-quality-lab",
       "riskLevel": "low",
-      "title": { "zh": "決定性檢查證據已過期", "en": "Deterministic check evidence has expired" },
+      "title": { "zh": "固定測試（Deterministic check）證據已過期", "en": "Deterministic check evidence has expired" },
       "owner": "William",
       "handling": {
         "zh": "改版上線後跟封存的兩個 repo 一起重測",

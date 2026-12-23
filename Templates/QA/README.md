@@ -1,6 +1,6 @@
-# QA 核心模板
+# QA 核心範本
 
-這九份檔案是 QA Decision Desk 的 canonical authoring library。套用到 release 時，把填好的文件複製進該 repository，跟著 release version review；不要直接引用這裡的檔案，避免歷史 evidence 隨模板更新。
+這九份檔案是 QA Decision Desk 正式撰寫用的範本庫。套用到 release 時，把填好的文件複製進該 repository，跟著 release version review；不要直接引用這裡的檔案，避免歷史 evidence 隨範本更新。
 
 ## Decision flow
 
@@ -63,15 +63,15 @@ flowchart TD
 | [07 Release Quality Summary](07-release-quality-summary.md) | [English](../../public/qa-templates/quality-report.en.html) | [繁體中文](../../public/qa-templates/quality-report.html) | **必出** | `docs/quality/<release>/release-quality-summary.md` |
 | [08 Dashboard Status Contract](08-dashboard-status-contract.md) | [English](../../public/qa-templates/dashboard-status-contract.en.html) | [繁體中文](../../public/qa-templates/dashboard-status-contract.html) | 需要公開看板時才投影 | `.test-dashboard/status.json` |
 
-九份模板是 library，不代表每次 release 都要建立九份文件。依 `QA-Lite`、`QA-Standard`、`QA-High-Risk` 與 conditional triggers 決定所需組合；Test Run Record 與 Release Quality Summary 每次 release 都不能省略。
+九份範本是範本庫，不代表每次 release 都要建立九份文件。依 `QA-Lite`、`QA-Standard`、`QA-High-Risk` 與條件式觸發條件決定所需組合；Test Run Record 與 Release Quality Summary 每次 release 都不能省略。
 
-Test Design Decision 直接放在 02 Test Spec，**不新增第十個核心模板**。它保存這條可審查鏈：
+Test Design Decision 直接放在 02 Test Spec，**不新增第十個核心範本**。它保存這條可審查鏈：
 
 ```text
 Risk → Failure mode → Method → Oracle → Execution evidence → Decision
 ```
 
-選擇 Method 時同時考慮 risk、規格特徵與 observability／environment constraint。Expected result 優先引用 approved requirement、business rule、API／schema contract 或 reviewed domain decision；只有 current behavior 時標為 characterization evidence，無核准來源時誠實標 `Assumption`，來源衝突或需求未定義時標 `Unknown／needs-clarification`。
+選擇 Method 時同時考慮 risk、規格特徵與 observability／environment constraint。Expected result 優先引用核准需求、業務規則、API／schema contract 或已覆核的領域決定；只有現行行為時標為 characterization evidence，無核准來源時誠實標 `Assumption`，來源衝突或需求未定義時標 `Unknown／needs-clarification`。
 
 ## 命名與寫法約定（v0.4.0）
 
@@ -87,11 +87,11 @@ Risk → Failure mode → Method → Oracle → Execution evidence → Decision
 
 QA-Lite 只維護三份 release-specific 記錄：**brief/design（摘要與設計）、run ledger（執行紀錄）、decision（放行決定）**。Requirement、Risk、Design、Case 使用穩定 ID；machine packet 引用這三份，不新增另一套審批基準。
 
-依 [執行契約](../../docs/decision-workflow.md) 填入 `release-evidence.json`，執行 `npm run review:release -- <packet> --design-only` 檢查設計；實際測試 artifact 與人工 review 齊全後，才執行不含 `--design-only` 的 review 和 `npm run gate:release`。Template heading test 只驗模板，不能代替 filled-packet review。
+依 [執行契約](../../docs/decision-workflow.md) 填入 `release-evidence.json`，執行 `npm run review:release -- <packet> --design-only` 檢查設計；實際測試 artifact 與人工 review 齊全後，才執行不含 `--design-only` 的 review 和 `npm run gate:release`。Template heading test 只驗範本，不能代替 filled-packet review。
 
-未解決的必要 oracle、缺少 required case、過期 live/manual run、artifact 雜湊不符與已改變的審查 input 都不得變成 Ready。後續 Pass 追加到台帳；使用 `--previous` 核對不能被刪改的先前 attempts/events。
+未解決的必要 oracle、缺少 required case、過期 live/manual run、artifact 雜湊不符與已改變的審查 input 都不得變成 Ready。後續 Pass 追加到執行紀錄（run ledger）；使用 `--previous` 核對不能被刪改的先前 attempts/events。
 
-[`Playbooks/QA`](../../Playbooks/QA/README.md) 提供 requirement readiness、coverage analysis、regression selection、test data、API coverage、defect triage 與 RCA 的 reviewable workflow。Playbook 不是第十個核心模板，也不是 evidence source；reviewed findings 仍要落回上表的 release-specific artifacts。
+[`Playbooks/QA`](../../Playbooks/QA/README.md) 提供需求就緒度、覆蓋分析、回歸選取、測試資料、API 覆蓋、缺陷分流與 RCA 的可審查流程。Playbook 不是第十個核心範本，也不是 evidence source；覆核後的結論仍要落回上表的該版證據文件。
 
 Coverage Analysis 沿用 03 Test Scenario contract，把完整 Requirement／AC → Scenario → Case → Run matrix 寫到 `docs/quality/<release>/coverage-inventory.md`。07 Release Quality Summary 只保留 target vs actual、重要 gaps、residual risk 與 inventory link，不複製完整矩陣。
 

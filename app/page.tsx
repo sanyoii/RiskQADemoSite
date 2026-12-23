@@ -98,7 +98,7 @@ function HomeBrief() {
 export const dynamic = "force-static";
 export default function Home() {
   return <main className="shell decision-desk ct-shell" {...pageLanguageData(
-    { en: "QA Decision Desk — Risk-Based QA Records", zh: "QA 決策台 — 風險導向 QA 記錄" },
+    { en: "QA Decision Desk — Risk-Based QA Records", zh: "QA 決策台 — 風險導向 QA 紀錄" },
     { en: "Current release readiness, missing evidence and accountable next actions.", zh: "目前發布就緒度、缺少的證據與負責人的下一步。" },
   )}>
     <a className="vs-skip" href="#formal-dashboard"><T en="Skip to Repository Quality Dashboard" zh="跳到 Repository Quality Dashboard" /></a>
@@ -115,7 +115,7 @@ export default function Home() {
               <h1>QA Decision Desk</h1>
             </div>
             <span className="ct-dne-badge"><T en="📌 DO NOT ERASE · LOW-TECH BOARD" zh="📌 DO NOT ERASE · 低科技決策白板" /></span>
-            <span className="ct-brand-tag ct-sr-compat"><T en="B+C HYBRID · CONTROL TOWER" zh="B+C 混搭黃金版 · 風險決策控制台" /></span>
+            <span className="ct-brand-tag ct-sr-compat"><T en="B+C HYBRID · CONTROL TOWER" zh="風險決策控制台" /></span>
           </div>
         </div>
       </div>

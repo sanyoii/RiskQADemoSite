@@ -73,7 +73,7 @@ export default function FailedRunDemo() {
       <details className="lt-collapsible-section">
         <summary className="lt-collapsible-summary">
           <div>
-            <strong><T en="▸ PART 1 · 4-STAGE COUNTERFACTUAL INCIDENT & GATE PIPELINE (CLICK TO EXPAND)" zh="▸ 展開四步事故因果與門檻攔截鏈摘要（04–08 模板對應）" /></strong>
+            <strong><T en="▸ PART 1 · 4-STAGE COUNTERFACTUAL INCIDENT & GATE PIPELINE (CLICK TO EXPAND)" zh="▸ 展開四步事故因果與關卡攔截鏈摘要（04–08 範本對應）" /></strong>
             <span className="lt-collapsible-sub">
               <T en="How TC-MDQ-017 becomes DEF-MDQ-004 and a Blocked exit" zh="點開檢視 TC-MDQ-017 如何成為 DEF-MDQ-004，並使結束條件為 Blocked" />
             </span>
@@ -188,7 +188,7 @@ export default function FailedRunDemo() {
 
           <div className="fail-impact-grid ct-impact-cards">
             <article><p><T en="Impact" zh="影響" /></p><strong><T en="Users may see stale market data" zh="使用者可能看到過期的 market data" /></strong></article>
-            <article><p><T en="Risk" zh="風險" /></p><strong>RISK-OB-SEQ · S1 demo</strong></article>
+            <article><p><T en="Risk" zh="風險" /></p><strong>RISK-OB-SEQ · <T en="High risk (demo)" zh="高風險（示範）" /></strong></article>
             <article><p><T en="Reproduction" zh="重現" /></p><strong><T en="Fail 3 of 3" zh="3/3 次皆 Fail" /></strong></article>
           </div>
 
@@ -222,7 +222,7 @@ export default function FailedRunDemo() {
             <li><time>17:20:11.523</time><strong data-level="info">INFO</strong><code>result=FAIL defect=DEF-MDQ-004</code></li>
           </ol>
           <details className="raw-log" open>
-            <summary><T en="View raw log excerpt" zh="查看 raw log excerpt" /></summary>
+            <summary><T en="View raw log excerpt" zh="查看原始 log 摘錄" /></summary>
             <pre><code>{`FAILED tests/test_order_book.py::test_rejects_stale_update
 AssertionError: stale sequence 103 was accepted after sequence 104
 Expected: update rejected and current state preserved

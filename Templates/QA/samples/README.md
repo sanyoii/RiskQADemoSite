@@ -18,7 +18,7 @@ python Templates/QA/samples/build_samples.py
 
 On Windows use `py -3 -X utf8` in place of `python`.
 
-The generator checks duplicate IDs, relative sibling links and anchors, allowed HTML tags (no `<script>` tags; copy buttons use inline `onclick`), synthetic disclosure, zero external links, and zero occurrences of `示例`.
+The generator checks duplicate IDs, relative sibling links and anchors, allowed HTML tags (no `<script>` tags; copy buttons use inline `onclick`), synthetic disclosure, zero external links, zero occurrences of `示例`, and zero leftover fullwidth CJK punctuation in `.en.html` files.
 
 ## Bilingual maintenance rules
 

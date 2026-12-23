@@ -21,10 +21,15 @@ tags:
 ## Batch table mode（一般案例精簡表）
 
 > 一般案例直接用下表，一列一案；只有高風險、牽涉複雜資料契約或要細拆多步證據的，才展開成下面的完整單案。
+>
+> **Test Case 內外行雙標準**：
+> - **標題與設計欄（給本領域）**：寫清 `[模組／風險] 驗證條件與預期`，掃一眼就知道在測什麼。
+> - **操作步驟（給非本領域）**：用畫面原字、一步一動作、寫明起始頁與具體輸入值（共用前置引用共用段不重複寫；非畫面測試改附可直接複製的指令與判讀點）。
+> - **預期結果（兩邊對齊）**：同時寫出肉眼可見變化與精確判準（`Oracle`）。
 
 | Case ID | 標題 | 前置條件 | 步驟 | 預期結果 | Oracle | Priority |
 |---|---|---|---|---|---|---|
-| TC-001 | | | | | approved source / `Assumption` / `Unknown` | `P0` / `P1` / `P2` |
+| TC-001 | `[模組／風險]` 驗證條件與預期 | | | | approved source / `Assumption` / `Unknown` | `P0` / `P1` / `P2` |
 
 ---
 
@@ -61,6 +66,8 @@ tags:
 - Other preconditions：
 
 ## Procedure
+
+> 一步一動作，按鈕與欄位照畫面原字寫；非畫面測試提供可直接複製的指令與判讀點。預期結果同時寫出肉眼可見變化與精確 `Oracle`。
 
 | Step | Action | Data | Observable expected result | Oracle reference |
 |---|---|---|---|---|

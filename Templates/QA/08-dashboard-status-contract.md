@@ -33,12 +33,14 @@ tags:
 | Publisher workflow／SHA | |
 
 > 欄位映射備註：`schema/test-status.schema.json` 的 JSON 契約仍以 `repository.fullSha` 與 `provenance.sourceSha` 為欄位名；撰寫 Markdown 時統一用 `subjectRef` 與 `testedSha`，匯出投影時再依上表展開。
+>
+> 關鍵詞白話說明：`G3`／`G6` 是關卡代號（`G3` 代表必要測試是否完成，`G6` 代表負責人是否已留下發布決定）；`provenance` 是來源追蹤（記錄這份 JSON 何時產生、何時同步與對應哪一版 SHA）。
 
 ## Required projection
 
 ```json
 {
-  "contractVersion": "1.0.0",
+  "contractVersion": "1.1.0",
   "snapshotId": "owner--repository--yyyymmdd",
   "repository": {
     "name": "repository",

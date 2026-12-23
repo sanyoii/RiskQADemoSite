@@ -25,6 +25,14 @@ export default function TemplatesPage() {
           zh="每條連結開啟對應的 v0.4.0 閱讀版，統一採用 ShopLite 電商結帳折扣碼模擬範例。英文與繁體中文是同一份文件的兩個版本。"
         />
       </p>
+      <p className="record-lead">
+        <a href={`${base}index.en.html`} data-href-en={`${base}index.en.html`} data-href-zh={`${base}index.html`}>
+          <T
+            en="Start from overview (ShopLite full traceability chain) →"
+            zh="從總覽入口開始（ShopLite 完整追溯鏈） →"
+          />
+        </a>
+      </p>
       <ol className="template-list">
         {links.map((item) => (
           <li data-template-id={item.id} key={item.id}>

@@ -1,6 +1,6 @@
 # QA Playbooks
 
-QA Playbooks 是輸入資料與九個核心 QA 模板之間的 advisory layer。它們協助整理問題、缺口與建議，不保存 release truth，也不直接產生 Dashboard status。
+QA Playbooks 是輸入資料與九個核心 QA 範本之間的建議層（advisory layer）。它們協助整理問題、缺口與建議，不保存 release truth，也不直接產生 Dashboard status。
 
 ```text
 Jira／OpenAPI／diff／test results
@@ -17,7 +17,7 @@ Jira／OpenAPI／diff／test results
 1. 先讀 [Playbook Contract](playbook-contract.md)、[Router](router.md) 與 [Security Rules](security-rules.md)。
 2. 選擇一個符合 trigger 的 Playbook；不符合時不要硬套。
 3. 保存 input provenance、scope、Unknown 與限制。
-4. 把輸出視為 draft／recommendation，由人類 reviewer 決定是否寫進 release-specific evidence。
+4. 把輸出視為草稿／建議，由人類 reviewer 決定是否寫進該版證據文件。
 5. 只有 approved Release Quality Summary 可以投影為 Dashboard status。
 
 ## Playbook index
@@ -37,7 +37,7 @@ Jira／OpenAPI／diff／test results
 - 不自動更新 Jira、GitHub issue、tracker 或 release。
 - 不產生、刪除或省略 test run。
 - 不把 draft、coverage estimate 或 hypothesis 當成 evidence。
-- 不修改九個核心模板的語意或 status contract。
+- 不修改九個核心範本的語意或 status contract。
 - 不把模型輸出直接標成 `Pass`、`Ready` 或 confirmed root cause。
 
 Fixture 與 deterministic checks 見 [`tests/playbooks`](../../tests/playbooks/README.md)。Static fixture PASS 不等於 Playbook behavior PASS。

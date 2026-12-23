@@ -36,8 +36,8 @@ export function LegacyRedirect({ from }: { from: string }) {
           </div>
         </div>
       </header>
-      <DecisionBar />
       <ControlTowerNav active="dashboard-demo" />
+      <DecisionBar compact />
       <p>
         <T
           en={`${from} has moved to the archived design history.`}

@@ -54,7 +54,7 @@ interface WhiteboardAreaRow {
   repoGroup: "cex" | "portfolio" | "shared";
   areaTitle: LocalizedText;
   areaRisk: LocalizedText;
-  effortLabel: string;
+  effortLabel: LocalizedText;
   effortTone: "high" | "med" | "low" | "oos";
   milestones: MilestoneChip[];
   holdMilestones?: MilestoneChip[];
@@ -65,9 +65,9 @@ interface WhiteboardAreaRow {
   comment: LocalizedText;
   holdComment?: LocalizedText;
   evidenceHref: string;
-  evidenceLabel: string;
+  evidenceLabel: LocalizedText;
   holdEvidenceHref?: string;
-  holdEvidenceLabel?: string;
+  holdEvidenceLabel?: LocalizedText;
 }
 
 const whiteboardRows: WhiteboardAreaRow[] = [
@@ -76,7 +76,7 @@ const whiteboardRows: WhiteboardAreaRow[] = [
     repoGroup: "cex",
     areaTitle: { en: "CEX · Order Book Sequence & State", zh: "CEX · Order Book 序號與狀態" },
     areaRisk: { en: "RISK-OB-SEQ · Stale book must not overwrite amounts", zh: "RISK-OB-SEQ · 舊資料不得覆蓋帳本金額" },
-    effortLabel: "High · Done",
+    effortLabel: { en: "High · Done", zh: "高 · 已完成" },
     effortTone: "high",
     milestones: [
       { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
@@ -101,16 +101,16 @@ const whiteboardRows: WhiteboardAreaRow[] = [
       zh: "阻擋缺陷 DEF-MDQ-004：TC-MDQ-017 失敗，舊序號 103 覆蓋最新序號 104，看板立即轉紅燈攔截！",
     },
     evidenceHref: "/run-records/#RUN-20260907-cex-deterministic-1",
-    evidenceLabel: "12 cases ↗",
+    evidenceLabel: { en: "12 cases ↗", zh: "12 案 ↗" },
     holdEvidenceHref: "/run-records/fail-demo",
-    holdEvidenceLabel: "Fail Log ↗",
+    holdEvidenceLabel: { en: "Fail Log ↗", zh: "失敗 log ↗" },
   },
   {
     id: "cex-contracts",
     repoGroup: "cex",
     areaTitle: { en: "CEX · REST & WebSocket Contracts", zh: "CEX · REST & WebSocket 契約" },
     areaRisk: { en: "RISK-CONTRACT · Schema, heartbeat, and malformed payloads", zh: "RISK-CONTRACT · 結構、heartbeat 與異常 payload" },
-    effortLabel: "High · Done",
+    effortLabel: { en: "High · Done", zh: "高 · 已完成" },
     effortTone: "high",
     milestones: [
       { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
@@ -124,14 +124,14 @@ const whiteboardRows: WhiteboardAreaRow[] = [
       zh: "離線 Deterministic 驗證正常訂閱、異常 HTTP 狀態與錯誤 payload 防呆",
     },
     evidenceHref: "/run-records/#RUN-20260907-cex-deterministic-1",
-    evidenceLabel: "23 cases ↗",
+    evidenceLabel: { en: "23 cases ↗", zh: "23 案 ↗" },
   },
   {
     id: "cex-live",
     repoGroup: "cex",
     areaTitle: { en: "CEX · Binance Public Live Feed", zh: "CEX · Binance 公開即時行情 (Live)" },
     areaRisk: { en: "RISK-LIVE · Public exchange endpoint, outside this repo", zh: "RISK-LIVE · 公開交易所端點，不在本 repo 內" },
-    effortLabel: "Med · Done",
+    effortLabel: { en: "Med · Done", zh: "中 · 已完成" },
     effortTone: "med",
     milestones: [
       { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
@@ -145,14 +145,14 @@ const whiteboardRows: WhiteboardAreaRow[] = [
       zh: "BTCUSDT 即時連線正常；受外部網路與交易所限流影響，不作離線保證",
     },
     evidenceHref: "/run-records/#RUN-20260907-cex-live-1",
-    evidenceLabel: "5 live ↗",
+    evidenceLabel: { en: "5 live ↗", zh: "5 項 Live ↗" },
   },
   {
     id: "portfolio-rwd",
     repoGroup: "portfolio",
     areaTitle: { en: "Portfolio · Bilingual & Chromium RWD", zh: "Portfolio · 雙語內容與 Chromium RWD" },
     areaRisk: { en: "RISK-I18N · EN/ZH parity and desktop/mobile viewports", zh: "RISK-I18N · 英／繁中對齊與桌機／手機視窗" },
-    effortLabel: "Med · Done",
+    effortLabel: { en: "Med · Done", zh: "中 · 已完成" },
     effortTone: "med",
     milestones: [
       { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
@@ -166,14 +166,14 @@ const whiteboardRows: WhiteboardAreaRow[] = [
       zh: "靜態結構與執行期檢查全過；誠實保留首次環境受阻（Blocked）紀錄",
     },
     evidenceHref: "/run-records/#RUN-20260906-portfolio-chromium-retry",
-    evidenceLabel: "22 checks ↗",
+    evidenceLabel: { en: "22 checks ↗", zh: "22 項 ↗" },
   },
   {
     id: "shared-doc-integrity",
     repoGroup: "shared",
     areaTitle: { en: "Cross-Repo · Claim & Evidence Integrity", zh: "跨專案 · 文件主張與證據鏈對齊" },
     areaRisk: { en: "RISK-DOC · Public claims stay inside the tested scope", zh: "RISK-DOC · 公開主張不超出已測範圍" },
-    effortLabel: "Low · Done",
+    effortLabel: { en: "Low · Done", zh: "低 · 已完成" },
     effortTone: "low",
     milestones: [
       { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
@@ -193,14 +193,14 @@ const whiteboardRows: WhiteboardAreaRow[] = [
       zh: "之後的 Pass 是新 Run。它不會抹掉 Fail，也不能自己變成 Go。",
     },
     evidenceHref: "/run-records",
-    evidenceLabel: "5 checks ↗",
+    evidenceLabel: { en: "5 checks ↗", zh: "5 項 ↗" },
   },
   {
     id: "explicit-exclusions",
     repoGroup: "shared",
     areaTitle: { en: "Explicit Exclusions · Private Keys / Load / Safari", zh: "明確排除 · 私密下單／高流量壓力測試／Safari" },
     areaRisk: { en: "Honest Boundary (Explicit Out-of-Scope · Never claimed as tested)", zh: "誠實邊界（Explicit Out-of-Scope · 不冒充已測）" },
-    effortLabel: "None · OOS",
+    effortLabel: { en: "None · OOS", zh: "無 · 排除" },
     effortTone: "oos",
     milestones: [
       { label: { en: "🚫 Explicitly Excluded (Untested · Not a Zero-Risk Claim)", zh: "🚫 明確排除（未測 · 不冒充零風險）" }, tone: "oos-span" },
@@ -211,8 +211,8 @@ const whiteboardRows: WhiteboardAreaRow[] = [
       en: "Intentionally excludes live fund orders and production load testing; green checks elsewhere never imply full-system zero risk.",
       zh: "刻意排除真實資金交易與壓力測試；不因其他項目全綠而宣稱全系統零風險",
     },
-    evidenceHref: "/dashboard-demo",
-    evidenceLabel: "Scope G1 ↗",
+    evidenceHref: "/history",
+    evidenceLabel: { en: "Scope G1 ↗", zh: "範圍 G1 ↗" },
   },
 ];
 
@@ -281,10 +281,11 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
       { label: { en: "JUnit SHA-256 Digest Verification", zh: "JUnit 原始產物 SHA-256 雜湊驗證" }, result: "VERIFIED", tone: "pass" },
     ],
     triageTitle: { en: "Pinned Release Run (SHA fc1e060)", zh: "鎖定版本執行結果 (SHA fc1e060)" },
-    triageBadge: "0 BLOCKERS",
-    triageBadgeType: "go",
+    triageBadge: "0 S1 · 1 HIGH RISK",
+    triageBadgeType: "hold",
     triageItems: [
-      { label: { en: "Unresolved S1 or unaccepted S2", zh: "未解決的 S1 或未接受的 S2" }, result: { en: "0", zh: "0" }, tone: "pass" },
+      { label: { en: "Open S1 defect (product failure)", zh: "未解決的 S1 缺陷（產品故障）" }, result: { en: "0", zh: "0" }, tone: "pass" },
+      { label: { en: "Approval expired (tracked as High risk)", zh: "核准已過期（列管為高風險）" }, result: { en: "Hold", zh: "暫緩" }, tone: "warn" },
       { label: { en: "Prior Sept 6 Baseline Runs Retained", zh: "保留 9/6 前置執行歷史紀錄" }, result: { en: "4 Runs Linked", zh: "4 筆 Run 已連結" }, tone: "warn" },
     ],
     verdictBig: { en: "Not a current Go · self-review expired", zh: "不是目前的 Go · 自審已過期" },
@@ -335,10 +336,11 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
       { label: { en: "Prior Attempt Link Preserved in Packet", zh: "前置失敗紀錄完整保留於證據包" }, result: "AUDITED", tone: "pass" },
     ],
     triageTitle: { en: "Pinned Release Run (SHA 643b017)", zh: "鎖定版本執行結果 (SHA 643b017)" },
-    triageBadge: "0 BLOCKERS",
-    triageBadgeType: "go",
+    triageBadge: "0 S1 · 1 HIGH RISK",
+    triageBadgeType: "hold",
     triageItems: [
-      { label: { en: "Unresolved S1 or unaccepted S2 after the new Run", zh: "新 Run 之後未解決的 S1 或未接受的 S2" }, result: { en: "0", zh: "0" }, tone: "pass" },
+      { label: { en: "Open S1 defect (product failure)", zh: "未解決的 S1 缺陷（產品故障）" }, result: { en: "0", zh: "0" }, tone: "pass" },
+      { label: { en: "Approval expired (tracked as High risk)", zh: "核准已過期（列管為高風險）" }, result: { en: "Hold", zh: "暫緩" }, tone: "warn" },
       { label: { en: "Initial Blocked Run Retained (Not Erased)", zh: "初始 Blocked 紀錄完整保留（未抹除）" }, result: { en: "1 Retained", zh: "保留 1 筆" }, tone: "warn" },
     ],
     verdictBig: { en: "Not a current Go · self-review expired", zh: "不是目前的 Go · 自審已過期" },
@@ -491,102 +493,19 @@ export function DecisionDashboard() {
         ===================================================================== */}
     {viewMode !== "evidence" && (
       <div className="lt-whiteboard-view">
-        {/* Layer 01: Ultra-Clean Collapsible 3-Question Signal Strip (Red Box #1 De-cluttered) */}
-        <div className="lt-signal-strip">
-          <details className={`lt-sig-card ${isHoldPreview ? "lt-sig-red" : "lt-sig-amber"}`}>
-            <summary className="lt-sig-summary">
-              <div>
-                <span className="lt-sig-kicker">
-                  <T en="Q1 · RELEASE VERDICT (CAN WE SHIP?)" zh="Q1 · RELEASE VERDICT（現在能不能發？）" />
-                </span>
-                <strong className="lt-sig-val">
-                  {isHoldPreview ? (
-                    <T en="Blocked · demo S1 and confirmed Fail" zh="Blocked · 示範 S1 與已確認 Fail" />
-                  ) : (
-                    <T en="Unknown · expired records, not a current Go" zh="Unknown · 紀錄已過期，不是目前的 Go" />
-                  )}
-                </strong>
-              </div>
-              <span className="lt-expand-chip">
-                <span className="lt-chev" aria-hidden="true">▸</span>
-                <T en="Why this is not Go" zh="為什麼不是 Go" />
-              </span>
-            </summary>
-            <div className="lt-sig-drawer">
-              {isHoldPreview ? (
-                <p>
-                  <T
-                    en="Demo only: DEF-MDQ-004 is QA-suggested S1 because stale data overwrote book amounts. Confirmed Fail plus S1 is Blocked, never Ready. A retest would be a new Run plus RISK-OB-SEQ regression; this page does not record one."
-                    zh="僅示範：DEF-MDQ-004 的 QA 建議是 S1，因為舊資料覆蓋了帳本金額。已確認 Fail 加上 S1 為 Blocked，不得為 Ready。重測必須是新 Run，並加跑 RISK-OB-SEQ 回歸；本頁沒有這筆紀錄。"
-                  />
-                </p>
-              ) : (
-                <p>
-                  <T
-                    en="Known issues: no confirmed S1 in the pinned runs. Execution: historical Pass, evidence expired. Exit: self-review only, now expired, not an independent sign-off. Untested scope remains. Order is Blocked, At Risk, Unknown, Ready, so the current line is Unknown."
-                    zh="已知問題：鎖定 Run 沒有已確認的 S1。執行：歷史 Pass，證據已過期。結束條件：只有自審且已過期，不是獨立簽核。未測範圍仍在。優先序是 Blocked、At Risk、Unknown、Ready，所以目前是 Unknown。"
-                  />
-                </p>
-              )}
-            </div>
-          </details>
+        {isHoldPreview && (
+          <div className="lt-preview-banner" role="status">
+            <strong><T en="HOLD PREVIEW (DEMO)" zh="正在預覽 HOLD 攔截（示範）" /></strong>
+            <span>
+              <T
+                en="DEF-MDQ-004 (TC-MDQ-017) is a synthetic S1 where stale sequence 103 overwrote 104 — confirmed Fail + S1 blocks release (never Ready)."
+                zh="DEF-MDQ-004（TC-MDQ-017）為模擬 S1：舊序號 103 覆蓋 104，已確認 Fail 加 S1 會直接阻擋放行，不得為 Ready。"
+              />
+            </span>
+          </div>
+        )}
 
-          <details className="lt-sig-card lt-sig-blue">
-            <summary className="lt-sig-summary">
-              <div>
-                <span className="lt-sig-kicker">
-                  <T en="Q2 · COVERAGE DEPTH (HOW DEEP DID WE TEST?)" zh="Q2 · COVERAGE DEPTH（我們測到多深？）" />
-                </span>
-                <strong className="lt-sig-val">
-                  <T en="Core & Edge Covered (5 In-Scope · 1 Excluded)" zh="核心與異常邊界已覆蓋（5 達標 · 1 排除）" />
-                </strong>
-              </div>
-              <span className="lt-expand-chip">
-                <span className="lt-chev" aria-hidden="true">▸</span>
-                <T en="Depth Criteria" zh="展開深度標準" />
-              </span>
-            </summary>
-            <div className="lt-sig-drawer">
-              <p>
-                <T
-                  en="Instead of vanity percentages (e.g. 98%), we use 3 plain-language milestones: ① Basic Sanity → ② Edge & Negative Cases → ③ High-Load Stress. High-risk private orders and load tests are honestly disclosed as Excluded."
-                  zh="拒絕虛榮百分比數字，改用三階段白話里程碑：① 基礎正常 → ② 異常與邊界 → ③ 高壓極限。私密下單與高流量壓力測試誠實列為「明確排除（未測）」。"
-                />
-              </p>
-            </div>
-          </details>
-
-          <details className={`lt-sig-card ${isHoldPreview ? "lt-sig-red" : "lt-sig-amber"}`}>
-            <summary className="lt-sig-summary">
-              <div>
-                <span className="lt-sig-kicker">
-                  <T en="Q3 · ACTIVE BLOCKERS & GATES (WHAT IS THE RISK?)" zh="Q3 · ACTIVE BLOCKERS（風險與門檻攔截？）" />
-                </span>
-                <strong className="lt-sig-val">
-                  {isHoldPreview ? (
-                    <T en="1 demo S1 (DEF-MDQ-004)" zh="1 個示範 S1 (DEF-MDQ-004)" />
-                  ) : (
-                    <T en="No unresolved S1 (1 external warning)" zh="沒有未解決的 S1（1 項外部 Warning）" />
-                  )}
-                </strong>
-              </div>
-              <span className="lt-expand-chip">
-                <span className="lt-chev" aria-hidden="true">▸</span>
-                <T en="Risk Summary" zh="展開風險摘要" />
-              </span>
-            </summary>
-            <div className="lt-sig-drawer">
-              <p>
-                <T
-                  en="No unresolved S1 in the locked snapshots. The public Binance feed stays a warning because it depends on an outside network. Preview the S1 Fail hold to see why a confirmed Fail cannot be Ready."
-                  zh="鎖定快照沒有未解決的 S1。Binance 公開連線仍是 Warning，因為它依賴外部網路。可預覽 S1 Fail 攔截，看已確認 Fail 為何不能是 Ready。"
-                />
-              </p>
-            </div>
-          </details>
-        </div>
-
-        {/* Layer 02: Left Compact Collapsible Cards (Red Box #2 De-cluttered) + Right 5-Column Whiteboard */}
+        {/* Layer 02: Left Compact Collapsible Cards + Right 5-Column Whiteboard */}
         <div className="lt-workspace">
           <aside className="lt-left-rail">
             {/* Subject 01 Card */}
@@ -599,8 +518,8 @@ export function DecisionDashboard() {
               </div>
               <div className="lt-rc-head">
                 <strong className="lt-rc-title">cex-market-data-lab</strong>
-                <code className={isHoldPreview ? "ct-badge-hold" : "ct-badge-go"}>
-                  {isHoldPreview ? "× HOLD" : "Unknown"}
+                <code className="ct-badge-hold">
+                  {isHoldPreview ? "× HOLD" : <T en="Hold" zh="暫緩" />}
                 </code>
               </div>
               <div className="lt-rc-meta">
@@ -609,8 +528,8 @@ export function DecisionDashboard() {
               </div>
               <details className="lt-rc-details">
                 <summary>
-                  <span><T en="▸ QA Assessment & Exclusions" zh="▸ 展開 QA 總評與排除範圍" /></span>
-                  <code><T en="Expand" zh="展開" /></code>
+                  <span><T en="QA Assessment & Exclusions" zh="QA 總評與排除範圍" /></span>
+                  <code><span className="when-closed"><T en="Expand ▸" zh="展開 ▸" /></span><span className="when-open"><T en="Collapse ▾" zh="收合 ▾" /></span></code>
                 </summary>
                 <div className="lt-rc-details-body">
                   <p>
@@ -633,7 +552,7 @@ export function DecisionDashboard() {
               </div>
               <div className="lt-rc-head">
                 <strong className="lt-rc-title">sanyoii.github.io</strong>
-                <code className="ct-badge-go">Unknown</code>
+                <code className="ct-badge-hold"><T en="Hold" zh="暫緩" /></code>
               </div>
               <div className="lt-rc-meta">
                 <span>2026-09-06 · 22 checks</span>
@@ -641,8 +560,8 @@ export function DecisionDashboard() {
               </div>
               <details className="lt-rc-details">
                 <summary>
-                  <span><T en="▸ QA Assessment & Retry History" zh="▸ 展開 QA 總評與重跑紀錄" /></span>
-                  <code><T en="Expand" zh="展開" /></code>
+                  <span><T en="QA Assessment & Retry History" zh="QA 總評與重跑紀錄" /></span>
+                  <code><span className="when-closed"><T en="Expand ▸" zh="展開 ▸" /></span><span className="when-open"><T en="Collapse ▾" zh="收合 ▾" /></span></code>
                 </summary>
                 <div className="lt-rc-details-body">
                   <p>
@@ -668,8 +587,8 @@ export function DecisionDashboard() {
               </div>
               <details className="lt-rc-details lt-rc-details-red">
                 <summary>
-                  <span><T en="▸ How Gate Rejection Works (TC-017)" zh="▸ 展開攔截案例說明 (TC-017)" /></span>
-                  <code><T en="Expand" zh="展開" /></code>
+                  <span><T en="How Gate Rejection Works (TC-017)" zh="攔截案例說明 (TC-017)" /></span>
+                  <code><span className="when-closed"><T en="Expand ▸" zh="展開 ▸" /></span><span className="when-open"><T en="Collapse ▾" zh="收合 ▾" /></span></code>
                 </summary>
                 <div className="lt-rc-details-body">
                   <p>
@@ -722,15 +641,16 @@ export function DecisionDashboard() {
               </div>
             </div>
 
+            <p className="lt-scroll-hint"><T en="← Scroll horizontally to view all 5 columns →" zh="← 左右滑動查看全部 5 欄 →" /></p>
             <div className="lt-table-wrap">
               <table className="lt-bach-table">
                 <thead>
                   <tr>
-                    <th><T en="1. Product Area (Risk Domain)" zh="1. Product Area（功能風險區）" /></th>
-                    <th><T en="2. Effort" zh="2. Effort（投入）" /></th>
-                    <th><T en="3. Coverage Depth (3-Stage Milestones)" zh="3. Coverage Depth（測試深度三階段）" /></th>
-                    <th><T en="4. Quality" zh="4. Quality（品質）" /></th>
-                    <th><T en="5. QA Assessment & Evidence" zh="5. QA Assessment & Evidence（人話判斷與收據）" /></th>
+                    <th><T en="1. Product Area (Risk Domain)" zh="1. 產品功能區（風險範圍）" /></th>
+                    <th><T en="2. Effort" zh="2. 投入" /></th>
+                    <th><T en="3. Coverage Depth (3-Stage Milestones)" zh="3. 覆蓋深度（三階段）" /></th>
+                    <th><T en="4. Quality" zh="4. 品質" /></th>
+                    <th><T en="5. QA Assessment & Evidence" zh="5. QA 評估與證據" /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -752,7 +672,7 @@ export function DecisionDashboard() {
                           <div className="lt-area-risk"><T {...row.areaRisk} /></div>
                         </td>
                         <td>
-                          <code className={`lt-effort-pill lt-ef-${row.effortTone}`}>{row.effortLabel}</code>
+                          <code className={`lt-effort-pill lt-ef-${row.effortTone}`}><T {...row.effortLabel} /></code>
                         </td>
                         <td>
                           <div className="lt-ms-grid">
@@ -769,7 +689,7 @@ export function DecisionDashboard() {
                         <td>
                           <div className="lt-comment-cell">
                             <span className="lt-comment-text"><T {...activeComment} /></span>
-                            <EvidenceLink className="lt-ev-link" href={activeEvHref}>{activeEvLabel}</EvidenceLink>
+                            <EvidenceLink className="lt-ev-link" href={activeEvHref}><T {...activeEvLabel} /></EvidenceLink>
                           </div>
                         </td>
                       </tr>
@@ -789,7 +709,7 @@ export function DecisionDashboard() {
               </span>
               <div className="lt-drawer-chips">
                 <EvidenceLink className="lt-d-chip" href="/run-records">
-                  <strong>34</strong> <T en="Case Specs" zh="案例規格" /> ↗
+                  <strong>41</strong> <T en="Canonical Cases (34 auto + 5 live + 2 manual)" zh="標準案例（34 自動化＋5 Live＋2 人工）" /> ↗
                 </EvidenceLink>
                 <EvidenceLink className="lt-d-chip" href="/run-records">
                   <strong>6</strong> <T en="JUnit SHA-256 Receipts" zh="JUnit 雜湊收據" /> ↗
@@ -797,7 +717,7 @@ export function DecisionDashboard() {
                 <button type="button" className="lt-d-chip lt-d-chip-btn" onClick={() => setViewMode("evidence")}>
                   <strong>00–08</strong> <T en="4-Stage Traceability" zh="四步追溯看板" /> ↗
                 </button>
-                <EvidenceLink className="lt-d-chip" href="/dashboard-demo">
+                <EvidenceLink className="lt-d-chip" href="/history">
                   <strong>G1–G6</strong> <T en="Fail-Closed Rules" zh="裁決規則" /> ↗
                 </EvidenceLink>
               </div>
@@ -818,7 +738,7 @@ export function DecisionDashboard() {
             <span className="ct-scenario-label">
               <T en="Interactive Release Decision Scenarios (Click to Switch Traceability Board)" zh="互動式發布決策情境（點選切換下方四步追溯看板）" />
             </span>
-            <code className="ct-section-pill">3 Interactive Scenarios</code>
+            <code className="ct-section-pill"><T en="3 Interactive Scenarios" zh="3 種互動情境" /></code>
           </div>
           <div className="ct-scenario-tabs" role="group" aria-label="Release decision scenarios" data-aria-label-en="Release decision scenarios" data-aria-label-zh="發布決策情境切換">
             {(Object.values(scenarioConfigs)).map(item => (
@@ -842,8 +762,8 @@ export function DecisionDashboard() {
         <div className="ct-kpi-grid">
           <div className="ct-kpi-card">
             <span className="ct-kpi-title"><T en="Pinned Snapshots" zh="鎖定快照決策" /></span>
-            <strong className="ct-kpi-val ct-val-green">2 Unknown · 1 Hold</strong>
-            <span className="ct-kpi-sub"><T en="2 expired records + 1 Hold demo" zh="2 筆過期紀錄 + 1 個攔截示範" /></span>
+            <strong className="ct-kpi-val ct-val-green">2 Hold · 1 Fail Demo</strong>
+            <span className="ct-kpi-sub"><T en="2 expired approvals on Hold + 1 Fail demo" zh="2 筆核准過期暫緩 ＋ 1 個攔截示範" /></span>
           </div>
           <div className="ct-kpi-card">
             <span className="ct-kpi-title"><T en="Verified Checks" zh="已驗證測試總數" /></span>
@@ -886,7 +806,7 @@ export function DecisionDashboard() {
             <div className="ct-card-block">
               <div className="ct-card-block-title">
                 <span><T en="Prioritized Release Risks" zh="優先納管之發布風險" /></span>
-                <code className="ct-text-green">{activeConfig.risks.length} Tracked</code>
+                <code className="ct-text-green"><T en={`${activeConfig.risks.length} Tracked`} zh={`納管 ${activeConfig.risks.length} 項`} /></code>
               </div>
               {activeConfig.risks.map((risk, idx) => (
                 <div className="ct-risk-item" key={idx}>
@@ -952,7 +872,7 @@ export function DecisionDashboard() {
             <span className="ct-art-chip">04-test-case.md</span>
             <EvidenceLink className="ct-art-chip ct-art-link" href={activeConfig.evidenceAnchor}>{activeConfig.evidenceAnchorLabel}</EvidenceLink>
             <EvidenceLink className="ct-stage-deep-link ct-sdl-blue" href="/run-records">
-              <T en="🔍 Inspect 67 Checks & 34 Case Specs →" zh="🔍 檢視 67 項檢查與 34 案例規格 →" />
+              <T en="🔍 Inspect 67 Checks & 41 Canonical Cases →" zh="🔍 檢視 67 項檢查與 41 項標準案例 →" />
             </EvidenceLink>
           </footer>
         </article>
@@ -981,7 +901,7 @@ export function DecisionDashboard() {
             <div className="ct-hold-sim-box">
               <div className="ct-hold-sim-title">
                 <span><T en="🛑 Counterfactual Hold (DEMO-RUN-FAIL-001)" zh="🛑 模擬失敗攔截證明 (DEMO-RUN-FAIL-001)" /></span>
-                <code className="ct-badge-hold">NO-GO PROOF</code>
+                <code className="ct-badge-hold"><T en="NO-GO PROOF" zh="攔截證明" /></code>
               </div>
               <p className="ct-hold-defect">
                 <strong>[DEF-MDQ-004 · S1 demo]</strong>{" "}
@@ -1042,7 +962,7 @@ export function DecisionDashboard() {
           <footer className="ct-artifact-footer">
             <span className="ct-art-chip">07-release-quality-summary.md</span>
             <span className="ct-art-chip">08-status-contract.json</span>
-            <EvidenceLink className="ct-stage-deep-link ct-sdl-purple" href="/dashboard-demo">
+            <EvidenceLink className="ct-stage-deep-link ct-sdl-purple" href="/history">
               <T en="📐 View v4.0 ADR & 6 Policy Rules →" zh="📐 檢視 v4.0 演進與 6 條裁決規則 →" />
             </EvidenceLink>
           </footer>
@@ -1085,7 +1005,7 @@ export function DecisionDashboard() {
                   <div className="ct-repo-cell-title">cex-market-data-quality-lab <code>@fc1e060</code></div>
                   <div className="ct-repo-cell-sub"><T en="Scoped automated market-data acceptance" zh="限定範圍之行情品質自動化驗收" /></div>
                 </td>
-                <td><code className="ct-badge-go">Unknown</code></td>
+                <td><code className="ct-badge-hold"><T en="Hold" zh="暫緩" /></code></td>
                 <td><span className="ct-cell-pill ct-c-pass">● 12/12 PASS</span></td>
                 <td><span className="ct-cell-pill ct-c-pass">● 28/28 PASS</span></td>
                 <td><span className="ct-cell-pill ct-c-pass">● 5/5 LIVE</span></td>
@@ -1099,7 +1019,7 @@ export function DecisionDashboard() {
                   <div className="ct-repo-cell-title">sanyoii.github.io <code>@643b017</code></div>
                   <div className="ct-repo-cell-sub"><T en="Primary QA portfolio static & Chromium acceptance" zh="個人主作品集靜態與 Chromium 自動化驗收" /></div>
                 </td>
-                <td><code className="ct-badge-go">Unknown</code></td>
+                <td><code className="ct-badge-hold"><T en="Hold" zh="暫緩" /></code></td>
                 <td><span className="ct-cell-pill ct-c-pass">● 9/9 STATIC</span></td>
                 <td><span className="ct-cell-pill ct-c-pass">● 13/13 RUNTIME</span></td>
                 <td><span className="ct-cell-pill ct-c-pass">● EN/ZH + RWD</span></td>
@@ -1125,49 +1045,6 @@ export function DecisionDashboard() {
             </tbody>
           </table>
         </div>
-      </div>
-
-      {/* PART 3: Deep-Dive Evidence & Policy Action Dock */}
-      <div className="ct-section-bar">
-        <div className="ct-section-title">
-          <span><T en="PART 3 · DEEP-DIVE EVIDENCE & POLICY WORKBENCH (3 MODULES)" zh="第三部分 · 延伸證據帳本與決策規則工作台（三大子頁面入口）" /></span>
-          <code className="ct-section-pill">03–08 Linked Modules</code>
-        </div>
-        <span className="ct-section-note">
-          <T en="Inspect the sanitized JUnit ledger, the S1 Fail replay, and the decision rules" zh="檢視已移除本機路徑的 JUnit 帳本、S1 Fail 回放與決策規則" />
-        </span>
-      </div>
-
-      <div className="ct-portal-dock">
-        <EvidenceLink className="ct-portal-card ct-portal-blue" href="/run-records">
-          <div className="ct-portal-top">
-            <span className="ct-portal-tag"><T en="MODULE 01 · STAGE 02 EVIDENCE" zh="模組 01 · 對應階段 02 驗證帳本" /></span>
-            <code className="ct-badge-go">67 CHECKS · 34 CASES</code>
-          </div>
-          <h3><T en="Test Cases and Run Records" zh="Test Cases 與執行記錄" /></h3>
-          <p><T en="Sanitized JUnit SHA-256 telemetry matrix for Sept 6–7 releases plus interactive 34-case specification workbench (OB, REST, WS, DOC, LIVE, MTC)." zh="9/6–9/7 鎖定版本之公開版 JUnit SHA-256 正式執行紀錄總表，以及 34 項標準測試案例互動分類工作台（OB / REST / WS / DOC / LIVE / MTC）。" /></p>
-          <span className="ct-portal-cta"><T en="Open Run Records Workbench →" zh="開啟執行記錄與案例工作台 →" /></span>
-        </EvidenceLink>
-
-        <EvidenceLink className="ct-portal-card ct-portal-red" href="/run-records/fail-demo">
-          <div className="ct-portal-top">
-            <span className="ct-portal-tag"><T en="MODULE 02 · STAGE 03 GATE PROOF" zh="模組 02 · 對應階段 03 攔截證明" /></span>
-            <code className="ct-badge-hold">DEF-MDQ-004 · S1 demo</code>
-          </div>
-          <h3><T en="Failure and Decision Replay" zh="失敗案例與決定回放" /></h3>
-          <p><T en="4-stage counterfactual incident pipeline for TC-MDQ-017, interactive 3-step Hold boundary simulator, Expected/Actual diff, and Exit Code 1 pytest log." zh="TC-MDQ-017 四步事故追蹤看板、三階段 Hold 決策邊界模擬器、Expected/Actual 狀態差異與 Pytest Exit Code 1 執行紀錄。" /></p>
-          <span className="ct-portal-cta"><T en="Launch Failure & Gate Replay →" zh="啟動失敗案例與決定回放 →" /></span>
-        </EvidenceLink>
-
-        <EvidenceLink className="ct-portal-card ct-portal-purple" href="/dashboard-demo">
-          <div className="ct-portal-top">
-            <span className="ct-portal-tag"><T en="MODULE 03 · STAGE 04 POLICY ENGINE" zh="模組 03 · 對應階段 04 決策規則" /></span>
-            <code className="ct-section-pill">LOW-TECH v3 · 6 RULES</code>
-          </div>
-          <h3><T en="Design Evolution & Policy Rulebook" zh="設計演進與決策規則矩陣" /></h3>
-          <p><T en="Architecture evolution from early cards/matrices to the Low-Tech Whiteboard v3 and the 6 deterministic fail-closed remediation rules." zh="架構演進對照（從早期多表堆疊收斂為 Low-Tech 五欄白板 v3）與 6 條 Fail-Closed 確定性處置規則矩陣。" /></p>
-          <span className="ct-portal-cta"><T en="Inspect Architecture & Policy Matrix →" zh="檢視架構演進與規則矩陣 →" /></span>
-        </EvidenceLink>
       </div>
     </div>
 

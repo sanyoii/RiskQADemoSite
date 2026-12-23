@@ -120,9 +120,15 @@ export default function Home() {
         </div>
       </div>
       <p className="ct-masthead-sub"><T en="Inspired by James Bach (1997): Do not count vanity numbers — make evidence-based assessments with 3-stage plain-language coverage milestones." zh="源自 James Bach (1997) Low-Tech Testing Dashboard：「不計算虛榮數字，而是基於證據做出主觀評估」——以三階段白話里程碑呈現測試深度與風險邊界。" /></p>
+      <p className="ct-visitor-note">
+        <T
+          en="Why are both projects on Hold? This portfolio deliberately keeps expired Sept 2026 approvals to demonstrate fail-closed governance — expired sign-offs automatically drop to Hold instead of staying green."
+          zh="為什麼目前兩個專案都是 Hold？本作品集刻意保留 2026-09 已到期的核准快照，用來示範 Fail-Closed 機制：核准一過期就自動轉為暫緩，不會把過期紀錄假裝成目前綠燈。"
+        />
+      </p>
     </header>
-    <DecisionBar />
     <ControlTowerNav active="dashboard" />
+    <DecisionBar />
     <div id="formal-dashboard">
       <HomeBrief />
       <DecisionDashboard />
@@ -138,7 +144,7 @@ export default function Home() {
       <span><T en="Sanitized public projection · original evidence retained" zh="已隱去敏感資訊的公開版 · 原始證據完整保留" /></span>
       <div className="ct-footer-links">
         <a href="https://sanyoii.github.io/"><T en="← Back to Main Portfolio" zh="← 返回個人主作品集" /></a>
-        <a href={siteHref("/dashboard-demo")}><T en="Design evolution" zh="設計演進" /></a>
+        <a href={siteHref("/history")}><T en="Design evolution" zh="設計演進" /></a>
       </div>
     </footer>
   </main>;

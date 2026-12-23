@@ -26,18 +26,25 @@ export default function TemplatesPage() {
         />
       </p>
       <p className="record-lead">
-        <a href={`${base}index.en.html`} data-href-en={`${base}index.en.html`} data-href-zh={`${base}index.html`}>
+        <a
+          className="template-overview-link"
+          href={`${base}index.en.html`}
+          data-href-en={`${base}index.en.html`}
+          data-href-zh={`${base}index.html`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <T
-            en="Start from overview (ShopLite full traceability chain) →"
-            zh="從總覽入口開始（ShopLite 完整追溯鏈） →"
+            en="Start from overview (ShopLite full traceability chain) ↗"
+            zh="從總覽入口開始（ShopLite 完整追溯鏈） ↗"
           />
         </a>
       </p>
       <ol className="template-list">
         {links.map((item) => (
           <li data-template-id={item.id} key={item.id}>
-            <a href={item.hrefEn} data-href-en={item.hrefEn} data-href-zh={item.hrefZh}>
-              <code>{item.id}</code> <T en={item.en} zh={item.zh} />
+            <a href={item.hrefEn} data-href-en={item.hrefEn} data-href-zh={item.hrefZh} target="_blank" rel="noopener noreferrer">
+              <code>{item.id}</code> <T en={item.en} zh={item.zh} /> <span aria-hidden="true">↗</span>
             </a>
           </li>
         ))}

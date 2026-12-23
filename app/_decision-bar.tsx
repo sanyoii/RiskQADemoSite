@@ -35,7 +35,7 @@ function toRepo(entry: DashboardEntry, now: number | null) {
   };
 }
 
-export function DecisionBar() {
+export function DecisionBar({ compact = false }: { compact?: boolean } = {}) {
   const now = useViewNow();
   const repos = dashboardData.repositories.map((entry) => toRepo(entry, now));
   const verdict = decisionVerdict(repos);
@@ -44,7 +44,7 @@ export function DecisionBar() {
 
   return (
     <section
-      className="decision-bar-shell"
+      className={compact ? "decision-bar-shell decision-bar-shell--compact" : "decision-bar-shell"}
       aria-label="Release decisions"
       data-aria-label-en="Release decisions"
       data-aria-label-zh="發布決策"

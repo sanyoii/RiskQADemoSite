@@ -91,8 +91,8 @@ export default function RisksPage() {
         <h2 id="excluded-scope-title"><T en="Excluded scope" zh="排除範圍" /></h2>
         <p>
           <T
-            en="Load testing, browsers other than Chromium, and the other boundaries below have no risk level."
-            zh="負載測試、Chromium 以外的瀏覽器，以及下面其他邊界，都不評風險等級。"
+            en="By default, load testing, browsers other than Chromium, and the boundaries below have no risk level (any item also tracked in the risk table above is linked)."
+            zh="以下排除範圍原則上不評風險等級（若已轉列上方風險表，會另外標註連結）。"
           />
         </p>
         <ul className="exclusion-list">

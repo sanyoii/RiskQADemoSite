@@ -55,7 +55,10 @@ test("English page content has no untranslated Chinese, including collapsed evid
     const html = await (await render(route)).text();
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main, `missing main content: ${route}`);
-    const text = main.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, "");
+    const text = main
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
+      .replace(/<div class="qa-language-toggle"[\s\S]*?<\/div>/g, "")
+      .replace(/<[^>]*>/g, "");
     assert.doesNotMatch(text, /\p{Script=Han}/u, `untranslated English content: ${route}`);
   }
 });
@@ -83,7 +86,7 @@ test("server-rendering fails closed and separates current state from historical 
     assert.ok(details?.includes('class="decision-actions"'), "required actions remain in collapsed evidence");
   }
   assert.doesNotMatch(html, /<details class="decision-details" open/);
-  for (const href of ["/run-records/", "/run-records/fail-demo/", "/dashboard-demo/"]) assert.ok(html.includes(`href="${href}"`));
+  for (const href of ["/run-records/", "/run-records/fail-demo/", "/history/"]) assert.ok(html.includes(`href="${href}"`), `missing ${href}`);
   assert.doesNotMatch(html, /2 releases ready|st-merged|effort-bars|142 Total Bugs|92%|85\/100/);
   assert.ok(!html.split('<details class="decision-details">')[0].includes("17 fresh cases passed"));
   assert.doesNotMatch(html, /test-records\/pilot-0|current-status\.json|authorityRef|internalNotes/);
@@ -205,7 +208,7 @@ test("old design URLs meta-refresh to the archived history page", async () => {
     assert.match(html, /href="https:\/\/sanyoii\.github\.io\/test-status\/history\/"/, route);
     assert.match(html, /<a href="\/test-status\/history\/">/, route);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
-    const pageBody = main.replace(/<section class="decision-bar-shell"[\s\S]*?<\/section>/, "");
+    const pageBody = main.replace(/<section class="decision-bar-shell(?:\s+[^"]*)?"[\s\S]*?<\/section>/, "");
     assert.doesNotMatch(pageBody, /cex-market-data-quality-lab|Formal Go approved|data-status="ready"/, route);
   }
 });
@@ -247,7 +250,7 @@ test("server-renders Option B+C Hybrid Control Tower, 4-stage traceability board
 
   for (const snippet of [
     "B+C HYBRID · CONTROL TOWER",
-    "2 Unknown · 1 Hold",
+    "2 Hold · 1 Fail Demo",
     "67 / 67 PASS",
     "00–08 Linked",
     "STAGE 01 · CHARTER &amp; RISK",
@@ -255,7 +258,6 @@ test("server-renders Option B+C Hybrid Control Tower, 4-stage traceability board
     "STAGE 03 · TRIAGE &amp; GATE",
     "STAGE 04 · DECISION",
     "PART 2 · CROSS-REPO SIGNAL &amp; COVERAGE MATRIX",
-    "PART 3 · DEEP-DIVE EVIDENCE &amp; POLICY WORKBENCH",
     "Historical record: Ready (45/45 Pass) · not a current Go",
     "Historical record: Ready (22/22 Pass) · not a current Go",
     "Counterfactual Hold (DEMO-RUN-FAIL-001)",
@@ -263,6 +265,9 @@ test("server-renders Option B+C Hybrid Control Tower, 4-stage traceability board
     assert.ok(homeHtml.includes(snippet), `missing B+C hybrid snippet on /: ${snippet}`);
   }
 
+  assert.match(homeHtml, /class="ct-visitor-note"/);
+  assert.match(homeHtml, /id="ctThemeDark"[^>]*aria-pressed="true"/);
+  assert.ok(!recordsHtml.includes("tests.unit.test_order_book::tests.unit.test_order_book"), "JUnit duplicate rows should be summarized");
   for (const snippet of [
     "SECTION 01 · PINNED SNAPSHOT RUNS",
     "SECTION 02 · LOGICAL TEST CASE CATALOG",
@@ -293,9 +298,9 @@ test("shared shell renders lamps, the decision bar, enabled nav items, and the l
     assert.equal(zhButton?.[1], "false", `${route} Chinese toggle`);
     assert.notEqual(enButton?.[1], zhButton?.[1], route);
 
-    const bar = html.match(/<section class="decision-bar-shell"[\s\S]*?<\/section>/)?.[0];
+    const bar = html.match(/<section class="decision-bar-shell(?:\s+[^"]*)?"[\s\S]*?<\/section>/)?.[0];
     assert.ok(bar, `${route} decision bar`);
-    assert.match(html, /<\/header>\s*<section class="decision-bar-shell"/, `${route} bar follows the page header`);
+    assert.match(html, /<\/nav>\s*<section class="decision-bar-shell(?:\s+[^"]*)?"/, `${route} bar follows primary nav`);
     assert.match(bar, /<details class="decision-bar-details">/);
     assert.doesNotMatch(bar, /<details class="decision-bar-details"[^>]*\bopen/);
     assert.match(bar, /<summary\b(?=[^>]*\bclass="decision-bar-summary")(?=[^>]*\baria-expanded="false")(?=[^>]*\baria-controls="decision-bar-panel")[^>]*>/);
@@ -348,7 +353,7 @@ test("shared nav and the seven pages link only to routes that exist in the build
     assert.equal(response.status, 200, page);
     const html = await response.text();
     htmlByPath.set(page, html);
-    assert.match(html, /<section class="decision-bar-shell"/, page);
+    assert.match(html, /<section class="decision-bar-shell(?:\s+[^"]*)?"/, page);
     hrefs.push(...[...html.matchAll(/\b(?:href|data-href-en|data-href-zh)="([^"]+)"/g)].map((match) => match[1]));
   }
   const homeNav = htmlByPath.get("/").match(/<nav class="decision-nav ct-nav ct-hybrid-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
@@ -446,6 +451,7 @@ test("QA template page links to nine readable copies", async () => {
   const html = await (await render("/templates")).text();
   const ids = [...html.matchAll(/data-template-id="(\d\d)"/g)].map((match) => match[1]);
   assert.deepEqual(ids, ["00", "01", "02", "03", "04", "05", "06", "07", "08"]);
+  assert.match(html, /target="_blank"/);
   const hrefs = [...html.matchAll(/data-href-en="([^"]+)" data-href-zh="([^"]+)"/g)];
   assert.equal(hrefs.length, 10);
   assert.ok(hrefs.some(([, en, zh]) => en.endsWith("/qa-templates/index.en.html") && zh.endsWith("/qa-templates/index.html")));

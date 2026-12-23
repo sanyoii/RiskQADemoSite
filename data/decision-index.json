@@ -276,13 +276,13 @@
           {
             "id": "EC-2",
             "title": {
-              "zh": "無未解決 S1",
-              "en": "No unresolved S1"
+              "zh": "無未解高風險／S1 缺陷",
+              "en": "No open high risk / S1"
             },
             "result": "not-met",
             "evidence": {
-              "zh": "仍有未解決的 S1，這項結束條件未滿足。",
-              "en": "An unresolved S1 remains, so this exit criterion is not met.",
+              "zh": "仍有未解決的高風險項目（或 S1 缺陷），這項結束條件未滿足。",
+              "en": "An open high-risk item (or S1 defect) remains, so this exit criterion is not met.",
               "links": [
                 "/run-records/#RUN-20260906-cex-deterministic-1",
                 "/run-records/#RUN-20260906-cex-live-1",
@@ -627,13 +627,13 @@
           {
             "id": "EC-2",
             "title": {
-              "zh": "無未解決 S1",
-              "en": "No unresolved S1"
+              "zh": "無未解高風險／S1 缺陷",
+              "en": "No open high risk / S1"
             },
             "result": "not-met",
             "evidence": {
-              "zh": "仍有未解決的 S1，這項結束條件未滿足。",
-              "en": "An unresolved S1 remains, so this exit criterion is not met.",
+              "zh": "仍有未解決的高風險項目（或 S1 缺陷），這項結束條件未滿足。",
+              "en": "An open high-risk item (or S1 defect) remains, so this exit criterion is not met.",
               "links": [
                 "/run-records/#RUN-20260906-portfolio-chromium-initial",
                 "/run-records/#RUN-20260906-portfolio-chromium-retry"

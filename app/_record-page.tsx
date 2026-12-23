@@ -37,8 +37,8 @@ export function RecordPage({
           </div>
         </div>
       </header>
-      <DecisionBar />
       <ControlTowerNav active={active} />
+      <DecisionBar compact />
       <div className="record-page">{children}</div>
       <footer className="footer">
         <span><T en="Sanitized public projection" zh="已隱去敏感資訊的公開版" /></span>

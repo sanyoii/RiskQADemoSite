@@ -73,6 +73,18 @@ function CaseGroups({ groups }: { groups: TestCaseGroup[] }) {
   );
 }
 
+function summarizeRunTests(tests: Array<{ group: string; name: string; status: string }>) {
+  const buckets = new Map<string, { label: string; status: string; count: number }>();
+  for (const item of tests) {
+    const label = item.group === item.name ? item.group : `${item.group}::${item.name}`;
+    const key = `${label}\0${item.status}`;
+    const existing = buckets.get(key);
+    if (existing) existing.count += 1;
+    else buckets.set(key, { label, status: item.status, count: 1 });
+  }
+  return [...buckets.values()];
+}
+
 export default function RunRecords() {
   return (
     <main className="shell decision-desk ct-shell" {...pageLanguageData(
@@ -97,16 +109,16 @@ export default function RunRecords() {
           <div className="ct-topbar-right">
             <div className="ct-snapshot-pill">
               <span aria-hidden="true">🧪</span>
-              <T en="Sanitized JUnit Digest + 34 Canonical Test Cases · Local Paths Stripped" zh="公開版 JUnit 雜湊 ＋ 34 項標準案例規格 · 已移除本機路徑" />
+              <T en="Sanitized JUnit Digest + 41 Canonical Cases (34 auto + 5 live + 2 manual) · Local Paths Stripped" zh="公開版 JUnit 雜湊 ＋ 41 項標準案例（34 自動化＋5 Live＋2 人工）· 已移除本機路徑" />
             </div>
           </div>
         </div>
         <p className="ct-masthead-sub">
-          <T en="Evidence ledger backing the Low-Tech Whiteboard: 6 pinned JUnit run receipts (67 checks) and the 34 canonical test case specifications." zh="支撐主控白板評估結論的底層證據帳本：收錄 6 筆鎖定版本之公開版 JUnit 執行收據（67 項檢查，已移除本機路徑）與 34 項標準測試案例規格。" />
+          <T en="Evidence ledger backing the Low-Tech Whiteboard: 6 pinned JUnit run receipts (67 checks) and 41 canonical test case specifications (34 automated + 5 live + 2 manual)." zh="支撐主控白板評估結論的底層證據帳本：收錄 6 筆鎖定版本之公開版 JUnit 執行收據（67 項檢查，已移除本機路徑）與 41 項標準測試案例規格（34 自動化＋5 Live＋2 人工）。" />
         </p>
       </header>
-      <DecisionBar />
       <ControlTowerNav active="run-records" />
+      <DecisionBar compact />
 
       <nav className="ct-chronology-index ct-chrono-slim" aria-label="Record sections index" data-aria-label-en="Record sections index" data-aria-label-zh="執行記錄區段索引">
         <a className="ct-chrono-card" href="#reviewed-runs-title">
@@ -114,7 +126,7 @@ export default function RunRecords() {
           <strong>cex-market-data-quality-lab <code>@fc1e060</code> &amp; sanyoii.github.io <code>@643b017</code></strong>
         </a>
         <a className="ct-chrono-card" href="#canonical-workbench-title">
-          <span className="ct-chrono-step"><T en="SECTION 02 · LOGICAL TEST CASE CATALOG" zh="第二區 · 34 個 Logical Test Case 定義表" /></span>
+          <span className="ct-chrono-step"><T en="SECTION 02 · LOGICAL TEST CASE CATALOG" zh="第二區 · 41 項標準測試案例（34 自動化＋5 Live＋2 人工）" /></span>
           <strong>OB · REST · WS · DOC · LIVE · MTC</strong>
         </a>
         <a className="ct-chrono-card ct-chrono-hold" href={siteHref("/run-records/fail-demo")}>
@@ -182,8 +194,8 @@ export default function RunRecords() {
           </div>
           <details className="lt-rc-details" style={{ marginBottom: "0.65rem" }}>
             <summary>
-              <span><T en="▸ Expand Tested Scope, Exclusions & Review Metadata" zh="▸ 展開受測範圍、排除邊界與審查宣告" /></span>
-              <code><T en="Metadata" zh="詳細範圍" /></code>
+              <span><T en="Tested Scope, Exclusions & Review Metadata" zh="受測範圍、排除邊界與審查宣告" /></span>
+              <code><span className="when-closed"><T en="Expand ▸" zh="展開 ▸" /></span><span className="when-open"><T en="Collapse ▾" zh="收合 ▾" /></span></code>
             </summary>
             <div className="lt-rc-details-body">
               <dl className="technical-list">
@@ -209,7 +221,7 @@ export default function RunRecords() {
               <dt><T en="Original JUnit SHA-256" zh="原始 JUnit SHA-256" /></dt><dd><code>{run.rawJUnitSha256}</code></dd>
             </dl>
             <p><T en="Sanitized per-test results derived from the original JUnit artifact; raw environment output is not published." zh="逐項測試結果取自原始 JUnit 檔案並已移除本機敏感路徑；不公開原始環境輸出。" /></p>
-            <div className="case-table-wrap"><table className="case-table"><thead><tr><th>Test</th><th><T en="Result" zh="結果" /></th></tr></thead><tbody>{run.tests.map((item,i) => <tr key={`${item.group}-${item.name}-${i}`}><td>{item.group}::{item.name}</td><td>{item.status}</td></tr>)}</tbody></table></div>
+            <div className="case-table-wrap"><table className="case-table"><thead><tr><th><T en="Test / Module" zh="測試項目／模組" /></th><th><T en="Count" zh="筆數" /></th><th><T en="Result" zh="結果" /></th></tr></thead><tbody>{summarizeRunTests(run.tests).map((item) => <tr key={`${item.label}-${item.status}`}><td><code>{item.label}</code></td><td>{item.count}</td><td>{item.status}</td></tr>)}</tbody></table></div>
           </details>)}
         </article>)}
       </div>

@@ -63,8 +63,8 @@ export default function FailedRunDemo() {
           <T en="How a confirmed Fail (TC-MDQ-017) and demo S1 block release. A later Pass needs a new Run; it does not erase this Fail." zh="已確認 Fail（TC-MDQ-017）與示範 S1 會擋住發布。之後的 Pass 必須是新 Run，不會抹掉這次 Fail。" />
         </p>
       </header>
-      <DecisionBar />
       <ControlTowerNav active="fail-demo" />
+      <DecisionBar compact />
 
       {/* Primary Hero Interactive State Machine: 3-Step Decision Replay */}
       <DecisionReplay />
@@ -73,7 +73,10 @@ export default function FailedRunDemo() {
       <details className="lt-collapsible-section">
         <summary className="lt-collapsible-summary">
           <div>
-            <strong><T en="▸ PART 1 · 4-STAGE COUNTERFACTUAL INCIDENT & GATE PIPELINE (CLICK TO EXPAND)" zh="▸ 展開四步事故因果與關卡攔截鏈摘要（04–08 範本對應）" /></strong>
+            <strong>
+              <span className="when-closed"><T en="▸ PART 1 · 4-STAGE COUNTERFACTUAL INCIDENT & GATE PIPELINE" zh="▸ 第一部分 · 四步事故因果與關卡攔截鏈摘要（04–08 範本對應）" /></span>
+              <span className="when-open"><T en="▾ PART 1 · 4-STAGE COUNTERFACTUAL INCIDENT & GATE PIPELINE" zh="▾ 第一部分 · 四步事故因果與關卡攔截鏈摘要（04–08 範本對應）" /></span>
+            </strong>
             <span className="lt-collapsible-sub">
               <T en="How TC-MDQ-017 becomes DEF-MDQ-004 and a Blocked exit" zh="點開檢視 TC-MDQ-017 如何成為 DEF-MDQ-004，並使結束條件為 Blocked" />
             </span>
@@ -289,7 +292,7 @@ Actual: stale update replaced current state
         <div className="ct-footer-links">
           <a href="https://sanyoii.github.io/"><T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" /></a>
           <a href={siteHref("/run-records")}><T en="← Back to Test Cases and Run Records" zh="← 回到 Test Cases 與執行記錄" /></a>
-          <a href={siteHref("/dashboard-demo")}><T en="Design evolution →" zh="前往設計演進 →" /></a>
+          <a href={siteHref("/history")}><T en="Design evolution →" zh="前往設計演進 →" /></a>
         </div>
       </footer>
     </main>

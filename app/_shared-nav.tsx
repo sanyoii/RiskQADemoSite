@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { siteHref } from "./_site";
 import { T } from "./_i18n";
 import { NAV_ITEMS, type ActivePageId } from "./_nav-items";
+import { LanguageToggle } from "./_language-toggle";
 
 export type { ActivePageId };
 
@@ -11,8 +12,14 @@ const THEME_STORE = "qa-control-tower-theme";
 
 export function applyControlTowerTheme(mode: ThemeMode) {
   document.documentElement.dataset.theme = mode;
-  document.querySelectorAll(".ct-theme-dark-btn").forEach(el => el.classList.toggle("is-on", mode === "dark"));
-  document.querySelectorAll(".ct-theme-light-btn").forEach(el => el.classList.toggle("is-on", mode === "light"));
+  document.querySelectorAll(".ct-theme-dark-btn").forEach(el => {
+    el.classList.toggle("is-on", mode === "dark");
+    el.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
+  });
+  document.querySelectorAll(".ct-theme-light-btn").forEach(el => {
+    el.classList.toggle("is-on", mode === "light");
+    el.setAttribute("aria-pressed", mode === "light" ? "true" : "false");
+  });
 }
 
 export function ControlTowerThemeSwitch() {
@@ -38,10 +45,10 @@ export function ControlTowerThemeSwitch() {
 
   return (
     <div className="ct-theme-switch" role="group" aria-label="Theme mode" data-aria-label-en="Theme mode" data-aria-label-zh="主題模式">
-      <button type="button" id="ctThemeDark" className="ct-theme-dark-btn is-on" onClick={() => switchTheme("dark")}>
+      <button type="button" id="ctThemeDark" className="ct-theme-dark-btn is-on" aria-pressed="true" onClick={() => switchTheme("dark")}>
         <T en="🌙 Dark" zh="🌙 深色模式" />
       </button>
-      <button type="button" id="ctThemeLight" className="ct-theme-light-btn" onClick={() => switchTheme("light")}>
+      <button type="button" id="ctThemeLight" className="ct-theme-light-btn" aria-pressed="false" onClick={() => switchTheme("light")}>
         <T en="☀️ Whiteboard" zh="☀️ 淺色白板" />
       </button>
     </div>
@@ -82,7 +89,10 @@ export function ControlTowerNav({ active }: { active: ActivePageId }) {
           );
         })}
       </div>
-      <ControlTowerThemeSwitch />
+      <div className="ct-nav-controls">
+        <ControlTowerThemeSwitch />
+        <LanguageToggle />
+      </div>
     </nav>
   );
 }

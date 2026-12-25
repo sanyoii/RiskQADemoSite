@@ -34,7 +34,8 @@ function exclusionAlsoListedAsMedium(item: { repository: string; en: string }, m
 }
 
 export default function RisksPage() {
-  const rows = sortRisks(catalog.risks) as RiskRow[];
+  const archived = dashboardData.repositories.filter((repo) => repo.archived).map((repo) => repo.snapshot.repository.name);
+  const rows = sortRisks(catalog.risks, archived) as RiskRow[];
   const mediumAccounts = rows.find((risk) => risk.id === MEDIUM_ACCOUNTS_ID);
   const excluded = exclusionScope(dashboardData.repositories) as Array<{ repository: string; en: string; zh: string }>;
   return (

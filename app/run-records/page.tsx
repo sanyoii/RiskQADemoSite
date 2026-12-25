@@ -1,4 +1,4 @@
-import { siteHref } from "../_site";
+import { PORTFOLIO_BACK_LABEL, PORTFOLIO_URL, siteHref } from "../_site";
 import { pageLanguageData, T } from "../_i18n";
 import { DecisionBar } from "../_decision-bar";
 import { ControlTowerNav } from "../_shared-nav";
@@ -94,11 +94,10 @@ export default function RunRecords() {
       <header className="masthead decision-masthead ct-topbar">
         <div className="ct-topbar-main">
           <div className="ct-topbar-left">
-            <a className="ct-back-btn" href="https://sanyoii.github.io/">
-              <T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" />
+            <a className="ct-back-btn" href={PORTFOLIO_URL}>
+              <T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} />
             </a>
             <div className="ct-brand">
-              <span className="ct-brand-dot" aria-hidden="true" />
               <div>
                 <p className="eyebrow">Risk-based QA records / Pilot 0 / Portfolio demo</p>
                 <h1><T en="Test Cases and Run Records" zh="Test Cases 與執行記錄" /></h1>
@@ -114,7 +113,7 @@ export default function RunRecords() {
           </div>
         </div>
         <p className="ct-masthead-sub">
-          <T en="Evidence ledger backing the Low-Tech Whiteboard: 6 pinned JUnit run receipts (67 checks) and 41 canonical test case specifications (34 automated + 5 live + 2 manual)." zh="支撐主控白板評估結論的底層證據帳本：收錄 6 筆鎖定版本之公開版 JUnit 執行收據（67 項檢查，已移除本機路徑）與 41 項標準測試案例規格（34 自動化＋5 Live＋2 人工）。" />
+          <T en="Evidence ledger backing the test status board: 6 pinned JUnit run receipts (67 checks) and 41 canonical test case specifications (34 automated + 5 live + 2 manual)." zh="支撐測試狀態白板評估結論的底層證據帳本：收錄 6 筆鎖定版本之公開版 JUnit 執行收據（67 項檢查，已移除本機路徑）與 41 項標準測試案例規格（34 自動化＋5 Live＋2 人工）。" />
         </p>
       </header>
       <ControlTowerNav active="run-records" />
@@ -292,7 +291,7 @@ export default function RunRecords() {
       <footer className="footer">
         <span><T en="The public page shows only the record summaries needed for a decision." zh="公開頁只顯示做決定需要的記錄摘要。" /></span>
         <div className="ct-footer-links">
-          <a href="https://sanyoii.github.io/"><T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" /></a>
+          <a href={PORTFOLIO_URL}><T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} /></a>
           <a href={siteHref("/")}><T en="← Back to Decision Desk" zh="← 回到 Decision Desk" /></a>
           <a href={siteHref("/run-records/fail-demo")}><T en="Failure and Decision Replay →" zh="前往失敗案例與決定回放 →" /></a>
         </div>

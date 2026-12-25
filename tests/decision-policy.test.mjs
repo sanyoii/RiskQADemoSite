@@ -183,6 +183,47 @@ test("unresolved high risk cannot be Ready while a resolved high risk or medium/
   assert.equal(lower.status, "ready");
 });
 
+test("an expired approval asks for a retest unless the record is archived", () => {
+  const expiry = new Date(base.releaseAssessment.expiresAt);
+  const action = view => view.reasons.find(reason => reason.code === "APPROVAL_EXPIRED").action;
+  const live = decisionView(base, { now: expiry });
+  assert.equal(live.archived, false);
+  assert.match(action(live).en, /^Retest this revision and record a new approval period/);
+  assert.match(action(live).zh, /^重測這個版本/);
+  assert.doesNotMatch(`${action(live).en}${action(live).zh}`, /rchived|封存/);
+  assert.deepEqual(suggestedAction(live), action(live));
+
+  const archived = decisionView(base, { now: expiry, archived: true });
+  assert.equal(archived.status, "hold");
+  assert.deepEqual(action(archived), {
+    en: "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+    zh: "封存紀錄：不再重新核准、不再重測；保留歷史核准。",
+  });
+  assert.deepEqual(suggestedAction(archived), action(archived));
+  assert.deepEqual(archived.reasons.find(reason => reason.code === "ARCHIVED").action, {
+    en: "Keep the archived display. It will not be re-approved, retested or updated.",
+    zh: "維持封存展示。不再重新核准、不再重測，也不會更新。",
+  });
+
+  // An archived record gets no further approval, so its review reasons must not ask for one.
+  const invalidReview = { eligible: false, codes: ["RUN_STALE"], policyVersion: POLICY_VERSION, sourceSha: base.repository.fullSha, expiresAt: base.releaseAssessment.expiresAt };
+  const reviewAction = (view, code) => view.reasons.find(reason => reason.code === code).action;
+  const archivedInvalid = decisionView(base, { now: expiry, archived: true, enforceReview: true, releaseReview: invalidReview });
+  assert.deepEqual(reviewAction(archivedInvalid, "RELEASE_REVIEW_INVALID"), action(archived));
+  const archivedMissing = decisionView(base, { now: expiry, archived: true, enforceReview: true });
+  assert.deepEqual(reviewAction(archivedMissing, "RELEASE_EVIDENCE_REQUIRED"), action(archived));
+  const liveInvalid = decisionView(base, { now: expiry, enforceReview: true, releaseReview: invalidReview });
+  assert.match(reviewAction(liveInvalid, "RELEASE_REVIEW_INVALID").en, /obtain an approval for the exact subject/);
+  const liveMissing = decisionView(base, { now: expiry, enforceReview: true });
+  assert.match(reviewAction(liveMissing, "RELEASE_EVIDENCE_REQUIRED").en, /owner approval before a current Go/);
+
+  // Views without per-reason actions still follow the archived flag.
+  assert.deepEqual(suggestedAction({ status: "hold", archived: true, reasons: [{ code: "APPROVAL_EXPIRED" }] }), action(archived));
+  assert.deepEqual(suggestedAction({ status: "hold", archived: true, reasons: [] }), action(archived));
+  assert.match(suggestedAction({ status: "hold", reasons: [] }).en, /^Keep the hold until its cause is cleared, then retest/);
+  assert.match(suggestedAction({ status: "hold", reasons: [] }).zh, /維持暫緩/);
+});
+
 test("historical snapshots still validate and both current repositories are Hold", () => {
   const evaluatedAt = new Date("2026-10-27T12:00:00+08:00");
   const registry = JSON.parse(readFileSync(new URL("../data/repos/index.json", import.meta.url)));
@@ -195,8 +236,10 @@ test("historical snapshots still validate and both current repositories are Hold
   assert.equal(accounts.owner, "William");
   assert.equal(accounts.dueAt, null);
   assert.equal(accounts.relatedExitCriterion, null);
-  assert.equal(accounts.handling.zh, "改版上線後跟封存的兩個 repo 一起重測");
-  assert.equal(accounts.handling.en, "Retest together with the two archived repos after the revamp launches.");
+  assert.equal(accounts.handling.zh, "2026-09 的紀錄，已隨兩個 repo 封存，這個範圍不會補測");
+  assert.equal(accounts.handling.en, "Record from September 2026, archived with the two repos. This scope will not be tested.");
+  // The records are from September; the archive flag was added later, so no wording may date the archiving to September.
+  for (const risk of catalog.risks) assert.doesNotMatch(`${risk.handling.zh}${risk.handling.en}`, /封存（2026-09）|[Aa]rchived with the two repos in September/, risk.id);
   assert.equal(catalog.risks.length, 6);
   assert.equal(catalog.risks.some(risk => isSyntheticExample(risk) || /範例資料/.test(JSON.stringify(risk))), false);
   const medium = catalog.risks.filter(risk => risk.riskLevel === "medium");
@@ -204,8 +247,8 @@ test("historical snapshots still validate and both current repositories are Hold
   for (const risk of catalog.risks.filter(item => item.riskLevel === "low")) {
     assert.equal(risk.owner, "William");
     assert.equal(risk.dueAt, null);
-    assert.match(risk.handling.zh, /重測/);
-    assert.match(risk.handling.en, /Retest together with the two archived repos/);
+    assert.equal(risk.handling.zh, "2026-09 的紀錄，已隨兩個 repo 封存，不再重測");
+    assert.equal(risk.handling.en, "Record from September 2026, archived with the two repos. It will not be retested.");
   }
   for (const entry of registry.repositories) {
     const snapshot = JSON.parse(readFileSync(new URL(`../data/repos/${entry.snapshot}`, import.meta.url)));
@@ -227,6 +270,9 @@ test("historical snapshots still validate and both current repositories are Hold
     assert.equal(view.approvalValidity.expired, true);
     assert.ok(view.reasons.some(reason => reason.code === "APPROVAL_EXPIRED"));
     assert.ok(view.reasons.some(reason => reason.code === "ARCHIVED"));
+    assert.ok(view.reasons.some(reason => reason.code === "RELEASE_REVIEW_INVALID"));
+    for (const reason of view.reasons) assert.doesNotMatch(`${reason.action.en}${reason.action.zh}`, /revamp|launch|改版|上線|pending|obtain an approval|待完成|取得.*核准/i, reason.code);
+    assert.match(suggestedAction(view).en, /will not be re-approved or retested/);
     assert.deepEqual(view.exitCriteria.map(item => [item.id, item.result]), [
       ["EC-1", "not-met"],
       ["EC-2", "not-met"],

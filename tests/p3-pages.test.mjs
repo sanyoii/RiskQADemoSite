@@ -4,7 +4,9 @@ import test from "node:test";
 import index from "../data/decision-index.json" with { type: "json" };
 import risks from "../data/risks.json" with { type: "json" };
 import {
+  DUE_WHEN_ARCHIVED,
   DUE_WHEN_UNSET,
+  dueLabel,
   exclusionScope,
   exitCriteriaByRepo,
   historyRoutes,
@@ -26,16 +28,33 @@ test("each repository lists EC-1 through EC-4, including approval validity, with
   }
 });
 
-test("risks sort high then medium then low, and an unset due date is the launch-date phrase", () => {
-  const sorted = sortRisks(risks.risks);
+test("risks sort high then medium then low, and an unset due date on an archived repository is not applicable", () => {
+  const archived = index.repositories.filter((repo) => repo.archived).map((repo) => repo.snapshot.repository.name);
+  assert.equal(archived.length, 2);
+  const sorted = sortRisks(risks.risks, archived);
   assert.deepEqual(sorted.map((risk) => risk.riskLevel), ["high", "high", "medium", "low", "low", "low"]);
   assert.equal(sorted[2].id, "RISK-auth-orders-funds");
   for (const risk of sorted) {
-    assert.equal(risk.dueLabel.zh, "待上線日決定");
-    assert.equal(risk.dueLabel, DUE_WHEN_UNSET);
+    assert.equal(risk.dueLabel.zh, "不適用（封存）");
+    assert.equal(risk.dueLabel.en, "Not applicable (archived)");
+    assert.equal(risk.dueLabel, DUE_WHEN_ARCHIVED);
     assert.equal(risk.synthetic, false);
   }
   assert.equal(sorted.some((risk) => /範例資料/.test(JSON.stringify(risk))), false);
+});
+
+test("an unset due date is only called archived when the repository is archived", () => {
+  for (const risk of sortRisks(risks.risks)) {
+    assert.equal(risk.dueLabel, DUE_WHEN_UNSET);
+    assert.equal(risk.dueLabel.zh, "未設定");
+    assert.equal(risk.dueLabel.en, "Not set");
+  }
+  const onlyCex = sortRisks(risks.risks, ["cex-market-data-quality-lab"]);
+  assert.deepEqual(
+    onlyCex.map((risk) => [risk.repository, risk.dueLabel.en]).filter(([repository]) => repository === "sanyoii.github.io"),
+    [["sanyoii.github.io", "Not set"], ["sanyoii.github.io", "Not set"]],
+  );
+  assert.deepEqual(dueLabel("2027-01-15", true), { en: "2027-01-15", zh: "2027-01-15" });
 });
 
 test("load testing and non-Chromium browsers stay in the exclusion block without a risk level", () => {

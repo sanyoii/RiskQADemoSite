@@ -197,6 +197,26 @@ test("failure result icon styles do not constrain localized text", async () => {
   assert.match(css, /\.fail-result\s*>\s*span\[aria-hidden="true"\]\s*\{/);
 });
 
+test("the homepage timeline styles never reach the dashboard's older decision-timeline list", async () => {
+  const css = (await readFile(new URL("../app/globals.css", import.meta.url), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const legacy = new Set([".decision-timeline", ".decision-timeline li", ".decision-timeline li::before", ".decision-timeline time", ".decision-timeline p"]);
+  const selectors = [...css.matchAll(/([^{}]+)\{/g)]
+    .flatMap((match) => match[1].split(","))
+    .map((selector) => selector.trim().replace(/\s+/g, " "))
+    .filter((selector) => /\.decision-timeline(?![-\w])/.test(selector));
+  assert.ok(selectors.some((selector) => selector.startsWith("table.decision-timeline")), "timeline table rules exist");
+  const loose = selectors.filter((selector) => !selector.startsWith("table.decision-timeline"));
+  assert.deepEqual([...new Set(loose)].sort(), [...legacy].sort());
+  assert.equal(loose.length, legacy.size, "each legacy list rule appears once");
+});
+
+test("archived projects on the homepage do not show a pending approval", async () => {
+  const html = await (await render("/")).text();
+  assert.equal((html.match(/data-en="Archived; no further approval" data-zh="已封存，不再核准"/g) ?? []).length, 2);
+  assert.doesNotMatch(html, /Approval pending|核准待完成/);
+  assert.doesNotMatch(html, /obtain an approval for the exact subject|取得針對此受測版本的核准/);
+});
+
 test("old design URLs meta-refresh to the archived history page", async () => {
   for (const route of ["/dashboard-demo", "/dashboard-demo/ac", "/dashboard-demo/abc"]) {
     const response = await render(route);
@@ -220,7 +240,7 @@ test("removes starter-only files and keeps public metadata complete", async () =
     readFile(new URL("../package.json", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /Read-only portfolio/);
+  assert.match(page, /Personal project · William Lu · Senior QA Engineer \/ QA Lead/);
   assert.match(page, /DecisionDashboard/);
   assert.match(layout, /\/og\.png/);
   assert.match(layout, /https:\/\/sanyoii\.github\.io\/test-status/);
@@ -242,7 +262,9 @@ test("server-renders Option B+C Hybrid Control Tower, 4-stage traceability board
   ]);
 
   for (const html of [homeHtml, recordsHtml, failDemoHtml, evolutionHtml]) {
-    assert.match(html, /href="https:\/\/sanyoii\.github\.io\/"/);
+    assert.match(html, /<a class="ct-back-btn" href="https:\/\/sanyoii\.us\.ci\/">/);
+    assert.match(html, /data-en="← William Lu&#x27;s portfolio" data-zh="← William Lu 作品集"/);
+    assert.doesNotMatch(html, /href="https:\/\/sanyoii\.github\.io\/"/);
     assert.match(html, /class="decision-nav ct-nav ct-hybrid-nav"/);
   }
 
@@ -265,7 +287,9 @@ test("server-renders Option B+C Hybrid Control Tower, 4-stage traceability board
     assert.ok(homeHtml.includes(snippet), `missing B+C hybrid snippet on /: ${snippet}`);
   }
 
-  assert.match(homeHtml, /class="ct-visitor-note"/);
+  assert.doesNotMatch(homeHtml, /class="ct-visitor-note"/);
+  // One paragraph under the verdict: what the tests showed at approval time, then that the records are archived.
+  assert.match(homeHtml, /<p class="decision-bar-context"><span data-en="All tests had passed when they were approved\." data-zh="核准時的測試全數通過。"[^>]*>[^<]*<\/span><span class="decision-bar-context-gap"> <\/span><span data-en="These are archived records from September 2026 and will not be updated\." data-zh="這兩筆是 2026-09 的封存紀錄，不再更新。"/);
   assert.match(homeHtml, /id="ctThemeDark"[^>]*aria-pressed="true"/);
   assert.ok(!recordsHtml.includes("tests.unit.test_order_book::tests.unit.test_order_book"), "JUnit duplicate rows should be summarized");
   for (const snippet of [
@@ -287,7 +311,7 @@ test("shared shell renders lamps, the decision bar, enabled nav items, and the l
   assert.match(barRule, /position:\s*static/);
   assert.doesNotMatch(barRule, /sticky/);
   const routes = ["/", "/exit-criteria", "/risks", "/run-records", "/run-records/fail-demo", "/templates", "/history", "/dashboard-demo", "/dashboard-demo/ac", "/dashboard-demo/abc"];
-  const navLabels = ["Decision", "Exit criteria", "Risks", "Run records", "Failure drill", "QA templates", "Design history"];
+  const navLabels = ["Decision", "Exit criteria", "Risks", "Test runs", "Failure drill", "QA templates"];
 
   for (const route of routes) {
     const html = await (await render(route)).text();
@@ -315,13 +339,33 @@ test("shared shell renders lamps, the decision bar, enabled nav items, and the l
     assert.match(bar, /data-en="Next step" data-zh="下一步"/);
     assert.match(bar, /data-en="Show decision details" data-zh="展開決策細節"/);
     assert.match(bar, /data-en="Collapse" data-zh="收合"/);
-    assert.match(bar, /data-en="Both projects are on Hold: approval is paused, and they will be retested after the revamp launches\."/);
-    assert.match(bar, /data-zh="目前 2 個專案都暫緩核准，等改版上線後再重測。"/);
-    assert.match(bar, /data-en="Approval on hold; the approval expired on 2026-09-08 23:59 \(Taipei time\)\."/);
-    assert.match(bar, /data-zh="暫緩核准；核准已於 2026-09-08 23:59（台北時間）到期。"/);
-    assert.match(bar, /data-en="Approval on hold; the approval expired on 2026-09-13 20:40 \(Taipei time\)\."/);
-    assert.match(bar, /data-zh="暫緩核准；核准已於 2026-09-13 20:40（台北時間）到期。"/);
-    assert.match(bar, /data-en="Hold: not approved for release for now\." data-zh="暫緩：目前不核准發布。"/);
+    assert.match(bar, /data-en="Both projects are currently on hold because their approvals expired\." data-zh="兩個專案皆因核准過期目前暫緩。"/);
+    if (route === "/") {
+      // The homepage card replaces the stacked rows and the legend with the timeline table.
+      const timeline = bar.match(/<table class="decision-timeline"[\s\S]*?<\/table>/)?.[0] ?? "";
+      assert.doesNotMatch(bar, /class="decision-bar-rows"|class="decision-bar-legend"/);
+      assert.match(timeline, /data-en="Sep 8, 2026, 23:59" data-zh="2026-09-08 23:59"/);
+      assert.match(timeline, /data-en="Sep 13, 2026, 20:40" data-zh="2026-09-13 20:40"/);
+      // Each heading is repeated inside its cells for narrow screens, where the header row is hidden.
+      assert.equal((timeline.match(/data-en="Approval expired \(UTC\+8\)" data-zh="核准到期（台北時間）"/g) ?? []).length, 3);
+      assert.equal((timeline.match(/data-en="approved" data-zh="已核准"/g) ?? []).length, 2);
+      assert.equal((timeline.match(/status-lamp--warning/g) ?? []).length, 2);
+      // Explicit roles keep the table readable to assistive technology when narrow screens set display: block.
+      assert.match(timeline, /^<table class="decision-timeline" role="table">/);
+      assert.match(timeline, /<caption\b/);
+      for (const [role, expected] of [["rowgroup", 2], ["row", 3], ["columnheader", 4], ["rowheader", 2], ["cell", 6]]) {
+        assert.equal((timeline.match(new RegExp(`role="${role}"`, "g")) ?? []).length, expected, `timeline role=${role}`);
+      }
+      assert.equal((timeline.match(/<th scope="col" role="columnheader"/g) ?? []).length, 4);
+      assert.equal((timeline.match(/<th scope="row" role="rowheader"/g) ?? []).length, 2);
+    } else {
+      assert.doesNotMatch(bar, /class="decision-timeline"/);
+      assert.match(bar, /data-en="Approval on hold; the approval expired on 2026-09-08 23:59 \(Taipei time\)\."/);
+      assert.match(bar, /data-zh="暫緩核准；核准已於 2026-09-08 23:59（台北時間）到期。"/);
+      assert.match(bar, /data-en="Approval on hold; the approval expired on 2026-09-13 20:40 \(Taipei time\)\."/);
+      assert.match(bar, /data-zh="暫緩核准；核准已於 2026-09-13 20:40（台北時間）到期。"/);
+      assert.match(bar, /data-en="Hold: not approved for release for now\." data-zh="暫緩：目前不核准發布。"/);
+    }
     assert.match(bar, /data-en="Pinned snapshot: 2026-09-07 · SHA fc1e060 &amp; 643b017 · expired self-review, not a current Go"/);
     assert.match(bar, /data-zh="鎖定快照：2026-09-07 · SHA fc1e060 與 643b017 · 自審已過期，不是目前的 Go"/);
     assert.ok(bar.includes("2026-09-07 23:11 (Taipei time)"));
@@ -329,11 +373,13 @@ test("shared shell renders lamps, the decision bar, enabled nav items, and the l
     assert.ok(bar.includes("2026-09-08 23:59 (Taipei time)"));
     assert.ok(bar.includes("2026-09-06 20:51 (Taipei time)"));
     assert.ok(bar.includes("2026-09-13 20:40 (Taipei time)"));
-    assert.ok(bar.includes("Do not re-approve in this revision. Retest after the revamp launches and record a new approval period; keep the historical approval."));
-    assert.ok(bar.includes("本次不重新核准。改版上線後重測，並重新記錄核准與效期；保留歷史核准。"));
+    assert.ok(bar.includes("Archived record: it will not be re-approved or retested. Keep the historical approval."));
+    assert.ok(bar.includes("封存紀錄：不再重新核准、不再重測；保留歷史核准。"));
+    assert.doesNotMatch(bar, /revamp|改版上線/);
     assert.doesNotMatch(bar, /Hold · Archived demo/);
     assert.doesNotMatch(bar, /範例資料|Sample data|同範圍重測後重新核准/);
-    assert.doesNotMatch(bar, /status-lamp--good|status-lamp--bad|status-lamp--unknown/);
+    assert.doesNotMatch(bar, /status-lamp--bad|status-lamp--unknown/);
+    assert.doesNotMatch(bar, /status-lamp--good/, `${route} decision bar has no green lamp`);
     const holdLamp = /class="status-lamp status-lamp--warning"[\s\S]{0,240}![\s\S]{0,240}data-en="Hold" data-zh="暫緩"/;
     assert.match(bar, holdLamp, `${route} hold lamp`);
 
@@ -357,7 +403,10 @@ test("shared nav and the seven pages link only to routes that exist in the build
     hrefs.push(...[...html.matchAll(/\b(?:href|data-href-en|data-href-zh)="([^"]+)"/g)].map((match) => match[1]));
   }
   const homeNav = htmlByPath.get("/").match(/<nav class="decision-nav ct-nav ct-hybrid-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
-  for (const path of ["/exit-criteria/", "/risks/", "/templates/", "/history/"]) assert.match(homeNav, new RegExp(`href="${path}"`));
+  for (const path of ["/exit-criteria/", "/risks/", "/templates/"]) assert.match(homeNav, new RegExp(`href="${path}"`));
+  assert.doesNotMatch(homeNav, /href="\/history\/"/);
+  const homeFooter = htmlByPath.get("/").match(/<footer class="footer"[\s\S]*?<\/footer>/)?.[0] ?? "";
+  assert.match(homeFooter, /href="\/history\/"/);
   assert.equal(hrefs.length > 0, true);
   const seen = new Set();
   for (const href of hrefs) {
@@ -486,7 +535,7 @@ test("exit criteria, risks, and design history pages match the P3 contract", asy
   const riskHtml = await (await render("/risks")).text();
   const levels = [...riskHtml.matchAll(/data-risk-level="(high|medium|low)"/g)].map((match) => match[1]);
   assert.deepEqual(levels, ["high", "high", "medium", "low", "low", "low"]);
-  assert.equal((riskHtml.match(/data-zh="待上線日決定"/g) ?? []).length, 6);
+  assert.equal((riskHtml.match(/data-en="Not applicable \(archived\)" data-zh="不適用（封存）"/g) ?? []).length, 6);
   const excluded = riskHtml.match(/<section class="exclusion-block"[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(excluded, /data-zh="排除範圍"/);
   assert.match(excluded, /Load and production reconnect testing/);

@@ -1,3 +1,6 @@
+export const PORTFOLIO_URL = "https://sanyoii.us.ci/";
+export const PORTFOLIO_BACK_LABEL = { en: "← William Lu's portfolio", zh: "← William Lu 作品集" };
+
 function resolveDeploymentBasePath(): string {
   if (typeof process !== "undefined" && process.env?.GITHUB_PAGES === "true") {
     return "/test-status";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { decisionView, safeEvidenceUrl, coverageLevels, POLICY_VERSION } from "../lib/decision-policy.mjs";
 import { dashboardData, statusLabels } from "./dashboard-data";
 import { T, type LocalizedText } from "./_i18n";
@@ -75,144 +75,144 @@ const whiteboardRows: WhiteboardAreaRow[] = [
     id: "cex-orderbook",
     repoGroup: "cex",
     areaTitle: { en: "CEX · Order Book Sequence & State", zh: "CEX · Order Book 序號與狀態" },
-    areaRisk: { en: "RISK-OB-SEQ · Stale book must not overwrite amounts", zh: "RISK-OB-SEQ · 舊資料不得覆蓋帳本金額" },
+    areaRisk: { en: "RISK-OB-SEQ · An older update must not overwrite a newer one", zh: "RISK-OB-SEQ · 舊的更新不能蓋掉新的" },
     effortLabel: { en: "High · Done", zh: "高 · 已完成" },
     effortTone: "high",
     milestones: [
-      { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
-      { label: { en: "✓ Edge & Negative", zh: "✓ 異常與邊界" }, tone: "pass" },
-      { label: { en: "◌ Stress Excluded", zh: "◌ 壓力測試未測" }, tone: "off" },
+      { label: { en: "✓ Basic checks", zh: "✓ 基本檢查" }, tone: "pass" },
+      { label: { en: "✓ Edge & negative", zh: "✓ 異常與邊界" }, tone: "pass" },
+      { label: { en: "◌ Stress not tested", zh: "◌ 壓力測試未測" }, tone: "off" },
     ],
     holdMilestones: [
-      { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
-      { label: { en: "× Stale seq Fail", zh: "× 舊序號 Fail" }, tone: "fail" },
-      { label: { en: "◌ Stress Excluded", zh: "◌ 壓力測試未測" }, tone: "off" },
+      { label: { en: "✓ Basic checks", zh: "✓ 基本檢查" }, tone: "pass" },
+      { label: { en: "× Case failed", zh: "× 案例失敗" }, tone: "fail" },
+      { label: { en: "◌ Stress not tested", zh: "◌ 壓力測試未測" }, tone: "off" },
     ],
-    qualityLabel: { en: "● Good", zh: "● Good 良好" },
+    qualityLabel: { en: "● Good", zh: "● 良好" },
     qualityTone: "good",
-    holdQualityLabel: { en: "× Bad (Blocked)", zh: "× Bad 阻擋" },
+    holdQualityLabel: { en: "× Failed", zh: "× 失敗" },
     holdQualityTone: "bad",
     comment: {
-      en: "Sequential updates, out-of-order rejection, and reconnect snapshot recovery all pass (TC-017 failure triggers immediate Hold).",
-      zh: "遞增、亂序拒絕與斷線重連快照皆通過（TC-017 失敗即觸發攔截）",
+      en: "Price-level updates, ignoring stale updates, reporting sequence gaps and syncing snapshots all passed.",
+      zh: "價位更新、忽略過期更新、回報序號缺口、快照與緩衝更新同步，都通過。",
     },
     holdComment: {
-      en: "BLOCKER DEF-MDQ-004: TC-MDQ-017 failed — stale sequence 103 overwrote newer sequence 104. Release gate locked at NO-GO.",
-      zh: "阻擋缺陷 DEF-MDQ-004：TC-MDQ-017 失敗，舊序號 103 覆蓋最新序號 104，看板立即轉紅燈攔截！",
+      en: "DEF-MDQ-004 (simulated). TC-MDQ-017 failed because sequence 103 overwrote the newer sequence 104. The release is blocked.",
+      zh: "DEF-MDQ-004（模擬）。TC-MDQ-017 失敗，舊序號 103 蓋掉了較新的 104，發布被擋下。",
     },
     evidenceHref: "/run-records/#RUN-20260907-cex-deterministic-1",
-    evidenceLabel: { en: "12 cases ↗", zh: "12 案 ↗" },
+    evidenceLabel: { en: "12 checks ↗", zh: "12 項 ↗" },
     holdEvidenceHref: "/run-records/fail-demo",
-    holdEvidenceLabel: { en: "Fail Log ↗", zh: "失敗 log ↗" },
+    holdEvidenceLabel: { en: "Failure log ↗", zh: "失敗紀錄 ↗" },
   },
   {
     id: "cex-contracts",
     repoGroup: "cex",
     areaTitle: { en: "CEX · REST & WebSocket Contracts", zh: "CEX · REST & WebSocket 契約" },
-    areaRisk: { en: "RISK-CONTRACT · Schema, heartbeat, and malformed payloads", zh: "RISK-CONTRACT · 結構、heartbeat 與異常 payload" },
+    areaRisk: { en: "RISK-CONTRACT · Schema and malformed payloads", zh: "RISK-CONTRACT · 結構與異常 payload" },
     effortLabel: { en: "High · Done", zh: "高 · 已完成" },
     effortTone: "high",
     milestones: [
-      { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
-      { label: { en: "✓ Edge & Negative", zh: "✓ 異常與邊界" }, tone: "pass" },
-      { label: { en: "◌ Stress Excluded", zh: "◌ 壓力測試未測" }, tone: "off" },
+      { label: { en: "✓ Basic checks", zh: "✓ 基本檢查" }, tone: "pass" },
+      { label: { en: "✓ Edge & negative", zh: "✓ 異常與邊界" }, tone: "pass" },
+      { label: { en: "◌ Stress not tested", zh: "◌ 壓力測試未測" }, tone: "off" },
     ],
-    qualityLabel: { en: "● Good", zh: "● Good 良好" },
+    qualityLabel: { en: "● Good", zh: "● 良好" },
     qualityTone: "good",
     comment: {
-      en: "Offline deterministic checks verify normal subscriptions, HTTP error codes, and malformed payload guards.",
-      zh: "離線 Deterministic 驗證正常訂閱、異常 HTTP 狀態與錯誤 payload 防呆",
+      en: "Offline, repeatable checks covered normal subscriptions, HTTP error statuses, and malformed payloads.",
+      zh: "離線、可重現的檢查，涵蓋正常訂閱、HTTP 錯誤狀態與格式錯誤的 payload。",
     },
     evidenceHref: "/run-records/#RUN-20260907-cex-deterministic-1",
-    evidenceLabel: { en: "23 cases ↗", zh: "23 案 ↗" },
+    evidenceLabel: { en: "23 checks ↗", zh: "23 項 ↗" },
   },
   {
     id: "cex-live",
     repoGroup: "cex",
-    areaTitle: { en: "CEX · Binance Public Live Feed", zh: "CEX · Binance 公開即時行情 (Live)" },
-    areaRisk: { en: "RISK-LIVE · Public exchange endpoint, outside this repo", zh: "RISK-LIVE · 公開交易所端點，不在本 repo 內" },
+    areaTitle: { en: "CEX · Binance Public Live Feed", zh: "CEX · Binance 公開即時行情" },
+    areaRisk: { en: "RISK-LIVE · Public exchange endpoint, outside this repo", zh: "RISK-LIVE · 交易所的公開端點，不在本 repo 內" },
     effortLabel: { en: "Med · Done", zh: "中 · 已完成" },
     effortTone: "med",
     milestones: [
-      { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
-      { label: { en: "▲ Public Feed Only", zh: "▲ 僅公開端點" }, tone: "warn" },
-      { label: { en: "◌ Chaos Excluded", zh: "◌ 混沌未測" }, tone: "off" },
+      { label: { en: "✓ Basic checks", zh: "✓ 基本檢查" }, tone: "pass" },
+      { label: { en: "▲ Public feed only", zh: "▲ 僅公開端點" }, tone: "warn" },
+      { label: { en: "◌ Chaos not tested", zh: "◌ 混沌測試未測" }, tone: "off" },
     ],
-    qualityLabel: { en: "▲ Warning (Bounded)", zh: "▲ Warning 受限" },
+    qualityLabel: { en: "▲ Limited", zh: "▲ 受限" },
     qualityTone: "warn",
     comment: {
-      en: "Live BTCUSDT REST/WS handshake passed; subject to external network & exchange rate limits (no offline guarantee).",
-      zh: "BTCUSDT 即時連線正常；受外部網路與交易所限流影響，不作離線保證",
+      en: "The live BTCUSDT REST and WebSocket connections worked when tested. The result depends on the network and the exchange's rate limits and cannot be reproduced offline.",
+      zh: "測試當時 BTCUSDT 的 REST 與 WebSocket 即時連線正常。結果受網路與交易所限流影響，無法離線重現。",
     },
     evidenceHref: "/run-records/#RUN-20260907-cex-live-1",
-    evidenceLabel: { en: "5 live ↗", zh: "5 項 Live ↗" },
+    evidenceLabel: { en: "5 live checks ↗", zh: "5 項即時檢查 ↗" },
   },
   {
     id: "portfolio-rwd",
     repoGroup: "portfolio",
-    areaTitle: { en: "Portfolio · Bilingual & Chromium RWD", zh: "Portfolio · 雙語內容與 Chromium RWD" },
-    areaRisk: { en: "RISK-I18N · EN/ZH parity and desktop/mobile viewports", zh: "RISK-I18N · 英／繁中對齊與桌機／手機視窗" },
+    areaTitle: { en: "Portfolio · Bilingual & Chromium RWD", zh: "作品集 · 雙語內容與 Chromium RWD" },
+    areaRisk: { en: "RISK-I18N · EN/ZH parity and desktop/mobile viewports", zh: "RISK-I18N · 中英文內容一致，桌機與手機版面" },
     effortLabel: { en: "Med · Done", zh: "中 · 已完成" },
     effortTone: "med",
     milestones: [
-      { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
+      { label: { en: "✓ Basic checks", zh: "✓ 基本檢查" }, tone: "pass" },
       { label: { en: "✓ EN/ZH & RWD", zh: "✓ 雙語與 RWD" }, tone: "pass" },
-      { label: { en: "◌ Safari Excluded", zh: "◌ Safari 未測" }, tone: "off" },
+      { label: { en: "◌ Safari not tested", zh: "◌ Safari 未測" }, tone: "off" },
     ],
-    qualityLabel: { en: "● Good", zh: "● Good 良好" },
+    qualityLabel: { en: "● Good", zh: "● 良好" },
     qualityTone: "good",
     comment: {
-      en: "Static HTML + Playwright runtime checks pass; honestly retains Attempt 1 environment-blocked record.",
-      zh: "靜態結構與執行期檢查全過；誠實保留首次環境受阻（Blocked）紀錄",
+      en: "Static HTML checks and Playwright browser checks passed. The first run, which the local environment blocked, is kept on record.",
+      zh: "靜態結構檢查與 Playwright 瀏覽器檢查全數通過。第一次執行被本機環境擋下（Blocked），紀錄保留。",
     },
     evidenceHref: "/run-records/#RUN-20260906-portfolio-chromium-retry",
     evidenceLabel: { en: "22 checks ↗", zh: "22 項 ↗" },
   },
   {
     id: "shared-doc-integrity",
-    repoGroup: "shared",
-    areaTitle: { en: "Cross-Repo · Claim & Evidence Integrity", zh: "跨專案 · 文件主張與證據鏈對齊" },
-    areaRisk: { en: "RISK-DOC · Public claims stay inside the tested scope", zh: "RISK-DOC · 公開主張不超出已測範圍" },
+    repoGroup: "cex",
+    areaTitle: { en: "CEX · Docs match the tests", zh: "CEX · 文件和測試對得上" },
+    areaRisk: { en: "RISK-DOC · Public claims stay inside the tested scope", zh: "RISK-DOC · 公開的說法不超出測過的範圍" },
     effortLabel: { en: "Low · Done", zh: "低 · 已完成" },
     effortTone: "low",
     milestones: [
-      { label: { en: "✓ Basic Sanity", zh: "✓ 基礎正常" }, tone: "pass" },
-      { label: { en: "✓ Digest Audit", zh: "✓ 防篡改核對" }, tone: "pass" },
+      { label: { en: "✓ Basic checks", zh: "✓ 基本檢查" }, tone: "pass" },
+      { label: { en: "✓ ID mapping", zh: "✓ ID 對應" }, tone: "pass" },
       { label: { en: "◌ —", zh: "◌ —" }, tone: "off" },
     ],
-    qualityLabel: { en: "● Good", zh: "● Good 良好" },
+    qualityLabel: { en: "● Good", zh: "● 良好" },
     qualityTone: "good",
-    holdQualityLabel: { en: "▲ Hold · not a Go", zh: "▲ Hold · 不是 Go" },
+    holdQualityLabel: { en: "▲ On hold", zh: "▲ 暫緩" },
     holdQualityTone: "warn",
     comment: {
-      en: "All public claims are pinned to Git SHAs and sanitized JUnit SHA-256 digests without inflated percentages.",
-      zh: "所有公開數字皆綁定 Git SHA 與 JUnit 收據，無誇大覆蓋率",
+      en: "All 5 automated documentation checks passed. Two of them check that requirement IDs match the traceability matrix and that every case ID maps to a test. They compare IDs and don't read the content.",
+      zh: "5 項自動檢查都通過，包括需求 ID 和追溯矩陣一致、每個案例 ID 對得到測試程式、只用公開行情介面。前兩項是 ID 比對，沒有逐條核對內容。",
     },
     holdComment: {
-      en: "A later Pass is a new Run. It does not erase the Fail or create a Go by itself.",
-      zh: "之後的 Pass 是新 Run。它不會抹掉 Fail，也不能自己變成 Go。",
+      en: "A later pass is a new run. It does not erase this failure, and it does not approve the release by itself.",
+      zh: "之後就算通過，也是另一次新的執行，不會抹掉這次失敗，也不等於核准發布。",
     },
-    evidenceHref: "/run-records",
+    evidenceHref: "/run-records/#RUN-20260907-cex-deterministic-1",
     evidenceLabel: { en: "5 checks ↗", zh: "5 項 ↗" },
   },
   {
     id: "explicit-exclusions",
     repoGroup: "shared",
-    areaTitle: { en: "Explicit Exclusions · Private Keys / Load / Safari", zh: "明確排除 · 私密下單／高流量壓力測試／Safari" },
-    areaRisk: { en: "Honest Boundary (Explicit Out-of-Scope · Never claimed as tested)", zh: "誠實邊界（Explicit Out-of-Scope · 不冒充已測）" },
-    effortLabel: { en: "None · OOS", zh: "無 · 排除" },
+    areaTitle: { en: "Not tested · API-key orders / load / Safari", zh: "未測 · 需要 API 金鑰的下單／高流量壓力測試／Safari" },
+    areaRisk: { en: "Out of scope", zh: "不在測試範圍內" },
+    effortLabel: { en: "None", zh: "無" },
     effortTone: "oos",
     milestones: [
-      { label: { en: "🚫 Explicitly Excluded (Untested · Not a Zero-Risk Claim)", zh: "🚫 明確排除（未測 · 不冒充零風險）" }, tone: "oos-span" },
+      { label: { en: "Not tested. Risk here is unknown.", zh: "未測，這部分的風險未知。" }, tone: "oos-span" },
     ],
-    qualityLabel: { en: "◌ Untested (Disclosed)", zh: "◌ 未測（誠實揭露）" },
+    qualityLabel: { en: "◌ Not tested", zh: "◌ 未測" },
     qualityTone: "oos",
     comment: {
-      en: "Intentionally excludes live fund orders and production load testing; green checks elsewhere never imply full-system zero risk.",
-      zh: "刻意排除真實資金交易與壓力測試；不因其他項目全綠而宣稱全系統零風險",
+      en: "Orders with real funds and production load tests were left out on purpose. A pass in the other rows says nothing about these areas.",
+      zh: "真實資金下單和正式環境壓力測試是刻意不測的。其他列通過，不代表這幾項沒有風險。",
     },
-    evidenceHref: "/history",
-    evidenceLabel: { en: "Scope G1 ↗", zh: "範圍 G1 ↗" },
+    evidenceHref: "/risks/#excluded-scope",
+    evidenceLabel: { en: "Excluded scope ↗", zh: "排除範圍 ↗" },
   },
 ];
 
@@ -231,7 +231,7 @@ interface ScenarioConfig {
   suites: Array<{ label: LocalizedText; result: string; tone: "pass" | "fail" | "warn" }>;
   secondaryTitle: LocalizedText;
   secondaryTag: string;
-  secondaryItems: Array<{ label: LocalizedText; result: string; tone: "pass" | "fail" | "warn" }>;
+  secondaryItems: Array<{ label: LocalizedText; result: string; tone: "pass" | "fail" | "warn" | "info" }>;
   triageTitle: LocalizedText;
   triageBadge: string;
   triageBadgeType: "go" | "hold";
@@ -278,7 +278,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     secondaryItems: [
       { label: { en: "Live REST Market Endpoint Checks", zh: "即時 REST 行情端點檢查" }, result: "3/3 PASS", tone: "pass" },
       { label: { en: "Live WebSocket Stream Checks", zh: "即時 WebSocket 串流檢查" }, result: "2/2 PASS", tone: "pass" },
-      { label: { en: "JUnit SHA-256 Digest Verification", zh: "JUnit 原始產物 SHA-256 雜湊驗證" }, result: "VERIFIED", tone: "pass" },
+      { label: { en: "JUnit SHA-256 digests", zh: "JUnit 原始檔的 SHA-256 雜湊" }, result: "RECORDED", tone: "info" },
     ],
     triageTitle: { en: "Pinned Release Run (SHA fc1e060)", zh: "鎖定版本執行結果 (SHA fc1e060)" },
     triageBadge: "0 S1 · 1 HIGH RISK",
@@ -291,7 +291,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     verdictBig: { en: "Not a current Go · self-review expired", zh: "不是目前的 Go · 自審已過期" },
     verdictSub: { en: "Pinned SHA fc1e060 · recorded 2026-09-07 · not an independent sign-off", zh: "鎖定 SHA fc1e060 · 2026-09-07 記錄 · 不是獨立簽核" },
     verdictTone: "go",
-    criteriaCount: "4/4 Met",
+    criteriaCount: "4/4 Checks",
     criteria: [
       { label: { en: "G1 · Automated Scope & Exclusions Locked", zh: "G1 · 自動化範圍與排除項已鎖定" }, result: { en: "✓ YES", zh: "✓ 通過" }, tone: "pass" },
       { label: { en: "G3 · Deterministic (40) + Live (5) Suites", zh: "G3 · 自動化 (40) + 即時 (5) 套件全過" }, result: { en: "✓ 45/45", zh: "✓ 45/45" }, tone: "pass" },
@@ -346,7 +346,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     verdictBig: { en: "Not a current Go · self-review expired", zh: "不是目前的 Go · 自審已過期" },
     verdictSub: { en: "Pinned SHA 643b017 · recorded 2026-09-06 · not an independent sign-off", zh: "鎖定 SHA 643b017 · 2026-09-06 記錄 · 不是獨立簽核" },
     verdictTone: "go",
-    criteriaCount: "4/4 Met",
+    criteriaCount: "4/4 Checks",
     criteria: [
       { label: { en: "G1 · Automated Scope & Exclusions Locked", zh: "G1 · 自動化範圍與排除項已鎖定" }, result: { en: "✓ YES", zh: "✓ 通過" }, tone: "pass" },
       { label: { en: "G3 · Static (9) + Chromium Runtime (13)", zh: "G3 · 靜態 (9) + Chromium 執行期 (13) 全過" }, result: { en: "✓ 22/22", zh: "✓ 22/22" }, tone: "pass" },
@@ -401,7 +401,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     verdictTone: "hold",
     criteriaCount: "Gate Blocked",
     criteria: [
-      { label: { en: "Exit · unresolved demo S1", zh: "結束條件 · 示範 S1 未解決" }, result: { en: "× unmet", zh: "× 不成立" }, tone: "fail" },
+      { label: { en: "No unresolved S1", zh: "沒有未解決的 S1" }, result: { en: "× unmet", zh: "× 不成立" }, tone: "fail" },
       { label: { en: "G3 · Required Automated Suite Pass", zh: "G3 · 必要自動化套件全數通過" }, result: { en: "× 2/3 Pass", zh: "× 2/3 通過" }, tone: "fail" },
       { label: { en: "Unresolved demo S1", zh: "未解決的示範 S1" }, result: { en: "× DEF-MDQ-004", zh: "× DEF-MDQ-004" }, tone: "fail" },
       { label: { en: "A Pass Run alone cannot authorize Go", zh: "單靠 Pass Run 不會變成 Go" }, result: { en: "! Hold", zh: "! 維持 Hold" }, tone: "warn" },
@@ -417,6 +417,12 @@ export function DecisionDashboard() {
   const [activeScenario, setActiveScenario] = useState<ScenarioId>("cex-go");
   const [viewMode, setViewMode] = useState<BoardViewMode>("whiteboard");
   const [repoFilter, setRepoFilter] = useState<RepoFilterId>("all");
+  const lastViewMode = useRef(viewMode);
+  useEffect(() => {
+    const movedBar = (lastViewMode.current === "evidence") !== (viewMode === "evidence");
+    lastViewMode.current = viewMode;
+    if (movedBar) document.querySelector<HTMLElement>('.lt-mode-tabs [aria-pressed="true"]')?.focus();
+  }, [viewMode]);
 
   useEffect(() => {
     const refresh = () => setClock(Date.now());
@@ -428,7 +434,7 @@ export function DecisionDashboard() {
   }, []);
 
   const entries = dashboardData.repositories.map(entry => ({ ...entry, current: decisionView(entry.snapshot, {
-    now: new Date(clock ?? 0), clockConfirmed: clock !== null, enforceReview: true, releaseReview: entry.releaseReview,
+    now: new Date(clock ?? 0), clockConfirmed: clock !== null, enforceReview: true, releaseReview: entry.releaseReview, archived: entry.archived,
   }) }));
   const visible = entries.filter(entry => !filter || entry.current.status === filter);
   const activeConfig = scenarioConfigs[activeScenario];
@@ -441,12 +447,12 @@ export function DecisionDashboard() {
     return row.repoGroup === repoFilter || row.repoGroup === "shared";
   });
 
-  return <section className="decision-dashboard" aria-labelledby="repo-quality-title">
-    {/* Mode Switcher Bar (Option 5 Dual-Mode + Hold Preview Toggle) */}
+  // The view switch and filters sit in the board heading row; the evidence view has no board, so it shows them as its own bar.
+  const viewControls = (
     <div className="lt-mode-bar">
       <div className="lt-mode-left">
         <span className="lt-mode-kicker">
-          <T en="VIEW MODE · PROGRESSIVE DISCLOSURE" zh="檢視視角切換 · 漸進式揭露" />
+          <T en="View" zh="檢視" />
         </span>
         <div className="lt-mode-tabs" role="group" aria-label="Dashboard view mode" data-aria-label-en="Dashboard view mode" data-aria-label-zh="儀表板檢視模式">
           <button
@@ -455,7 +461,7 @@ export function DecisionDashboard() {
             aria-pressed={viewMode === "whiteboard"}
             onClick={() => setViewMode("whiteboard")}
           >
-            <T en="👁️ 1. Low-Tech Whiteboard (30s Summary)" zh="👁️ 1. Low-Tech 白板模式（30s 決策總覽）" />
+            <T en="Board" zh="白板" />
           </button>
           <button
             type="button"
@@ -463,7 +469,7 @@ export function DecisionDashboard() {
             aria-pressed={viewMode === "evidence"}
             onClick={() => setViewMode("evidence")}
           >
-            <T en="🔬 2. Engineering Evidence & 4-Stage Traceability (G1–G6 / SHA)" zh="🔬 2. 工程證據與四步追溯 (G1–G6 / SHA)" />
+            <T en="Evidence and traceability" zh="證據與追溯" />
           </button>
           <button
             type="button"
@@ -471,22 +477,26 @@ export function DecisionDashboard() {
             aria-pressed={viewMode === "hold-preview"}
             onClick={() => setViewMode(viewMode === "hold-preview" ? "whiteboard" : "hold-preview")}
           >
-            <T en="🛑 3. Preview S1 Fail hold" zh="🛑 3. 預覽 S1 Fail 攔截" />
+            <T en="Preview a failure" zh="預覽失敗情況" />
           </button>
         </div>
       </div>
       <div className="lt-filter-pills" role="group" aria-label="Filter product areas by repository" data-aria-label-en="Filter product areas by repository" data-aria-label-zh="依專案篩選功能區域">
         <button type="button" className={`lt-f-pill ${repoFilter === "all" ? "is-on" : ""}`} onClick={() => setRepoFilter("all")}>
-          <T en="All Areas (6)" zh="全部區域 (6)" />
+          <T en="All (6)" zh="全部（6）" />
         </button>
         <button type="button" className={`lt-f-pill ${repoFilter === "cex" ? "is-on" : ""}`} onClick={() => setRepoFilter("cex")}>
-          <T en="CEX Lab" zh="CEX 實驗室" />
+          <T en="CEX" zh="CEX" />
         </button>
         <button type="button" className={`lt-f-pill ${repoFilter === "portfolio" ? "is-on" : ""}`} onClick={() => setRepoFilter("portfolio")}>
-          <T en="Portfolio Site" zh="個人主作品集" />
+          <T en="Portfolio" zh="作品集" />
         </button>
       </div>
     </div>
+  );
+
+  return <section className="decision-dashboard" aria-labelledby="repo-quality-title">
+    {viewMode === "evidence" && viewControls}
 
     {/* =====================================================================
         MODE 1 & 3: LOW-TECH WHITEBOARD (Ultimate Hybrid v3)
@@ -495,11 +505,11 @@ export function DecisionDashboard() {
       <div className="lt-whiteboard-view">
         {isHoldPreview && (
           <div className="lt-preview-banner" role="status">
-            <strong><T en="HOLD PREVIEW (DEMO)" zh="正在預覽 HOLD 攔截（示範）" /></strong>
+            <strong><T en="Failure preview (simulated)" zh="失敗預覽（模擬）" /></strong>
             <span>
               <T
-                en="DEF-MDQ-004 (TC-MDQ-017) is a synthetic S1 where stale sequence 103 overwrote 104 — confirmed Fail + S1 blocks release (never Ready)."
-                zh="DEF-MDQ-004（TC-MDQ-017）為模擬 S1：舊序號 103 覆蓋 104，已確認 Fail 加 S1 會直接阻擋放行，不得為 Ready。"
+                en="DEF-MDQ-004 is a simulated S1 defect. In TC-MDQ-017, sequence 103 overwrote the newer sequence 104. A confirmed failure with an S1 defect blocks the release."
+                zh="DEF-MDQ-004 是模擬的 S1 缺陷。TC-MDQ-017 裡，舊序號 103 蓋掉了較新的 104。案例確認失敗且缺陷是 S1 時，發布會被擋下。"
               />
             </span>
           </div>
@@ -511,31 +521,31 @@ export function DecisionDashboard() {
             {/* Subject 01 Card */}
             <div className={`lt-repo-card ${repoFilter === "cex" || repoFilter === "all" ? "is-focused" : ""}`}>
               <div className="lt-rc-kicker">
-                <button type="button" className="lt-rc-filter-trigger" onClick={() => setRepoFilter(repoFilter === "cex" ? "all" : "cex")}>
-                  <T en="● SUBJECT 01 · CLICK TO FILTER" zh="● SUBJECT 01 · 點擊篩選 CEX" />
+                <button type="button" className="lt-rc-filter-trigger" aria-pressed={repoFilter === "cex"} onClick={() => setRepoFilter(repoFilter === "cex" ? "all" : "cex")}>
+                  {repoFilter === "cex" ? <T en="Show all projects" zh="顯示全部專案" /> : <T en="Show this project only" zh="只看這個專案" />}
                 </button>
                 <code>@fc1e060</code>
               </div>
               <div className="lt-rc-head">
-                <strong className="lt-rc-title">cex-market-data-lab</strong>
+                <strong className="lt-rc-title">cex-market-data-quality-lab</strong>
                 <code className="ct-badge-hold">
-                  {isHoldPreview ? "× HOLD" : <T en="Hold" zh="暫緩" />}
+                  {isHoldPreview ? <T en="× Blocked (simulated)" zh="× 不可發布（模擬）" /> : <T en="Hold" zh="暫緩" />}
                 </code>
               </div>
               <div className="lt-rc-meta">
-                <span>2026-09-07 · 45 checks</span>
+                <span><T en="Sep 7, 2026 · 45/45 passed" zh="2026-09-07 · 45/45 通過" /></span>
                 <span>QA: William</span>
               </div>
               <details className="lt-rc-details">
                 <summary>
-                  <span><T en="QA Assessment & Exclusions" zh="QA 總評與排除範圍" /></span>
+                  <span><T en="Assessment and exclusions" zh="評估與排除範圍" /></span>
                   <code><span className="when-closed"><T en="Expand ▸" zh="展開 ▸" /></span><span className="when-open"><T en="Collapse ▾" zh="收合 ▾" /></span></code>
                 </summary>
                 <div className="lt-rc-details-body">
                   <p>
                     <T
-                      en="Order Book sequence integrity and REST/WS contracts pass 100% deterministically offline. Intentionally excludes authenticated private-key orders and high-concurrency stress testing."
-                      zh="Order Book 序號遞增、亂序拒絕與 REST/WS 契約在離線環境 100% 可重現通過；刻意排除私密金鑰下單與正式環境高流量壓力測試。"
+                      en="Order book sequencing and the REST/WebSocket contract checks all passed offline, and the results are repeatable. Orders that need an API key and high-load stress testing were not covered."
+                      zh="Order Book 序號與 REST／WebSocket 契約的檢查在離線環境全數通過，結果可重現。需要 API 金鑰的下單和高流量壓力測試未測。"
                     />
                   </p>
                 </div>
@@ -545,8 +555,8 @@ export function DecisionDashboard() {
             {/* Subject 02 Card */}
             <div className={`lt-repo-card ${repoFilter === "portfolio" ? "is-focused" : ""}`}>
               <div className="lt-rc-kicker">
-                <button type="button" className="lt-rc-filter-trigger" onClick={() => setRepoFilter(repoFilter === "portfolio" ? "all" : "portfolio")}>
-                  <T en="○ SUBJECT 02 · CLICK TO FILTER" zh="○ SUBJECT 02 · 點擊篩選主站" />
+                <button type="button" className="lt-rc-filter-trigger" aria-pressed={repoFilter === "portfolio"} onClick={() => setRepoFilter(repoFilter === "portfolio" ? "all" : "portfolio")}>
+                  {repoFilter === "portfolio" ? <T en="Show all projects" zh="顯示全部專案" /> : <T en="Show this project only" zh="只看這個專案" />}
                 </button>
                 <code>@643b017</code>
               </div>
@@ -555,19 +565,19 @@ export function DecisionDashboard() {
                 <code className="ct-badge-hold"><T en="Hold" zh="暫緩" /></code>
               </div>
               <div className="lt-rc-meta">
-                <span>2026-09-06 · 22 checks</span>
-                <EvidenceLink href="/run-records/#RUN-20260906-portfolio-chromium-initial">2 Runs ↗</EvidenceLink>
+                <span><T en="Sep 6, 2026 · 22/22 passed" zh="2026-09-06 · 22/22 通過" /></span>
+                <EvidenceLink href="/run-records/#RUN-20260906-portfolio-chromium-initial"><T en="2 runs ↗" zh="2 次執行 ↗" /></EvidenceLink>
               </div>
               <details className="lt-rc-details">
                 <summary>
-                  <span><T en="QA Assessment & Retry History" zh="QA 總評與重跑紀錄" /></span>
+                  <span><T en="Assessment and rerun history" zh="評估與重跑紀錄" /></span>
                   <code><span className="when-closed"><T en="Expand ▸" zh="展開 ▸" /></span><span className="when-open"><T en="Collapse ▾" zh="收合 ▾" /></span></code>
                 </summary>
                 <div className="lt-rc-details-body">
                   <p>
                     <T
-                      en="Bilingual EN/ZH toggle, static links, and Chromium desktop/mobile viewports pass. Honestly preserves Attempt 1 (9/22 Blocked by local environment) alongside Attempt 2 (22/22 Pass)."
-                      zh="雙語切換、靜態結構與 Chromium 桌機/手機響應式檢查全過；完整保留第 1 次環境受阻（Blocked）與第 2 次重跑全過的真實歷史。"
+                      en="The language toggle, the static HTML structure, and the Chromium desktop and mobile layouts all passed their checks. In the first run, 9 of 22 checks passed and the other 13 could not launch Chromium in the local environment (Blocked). The rerun passed 22/22. Both runs are kept on record."
+                      zh="雙語切換、靜態結構與 Chromium 桌機、手機版面的檢查全數通過。第一次執行 22 項只過 9 項，其餘 13 項因本機環境無法啟動 Chromium（Blocked）。重跑後 22/22 通過，兩次紀錄都保留。"
                     />
                   </p>
                 </div>
@@ -577,24 +587,24 @@ export function DecisionDashboard() {
             {/* Counterfactual Hold Proof Card */}
             <div className="lt-repo-card lt-hold-card">
               <div className="lt-rc-kicker">
-                <span className="ct-text-red"><T en="🛑 FAIL-CLOSED PROOF" zh="🛑 FAIL-CLOSED 攔截證明" /></span>
+                <span className="ct-text-red"><T en="Failure preview" zh="失敗預覽" /></span>
                 <code className="ct-text-red">DEF-MDQ-004</code>
               </div>
               <div className="lt-rc-head">
                 <strong className="lt-rc-title">
-                  <T en="What happens if a required case Fails?" zh="必要案例 Fail 時會怎樣？" />
+                  <T en="What happens when a required case fails?" zh="必要案例失敗時會怎樣？" />
                 </strong>
               </div>
               <details className="lt-rc-details lt-rc-details-red">
                 <summary>
-                  <span><T en="How Gate Rejection Works (TC-017)" zh="攔截案例說明 (TC-017)" /></span>
+                  <span><T en="About this example (TC-MDQ-017)" zh="這個例子的說明（TC-MDQ-017）" /></span>
                   <code><span className="when-closed"><T en="Expand ▸" zh="展開 ▸" /></span><span className="when-open"><T en="Collapse ▾" zh="收合 ▾" /></span></code>
                 </summary>
                 <div className="lt-rc-details-body">
                   <p>
                     <T
-                      en="We never clutter the green board with fake alarms. Click the preview button below to see how TC-MDQ-017 (stale sequence 103 overwriting 104) turns the Order Book row to Blocked/NO-GO."
-                      zh="不在綠燈畫面常駐假警報！點擊下方按鈕可將右側五欄白板即時切換為「當過期序號 103 覆蓋 104 時」的 NO-GO 攔截狀態。"
+                      en="TC-MDQ-017 is a simulated case from the failure drill. It checks that an older update (sequence 103) cannot overwrite a newer one (sequence 104). The button below shows the board as it would look if it failed."
+                      zh="TC-MDQ-017 是失敗演練用的模擬案例，檢查舊的更新（序號 103）不能蓋掉新的（序號 104）。按下面的按鈕，可以看它失敗時白板會變成什麼樣子。"
                     />
                   </p>
                 </div>
@@ -605,9 +615,9 @@ export function DecisionDashboard() {
                 onClick={() => setViewMode(isHoldPreview ? "whiteboard" : "hold-preview")}
               >
                 {isHoldPreview ? (
-                  <T en="↩ Restore the expired-record view" zh="↩ 回到已過期紀錄的畫面" />
+                  <T en="Back to the recorded results" zh="回到實際紀錄" />
                 ) : (
-                  <T en="⚡ Preview HOLD State on Whiteboard →" zh="⚡ 點此在右側白板預覽 HOLD 狀態 →" />
+                  <T en="Show the failed case on the board" zh="在白板上看失敗時的樣子" />
                 )}
               </button>
             </div>
@@ -618,26 +628,29 @@ export function DecisionDashboard() {
             <div className="lt-board-header">
               <div>
                 <h2 className="lt-board-title">
-                  <T en="📋 Low-Tech 5-Column Quality Assessment Whiteboard" zh="📋 Low-Tech 五欄品質評估白板" />
+                  <T en="Test status board" zh="測試狀態白板" />
                   <code className="lt-board-count">
                     {isHoldPreview ? (
-                      <T en="HOLD PREVIEW ACTIVE (DEF-MDQ-004)" zh="正在預覽 S1 Fail 攔截 (DEF-MDQ-004)" />
+                      <T en="Failure preview · DEF-MDQ-004" zh="失敗預覽 · DEF-MDQ-004" />
                     ) : (
-                      <T en={`Showing ${filteredWhiteboardRows.length} Product Areas`} zh={`顯示 ${filteredWhiteboardRows.length} 個產品功能區`} />
+                      <T en={`${filteredWhiteboardRows.length} areas`} zh={`${filteredWhiteboardRows.length} 個功能區`} />
                     )}
                   </code>
                 </h2>
                 <p className="lt-board-sub">
                   <T
-                    en="Evidence-based human assessment over vanity test counts — 3-stage plain-language milestones show exactly what is covered and what is excluded."
-                    zh="「不計算虛榮數字，而是基於證據做出主觀評估」——以三階段白話里程碑直觀呈現測試深度與誠實排除邊界。"
+                    en="This board summarizes the test results behind the September 2026 approvals. Nothing has been retested since. Each row says how deep the testing went and what was left untested."
+                    zh="這張表整理 2026-09 核准時的測試結果，之後沒有重測。每一列寫測到多深，以及哪些未測。"
                   />
                 </p>
               </div>
+              <div className="lt-board-tools">
+              {viewControls}
               <div className="lt-board-legend">
-                <span><i className="lt-dot lt-dot-pass" aria-hidden="true" /><T en="Covered · Pass" zh="已覆蓋 · Pass" /></span>
-                <span><i className="lt-dot lt-dot-warn" aria-hidden="true" /><T en="Bounded / External" zh="受限／外部依賴" /></span>
-                <span><i className="lt-dot lt-dot-oos" aria-hidden="true" /><T en="Untested / Excluded" zh="未測／範圍排除" /></span>
+                <span><i className="lt-dot lt-dot-pass" aria-hidden="true" /><T en="Passed" zh="通過" /></span>
+                <span><i className="lt-dot lt-dot-warn" aria-hidden="true" /><T en="Limited" zh="受限" /></span>
+                <span><i className="lt-dot lt-dot-oos" aria-hidden="true" /><T en="Not tested" zh="未測" /></span>
+              </div>
               </div>
             </div>
 
@@ -646,11 +659,11 @@ export function DecisionDashboard() {
               <table className="lt-bach-table">
                 <thead>
                   <tr>
-                    <th><T en="1. Product Area (Risk Domain)" zh="1. 產品功能區（風險範圍）" /></th>
-                    <th><T en="2. Effort" zh="2. 投入" /></th>
-                    <th><T en="3. Coverage Depth (3-Stage Milestones)" zh="3. 覆蓋深度（三階段）" /></th>
-                    <th><T en="4. Quality" zh="4. 品質" /></th>
-                    <th><T en="5. QA Assessment & Evidence" zh="5. QA 評估與證據" /></th>
+                    <th><T en="Product area" zh="功能區" /></th>
+                    <th><T en="Effort" zh="投入" /></th>
+                    <th><T en="Coverage" zh="覆蓋深度" /></th>
+                    <th><T en="Quality" zh="品質" /></th>
+                    <th><T en="Comments and evidence" zh="說明與證據" /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -668,8 +681,10 @@ export function DecisionDashboard() {
                         className={`${row.effortTone === "oos" ? "lt-row-oos" : ""} ${isHoldPreview && row.holdQualityTone === "bad" ? "lt-row-hold-alert" : ""}`}
                       >
                         <td>
-                          <div className="lt-area-name"><T {...row.areaTitle} /></div>
-                          <div className="lt-area-risk"><T {...row.areaRisk} /></div>
+                          <details className="lt-area">
+                            <summary className="lt-area-name"><T {...row.areaTitle} /></summary>
+                            <div className="lt-area-risk"><T {...row.areaRisk} /></div>
+                          </details>
                         </td>
                         <td>
                           <code className={`lt-effort-pill lt-ef-${row.effortTone}`}><T {...row.effortLabel} /></code>
@@ -702,23 +717,20 @@ export function DecisionDashboard() {
             {/* Bottom Progressive Disclosure Tray */}
             <div className="lt-drawer-bar">
               <span className="lt-drawer-label">
-                <T
-                  en="🔬 Engineering Evidence Drawer (Progressive Disclosure) — collapsed by default for a 30-second scan; click to inspect raw receipts:"
-                  zh="🔬 工程證據收納層（Progressive Disclosure）——預設收合不干擾 30 秒閱讀；點擊即可深潛查驗底層收據："
-                />
+                <T en="More evidence" zh="更多證據" />
               </span>
               <div className="lt-drawer-chips">
                 <EvidenceLink className="lt-d-chip" href="/run-records">
-                  <strong>41</strong> <T en="Canonical Cases (34 auto + 5 live + 2 manual)" zh="標準案例（34 自動化＋5 Live＋2 人工）" /> ↗
+                  <strong>40</strong> <T en="canonical cases (35 automated, 5 live), run as 45 checks" zh="個標準案例（35 自動、5 即時），執行時是 45 項檢查" /> ↗
                 </EvidenceLink>
                 <EvidenceLink className="lt-d-chip" href="/run-records">
-                  <strong>6</strong> <T en="JUnit SHA-256 Receipts" zh="JUnit 雜湊收據" /> ↗
+                  <strong>6</strong> <T en="JUnit report digests (SHA-256)" zh="份 JUnit 報告的 SHA-256 雜湊" /> ↗
                 </EvidenceLink>
                 <button type="button" className="lt-d-chip lt-d-chip-btn" onClick={() => setViewMode("evidence")}>
-                  <strong>00–08</strong> <T en="4-Stage Traceability" zh="四步追溯看板" /> ↗
+                  <strong>00–08</strong> <T en="Traceability board" zh="追溯看板" /> ↗
                 </button>
-                <EvidenceLink className="lt-d-chip" href="/history">
-                  <strong>G1–G6</strong> <T en="Fail-Closed Rules" zh="裁決規則" /> ↗
+                <EvidenceLink className="lt-d-chip" href="/exit-criteria">
+                  <strong>4</strong> <T en="exit criteria, the same for both projects" zh="項結束條件，兩個專案相同" /> ↗
                 </EvidenceLink>
               </div>
             </div>
@@ -776,9 +788,9 @@ export function DecisionDashboard() {
             <span className="ct-kpi-sub"><T en="9 Canonical QA Templates" zh="9 份標準 QA 範本串接" /></span>
           </div>
           <div className="ct-kpi-card">
-            <span className="ct-kpi-title"><T en="Commit Truth Sync" zh="版本與雜湊同步" /></span>
-            <strong className="ct-kpi-val ct-val-amber">SHA-256 Match</strong>
-            <span className="ct-kpi-sub"><T en="Unified JSON + JUnit Digest" zh="統一 JSON 與 JUnit 雜湊" /></span>
+            <span className="ct-kpi-title"><T en="Run Digests" zh="執行紀錄雜湊" /></span>
+            <strong className="ct-kpi-val ct-val-amber">SHA-256 Recorded</strong>
+            <span className="ct-kpi-sub"><T en="Digests of 6 JUnit reports" zh="6 份 JUnit 報告的雜湊" /></span>
           </div>
         </div>
       </div>
@@ -862,7 +874,7 @@ export function DecisionDashboard() {
               {activeConfig.secondaryItems.map((item, idx) => (
                 <div className="ct-risk-item" key={idx}>
                   <span><T {...item.label} /></span>
-                  <code className={item.tone === "fail" ? "ct-text-red" : item.tone === "warn" ? "ct-text-amber" : "ct-text-green"}>{item.result}</code>
+                  <code className={item.tone === "fail" ? "ct-text-red" : item.tone === "warn" ? "ct-text-amber" : item.tone === "info" ? "ct-text-blue" : "ct-text-green"}>{item.result}</code>
                 </div>
               ))}
             </div>
@@ -872,7 +884,7 @@ export function DecisionDashboard() {
             <span className="ct-art-chip">04-test-case.md</span>
             <EvidenceLink className="ct-art-chip ct-art-link" href={activeConfig.evidenceAnchor}>{activeConfig.evidenceAnchorLabel}</EvidenceLink>
             <EvidenceLink className="ct-stage-deep-link ct-sdl-blue" href="/run-records">
-              <T en="🔍 Inspect 67 Checks & 41 Canonical Cases →" zh="🔍 檢視 67 項檢查與 41 項標準案例 →" />
+              <T en="🔍 Inspect 67 Checks (CEX 45 + Portfolio 22) & 40 CEX Canonical Cases →" zh="🔍 檢視 67 項檢查（CEX 45＋作品集 22）與 40 項 CEX 標準案例 →" />
             </EvidenceLink>
           </footer>
         </article>
@@ -948,7 +960,7 @@ export function DecisionDashboard() {
             </div>
             <div className="ct-card-block">
               <div className="ct-card-block-title">
-                <span><T en="Release Gate Criteria Check" zh="發布門檻準則核對" /></span>
+                <span><T en="Gate checks (exit criteria are listed on their own page)" zh="關卡核對（結束條件另列一頁）" /></span>
                 <code className={activeConfig.verdictTone === "hold" ? "ct-text-red" : "ct-text-green"}>{activeConfig.criteriaCount}</code>
               </div>
               {activeConfig.criteria.map((crit, idx) => (
@@ -963,7 +975,7 @@ export function DecisionDashboard() {
             <span className="ct-art-chip">07-release-quality-summary.md</span>
             <span className="ct-art-chip">08-status-contract.json</span>
             <EvidenceLink className="ct-stage-deep-link ct-sdl-purple" href="/history">
-              <T en="📐 View v4.0 ADR & 6 Policy Rules →" zh="📐 檢視 v4.0 演進與 6 條裁決規則 →" />
+              <T en="📐 View the design evolution →" zh="📐 檢視設計演進 →" />
             </EvidenceLink>
           </footer>
         </article>
@@ -1038,7 +1050,7 @@ export function DecisionDashboard() {
                 <td><span className="ct-cell-pill ct-c-pass">● 2/3 PASS</span></td>
                 <td><span className="ct-cell-pill ct-c-warn">▲ STALE SEQ</span></td>
                 <td><span className="ct-cell-pill ct-c-fail">■ DEF-MDQ-004</span></td>
-                <td><span className="ct-cell-pill ct-c-warn">▲ HOLD AT G6</span></td>
+                <td><span className="ct-cell-pill ct-c-warn">▲ HOLD AT G3</span></td>
                 <td><span className="ct-cell-pill ct-c-oos">◌ SYNTHETIC</span></td>
                 <td><EvidenceLink className="ct-inspect-link ct-inspect-hold" href="/run-records/fail-demo">Fail Demo ↗</EvidenceLink></td>
               </tr>
@@ -1074,7 +1086,7 @@ export function DecisionDashboard() {
         const lastRun = [...snapshot.runs].filter(run => Number.isFinite(Date.parse(run.executedAt))).sort((a, b) => Date.parse(b.executedAt) - Date.parse(a.executedAt))[0];
         const shortReasons = [];
         if (current.dataStatus === "stale" || snapshot.dataStatus === "stale") shortReasons.push({ en: "Evidence not updated", zh: "證據未更新" });
-        if (current.reasons.some(reason => ["RELEASE_EVIDENCE_REQUIRED", "RELEASE_REVIEW_INVALID"].includes(reason.code))) shortReasons.push({ en: "Approval pending", zh: "核准待完成" });
+        if (current.reasons.some(reason => ["RELEASE_EVIDENCE_REQUIRED", "RELEASE_REVIEW_INVALID"].includes(reason.code))) shortReasons.push(current.archived ? { en: "Archived; no further approval", zh: "已封存，不再核准" } : { en: "Approval pending", zh: "核准待完成" });
         if (!shortReasons.length) shortReasons.push(current.reasons[0]?.title ?? ({ ready: { en: "Evidence and approval complete", zh: "證據與核准齊全" }, "at-risk": { en: "Known risk remains", zh: "仍有已知風險" }, blocked: { en: "Release blocked", zh: "發布受到阻擋" }, unknown: { en: "Current decision unconfirmed", zh: "目前判定尚待確認" } }[current.status as Verdict] ?? { en: "Review required", zh: "需要審查" }));
         return <article className="decision-repo" data-status={current.status} key={snapshot.repository.url}>
         <div className="decision-repo-top">

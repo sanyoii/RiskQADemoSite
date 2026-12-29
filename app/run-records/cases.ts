@@ -15,9 +15,10 @@ export const caseGroupTitlesEn: Record<string, string> = {
   "order-book": "Order book (9 Test Cases)",
   "rest-contract": "REST contract (9 Test Cases)",
   "websocket-contract": "WebSocket contract (12 Test Cases)",
-  "documentation-contract": "Documentation contract (4 Test Cases)",
+  "documentation-contract": "Documentation contract (5 Test Cases)",
+  "documentation-contract-aug17": "Documentation contract (4 Test Cases)",
   "live-market-data": "Live market data (5 Test Cases)",
-  "manual-checks": "Manual checks (2 Test Cases in this Run)",
+  "manual-checks": "Manual checks (2026-08-17, commit 8fd5081, 2 checks; outside the September approval)",
 };
 
 export const caseTextEn: Record<string, { check: string; expected: string }> = {
@@ -55,6 +56,7 @@ export const caseTextEn: Record<string, { check: string; expected: string }> = {
   "DOC-002": { check: "Compare Test Cases, the Automation Map, and pytest functions.", expected: "Every logical Case ID maps to an existing pytest function." },
   "DOC-003": { check: "Resolve relative links in Markdown.", expected: "Every relative link points to an existing path." },
   "DOC-004": { check: "Inspect base URLs, endpoint paths, and CI settings.", expected: "Only allowlisted public market-data interfaces are used; no account or trading interfaces appear." },
+  "DOC-005": { check: "Compare priority and severity definitions; compare manual cases with manual traceability; inspect allowed statuses.", expected: "Automated and manual documents share governance definitions; every manual case is mapped; deprecated run statuses are absent." },
   "LIVE-REST-001": { check: "Fetch BTCUSDT exchangeInfo from public REST.", expected: "The symbol is trading and includes price and quantity filters." },
   "LIVE-REST-002": { check: "Fetch the BTCUSDT book ticker from public REST.", expected: "Quantities are positive and the best bid does not exceed the best ask." },
   "LIVE-REST-003": { check: "Fetch BTCUSDT depth with limit 100 and create an order book.", expected: "The update ID is positive and the order-book state is valid." },
@@ -115,15 +117,23 @@ export const deterministicGroups: TestCaseGroup[] = [
   },
   {
     id: "documentation-contract",
-    title: "Documentation contract（4 個 Test Cases）",
+    title: "Documentation contract（5 個 Test Cases）",
     cases: [
       { id: "DOC-001", priority: "P1", check: "比較 requirements 與 traceability 文件中的 requirement IDs。", expected: "兩份文件包含相同的 requirement ID 集合。" },
       { id: "DOC-002", priority: "P1", check: "比對 Test Case、Automation Map 與 pytest functions。", expected: "每個 logical Case ID 都對應到存在的 pytest function。" },
       { id: "DOC-003", priority: "P2", check: "解析 Markdown 中的相對連結。", expected: "每個相對連結都指向存在的路徑。" },
       { id: "DOC-004", priority: "P0", check: "檢查 base URLs、endpoint paths 與 CI 設定。", expected: "只使用 allowlist 內的 public market-data interfaces，沒有帳戶或交易介面。" },
+      { id: "DOC-005", priority: "P1", check: "比對 priority 與 severity 定義；比對人工案例與人工 traceability；檢查允許的 status。", expected: "自動化與人工文件共用同一套治理定義；每個人工案例都有對應；沒有已停用的 run status。" },
     ],
   },
 ];
+
+// The 17 August runs predate DOC-005, so their records keep the 34-case catalog.
+export const august17DeterministicGroups: TestCaseGroup[] = deterministicGroups.map((group) =>
+  group.id === "documentation-contract"
+    ? { id: "documentation-contract-aug17", title: "Documentation contract（4 個 Test Cases）", cases: group.cases.filter((testCase) => testCase.id !== "DOC-005") }
+    : group,
+);
 
 export const liveGroups: TestCaseGroup[] = [
   {
@@ -142,7 +152,7 @@ export const liveGroups: TestCaseGroup[] = [
 export const manualGroups: TestCaseGroup[] = [
   {
     id: "manual-checks",
-    title: "人工檢查（本次 Run 收錄 2 個 Test Cases）",
+    title: "人工檢查（2026-08-17，版本 8fd5081，2 項；不在 9 月核准範圍內）",
     cases: [
       { id: "MTC-SAFE-001", priority: "P0", check: "檢查 REST／WebSocket URLs、headers、variables 與 authentication settings。", expected: "只使用 public allowlist hosts；沒有 credential、authorization header、account endpoint 或交易動作。" },
       { id: "MTC-EVID-001", priority: "P1", check: "比對 Run 記錄與已執行案例，檢查記錄路徑、defects、retries、warnings 與限制。", expected: "每個已執行案例都有 status 與 actual result；缺少必要記錄時不能宣稱人工檢查通過。" },

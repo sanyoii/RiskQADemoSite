@@ -9,6 +9,7 @@ import {
   boardQualityTone,
   comparisonRows,
   comparisonTone,
+  evidenceLinkNotes,
   previousComparisonUrls,
   summarizeExitCriteria,
   summarizeRisks,
@@ -69,4 +70,16 @@ test("board quality tones are the shared lamp colors", () => {
   assert.equal(boardQualityTone("warn"), "warning");
   assert.equal(boardQualityTone("bad"), "bad");
   assert.equal(boardQualityTone("oos"), "unknown");
+});
+
+test("evidence link notes count runs and templates from the data", () => {
+  const totalRuns = index.repositories.reduce((sum, repo) => sum + repo.runMetrics.totalRuns, 0);
+  assert.equal(totalRuns, 6);
+  const notes = evidenceLinkNotes({ totalRuns, templateCount: 9 });
+  assert.deepEqual(Object.keys(notes), ["run-records", "fail-demo", "templates"]);
+  assert.deepEqual(notes["run-records"], { en: "Commands and results for all 6 runs", zh: "6 次執行的指令與結果" });
+  assert.deepEqual(notes["fail-demo"], { en: "How a failed required case blocks a release", zh: "必要案例失敗時怎麼擋下發布" });
+  assert.deepEqual(notes.templates, { en: "9 templates with worked examples", zh: "9 份，附填好的範例" });
+  assert.deepEqual(evidenceLinkNotes({ totalRuns: 1, templateCount: 3 })["run-records"], { en: "Commands and results for the 1 run", zh: "1 次執行的指令與結果" });
+  assert.equal(evidenceLinkNotes({ totalRuns: 4, templateCount: 3 }).templates.zh, "3 份，附填好的範例");
 });

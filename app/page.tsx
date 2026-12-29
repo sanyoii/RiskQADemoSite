@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { siteHref } from "./_site";
+import { PORTFOLIO_BACK_LABEL, PORTFOLIO_URL, siteHref } from "./_site";
 import { pageLanguageData, T } from "./_i18n";
 import { DecisionDashboard } from "./_dashboard";
 import { DecisionBar } from "./_decision-bar";
 import { ControlTowerNav } from "./_shared-nav";
-import { homepageExitCriteria, homepagePreviousComparisons, homepageRisks } from "./dashboard-data";
-import { navRoute, type ActivePageId } from "./_nav-items";
+import { homepageEvidenceNotes, homepageExitCriteria, homepageExitCriteriaLine, homepagePreviousComparisons, homepageRisks } from "./dashboard-data";
+import { NAV_ITEMS, navRoute, type ActivePageId } from "./_nav-items";
 import { StatusLamp, type LampTone } from "./_status-lamp";
 import { LiveExpiryComparison } from "./_view-time-approval";
 
@@ -20,8 +20,29 @@ function PendingPageLink({ id, children }: { id: ActivePageId; children: ReactNo
   );
 }
 
+const EVIDENCE_LINK_IDS = ["run-records", "fail-demo", "templates"] as const;
+
+function HomeEvidenceLinks() {
+  const notes = homepageEvidenceNotes();
+  return (
+    <nav className="home-evidence-links" aria-label="Evidence" data-aria-label-en="Evidence" data-aria-label-zh="證據入口">
+      {EVIDENCE_LINK_IDS.map((id) => {
+        const item = NAV_ITEMS.find((entry) => entry.id === id);
+        if (!item?.enabled) return null;
+        return (
+          <p key={id}>
+            <a href={siteHref(item.path)}><T en={`${item.en} →`} zh={`${item.zh} →`} /></a>
+            <T en={notes[id].en} zh={notes[id].zh} />
+          </p>
+        );
+      })}
+    </nav>
+  );
+}
+
 function HomeBrief() {
   const exitCriteria = homepageExitCriteria();
+  const exitCriteriaCause = homepageExitCriteriaLine();
   const risks = homepageRisks();
   const comparisons = homepagePreviousComparisons();
   const counts = exitCriteria.counts;
@@ -29,12 +50,7 @@ function HomeBrief() {
     <div className="home-brief" id="home-brief">
       <section className="home-brief-card" data-home-section="exit-criteria" data-met={counts.met} data-not-met={counts.notMet} data-unknown={counts.unknown} aria-labelledby="home-exit-title">
         <h2 id="home-exit-title"><T en="Exit criteria" zh="結束條件" /></h2>
-        <p className="home-brief-lead">
-          <T
-            en={`Not met ${counts.notMet}, to be confirmed ${counts.unknown}, met ${counts.met}. Counts come from each repository's exit criteria.`}
-            zh={`未滿足 ${counts.notMet}、待確認 ${counts.unknown}、已滿足 ${counts.met}。數字由各 repo 的結束條件計算。`}
-          />
-        </p>
+        <p className="home-brief-lead"><T en={exitCriteriaCause.en} zh={exitCriteriaCause.zh} /></p>
         <ul className="home-brief-list">
           {exitCriteria.byId.map((item: { id: string; title: { en: string; zh: string }; notMet: number; unknown: number; met: number }) => (
             <li key={item.id} data-criterion={item.id}>
@@ -101,37 +117,38 @@ export default function Home() {
     { en: "QA Decision Desk — Risk-Based QA Records", zh: "QA 決策台 — 風險導向 QA 紀錄" },
     { en: "Current release readiness, missing evidence and accountable next actions.", zh: "目前發布就緒度、缺少的證據與負責人的下一步。" },
   )}>
-    <a className="vs-skip" href="#formal-dashboard"><T en="Skip to Repository Quality Dashboard" zh="跳到 Repository Quality Dashboard" /></a>
+    <a className="vs-skip" href="#formal-dashboard"><T en="Skip to the test status board" zh="跳到測試狀態白板" /></a>
     <header className="masthead decision-masthead ct-topbar">
       <div className="ct-topbar-main">
         <div className="ct-topbar-left">
-          <a className="ct-back-btn" href="https://sanyoii.github.io/">
-            <T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" />
+          <a className="ct-back-btn" href={PORTFOLIO_URL}>
+            <T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} />
           </a>
           <div className="ct-brand">
-            <span className="ct-brand-dot" aria-hidden="true" />
             <div>
-              <p className="eyebrow"><T en="Risk-Based QA · Read-only portfolio · Low-Tech Testing Dashboard" zh="風險導向 QA · 唯讀作品集 · Low-Tech Testing Dashboard" /></p>
+              <p className="eyebrow"><T en="Personal project · William Lu · Senior QA Engineer / QA Lead" zh="個人專案 · William Lu · 資深 QA 工程師／QA Lead" /></p>
               <h1>QA Decision Desk</h1>
             </div>
-            <span className="ct-dne-badge"><T en="📌 DO NOT ERASE · LOW-TECH BOARD" zh="📌 DO NOT ERASE · 低科技決策白板" /></span>
             <span className="ct-brand-tag ct-sr-compat"><T en="B+C HYBRID · CONTROL TOWER" zh="風險決策控制台" /></span>
           </div>
         </div>
       </div>
-      <p className="ct-masthead-sub"><T en="Inspired by James Bach (1997): Do not count vanity numbers — make evidence-based assessments with 3-stage plain-language coverage milestones." zh="源自 James Bach (1997) Low-Tech Testing Dashboard：「不計算虛榮數字，而是基於證據做出主觀評估」——以三階段白話里程碑呈現測試深度與風險邊界。" /></p>
-      <p className="ct-visitor-note">
+      <p className="ct-masthead-claim">
         <T
-          en="Why are both projects on Hold? This portfolio deliberately keeps expired Sept 2026 approvals to demonstrate fail-closed governance — expired sign-offs automatically drop to Hold instead of staying green."
-          zh="為什麼目前兩個專案都是 Hold？本作品集刻意保留 2026-09 已到期的核准快照，用來示範 Fail-Closed 機制：核准一過期就自動轉為暫緩，不會把過期紀錄假裝成目前綠燈。"
+          en="Every release approval names one commit and an expiry time. Once it expires, the approval no longer counts."
+          zh="每一次發布核准都寫明版本和效期。效期到了，核准就失效。"
         />
+      </p>
+      <p className="ct-masthead-sub">
+        <T en="Adapted from James Bach's Low-Tech Testing Dashboard (1997)" zh="做法參考 James Bach 的 Low-Tech Testing Dashboard（1997）" />
       </p>
     </header>
     <ControlTowerNav active="dashboard" />
     <DecisionBar />
+    <HomeEvidenceLinks />
     <div id="formal-dashboard">
-      <HomeBrief />
       <DecisionDashboard />
+      <HomeBrief />
     </div>
     <div className="ct-legacy-ssr-contract" aria-hidden="true">
       <details className="decision-boundary"><summary><T en="Reading rules and limitations" zh="閱讀規則與限制" /></summary>
@@ -143,7 +160,7 @@ export default function Home() {
     <footer className="footer">
       <span><T en="Sanitized public projection · original evidence retained" zh="已隱去敏感資訊的公開版 · 原始證據完整保留" /></span>
       <div className="ct-footer-links">
-        <a href="https://sanyoii.github.io/"><T en="← Back to Main Portfolio" zh="← 返回個人主作品集" /></a>
+        <a href={PORTFOLIO_URL}><T en="← Back to Main Portfolio" zh="← 返回個人主作品集" /></a>
         <a href={siteHref("/history")}><T en="Design evolution" zh="設計演進" /></a>
       </div>
     </footer>

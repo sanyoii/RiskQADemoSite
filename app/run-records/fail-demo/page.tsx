@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { siteHref } from "../../_site";
+import { PORTFOLIO_BACK_LABEL, PORTFOLIO_URL, siteHref } from "../../_site";
 import { DecisionBar } from "../../_decision-bar";
 import { ControlTowerNav } from "../../_shared-nav";
 import { DecisionReplay } from "./_decision-replay";
@@ -40,11 +40,10 @@ export default function FailedRunDemo() {
       <header className="masthead decision-masthead ct-topbar">
         <div className="ct-topbar-main">
           <div className="ct-topbar-left">
-            <a className="ct-back-btn" href="https://sanyoii.github.io/">
-              <T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" />
+            <a className="ct-back-btn" href={PORTFOLIO_URL}>
+              <T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} />
             </a>
             <div className="ct-brand">
-              <span className="ct-brand-dot ct-brand-dot-red" aria-hidden="true" />
               <div>
                 <p className="eyebrow">Synthetic scenario / Not current CEX evidence</p>
                 <h1>Test Case Fail Demo</h1>
@@ -290,7 +289,7 @@ Actual: stale update replaced current state
       <footer className="footer">
         <span><T en="Synthetic demo · not part of the current formal CEX records" zh="Synthetic demo · 不屬於目前 CEX 的正式記錄" /></span>
         <div className="ct-footer-links">
-          <a href="https://sanyoii.github.io/"><T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" /></a>
+          <a href={PORTFOLIO_URL}><T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} /></a>
           <a href={siteHref("/run-records")}><T en="← Back to Test Cases and Run Records" zh="← 回到 Test Cases 與執行記錄" /></a>
           <a href={siteHref("/history")}><T en="Design evolution →" zh="前往設計演進 →" /></a>
         </div>

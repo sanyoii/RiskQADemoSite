@@ -1,6 +1,6 @@
 {
   "policyVersion": "3.0.0",
-  "evaluatedOn": "2026-12-23",
+  "evaluatedOn": "2026-12-25",
   "repositories": [
     {
       "snapshot": {
@@ -121,8 +121,8 @@
       },
       "archived": true,
       "archivedNote": {
-        "zh": "封存展示。本次不重新核准，改版上線後重測。",
-        "en": "Archived display. This revision does not re-approve it; retest after the revamp launches."
+        "zh": "封存展示。2026-09 的封存紀錄，不再重新核准、不再重測，也不會更新。",
+        "en": "Archived display. An archived record from September 2026: it will not be re-approved, retested or updated."
       },
       "risksRef": "../risks.json#cex-market-data-quality-lab",
       "risks": [
@@ -136,8 +136,8 @@
           },
           "owner": "William",
           "handling": {
-            "zh": "封存展示，本次不重新核准，改版上線後重測",
-            "en": "Archived display. Do not re-approve in this revision; retest after the revamp launches."
+            "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
+            "en": "Archived record from September 2026. It will not be re-approved or retested."
           },
           "dueAt": null,
           "relatedExitCriterion": "EC-4",
@@ -153,8 +153,8 @@
           },
           "owner": "William",
           "handling": {
-            "zh": "改版上線後跟封存的兩個 repo 一起重測",
-            "en": "Retest together with the two archived repos after the revamp launches."
+            "zh": "2026-09 的紀錄，已隨兩個 repo 封存，這個範圍不會補測",
+            "en": "Record from September 2026, archived with the two repos. This scope will not be tested."
           },
           "dueAt": null,
           "relatedExitCriterion": null,
@@ -170,8 +170,8 @@
           },
           "owner": "William",
           "handling": {
-            "zh": "改版上線後跟封存的兩個 repo 一起重測",
-            "en": "Retest together with the two archived repos after the revamp launches."
+            "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+            "en": "Record from September 2026, archived with the two repos. It will not be retested."
           },
           "dueAt": null,
           "relatedExitCriterion": "EC-1",
@@ -187,8 +187,8 @@
           },
           "owner": "William",
           "handling": {
-            "zh": "改版上線後跟封存的兩個 repo 一起重測",
-            "en": "Retest together with the two archived repos after the revamp launches."
+            "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+            "en": "Record from September 2026, archived with the two repos. It will not be retested."
           },
           "dueAt": null,
           "relatedExitCriterion": "EC-1",
@@ -209,8 +209,8 @@
               "zh": "核准已過期"
             },
             "action": {
-              "en": "Do not re-approve in this revision. Retest after the revamp launches and record a new approval period; keep the historical approval.",
-              "zh": "本次不重新核准。改版上線後重測，並重新記錄核准與效期；保留歷史核准。"
+              "en": "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+              "zh": "封存紀錄：不再重新核准、不再重測；保留歷史核准。"
             },
             "owner": "William"
           },
@@ -222,8 +222,8 @@
               "zh": "未解決的高風險：RISK-approval-expired-cex"
             },
             "action": {
-              "zh": "封存展示，本次不重新核准，改版上線後重測",
-              "en": "Archived display. Do not re-approve in this revision; retest after the revamp launches."
+              "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
+              "en": "Archived record from September 2026. It will not be re-approved or retested."
             },
             "owner": "William"
           },
@@ -235,8 +235,8 @@
               "zh": "封存展示"
             },
             "action": {
-              "en": "Keep the archived display. Do not re-approve it in this revision; retest after the revamp launches.",
-              "zh": "維持封存展示。本次不重新核准，改版上線後重測。"
+              "en": "Keep the archived display. It will not be re-approved, retested or updated.",
+              "zh": "維持封存展示。不再重新核准、不再重測，也不會更新。"
             },
             "owner": "William"
           },
@@ -248,8 +248,8 @@
               "zh": "發布審查目前無效"
             },
             "action": {
-              "en": "Resolve the release-packet findings and obtain an approval for the exact subject.",
-              "zh": "處理發布證據包問題，並取得針對此受測版本的核准。"
+              "en": "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+              "zh": "封存紀錄：不再重新核准、不再重測；保留歷史核准。"
             },
             "owner": "William"
           }
@@ -340,8 +340,8 @@
         "expiresAt": "2026-09-08T23:59:00+08:00",
         "status": "hold",
         "nextStep": {
-          "en": "Do not re-approve in this revision. Retest after the revamp launches and record a new approval period; keep the historical approval.",
-          "zh": "本次不重新核准。改版上線後重測，並重新記錄核准與效期；保留歷史核准。"
+          "en": "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+          "zh": "封存紀錄：不再重新核准、不再重測；保留歷史核准。"
         }
       },
       "releaseReview": {
@@ -508,8 +508,8 @@
       },
       "archived": true,
       "archivedNote": {
-        "zh": "封存展示。本次不重新核准，改版上線後重測。",
-        "en": "Archived display. This revision does not re-approve it; retest after the revamp launches."
+        "zh": "封存展示。2026-09 的封存紀錄，不再重新核准、不再重測，也不會更新。",
+        "en": "Archived display. An archived record from September 2026: it will not be re-approved, retested or updated."
       },
       "risksRef": "../risks.json#sanyoii.github.io",
       "risks": [
@@ -523,8 +523,8 @@
           },
           "owner": "William",
           "handling": {
-            "zh": "封存展示，本次不重新核准，改版上線後重測",
-            "en": "Archived display. Do not re-approve in this revision; retest after the revamp launches."
+            "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
+            "en": "Archived record from September 2026. It will not be re-approved or retested."
           },
           "dueAt": null,
           "relatedExitCriterion": "EC-4",
@@ -540,8 +540,8 @@
           },
           "owner": "William",
           "handling": {
-            "zh": "改版上線後跟封存的兩個 repo 一起重測",
-            "en": "Retest together with the two archived repos after the revamp launches."
+            "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+            "en": "Record from September 2026, archived with the two repos. It will not be retested."
           },
           "dueAt": null,
           "relatedExitCriterion": "EC-1",
@@ -562,8 +562,8 @@
               "zh": "核准已過期"
             },
             "action": {
-              "en": "Do not re-approve in this revision. Retest after the revamp launches and record a new approval period; keep the historical approval.",
-              "zh": "本次不重新核准。改版上線後重測，並重新記錄核准與效期；保留歷史核准。"
+              "en": "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+              "zh": "封存紀錄：不再重新核准、不再重測；保留歷史核准。"
             },
             "owner": "William"
           },
@@ -575,8 +575,8 @@
               "zh": "未解決的高風險：RISK-approval-expired-portfolio"
             },
             "action": {
-              "zh": "封存展示，本次不重新核准，改版上線後重測",
-              "en": "Archived display. Do not re-approve in this revision; retest after the revamp launches."
+              "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
+              "en": "Archived record from September 2026. It will not be re-approved or retested."
             },
             "owner": "William"
           },
@@ -588,8 +588,8 @@
               "zh": "封存展示"
             },
             "action": {
-              "en": "Keep the archived display. Do not re-approve it in this revision; retest after the revamp launches.",
-              "zh": "維持封存展示。本次不重新核准，改版上線後重測。"
+              "en": "Keep the archived display. It will not be re-approved, retested or updated.",
+              "zh": "維持封存展示。不再重新核准、不再重測，也不會更新。"
             },
             "owner": "William"
           },
@@ -601,8 +601,8 @@
               "zh": "發布審查目前無效"
             },
             "action": {
-              "en": "Resolve the release-packet findings and obtain an approval for the exact subject.",
-              "zh": "處理發布證據包問題，並取得針對此受測版本的核准。"
+              "en": "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+              "zh": "封存紀錄：不再重新核准、不再重測；保留歷史核准。"
             },
             "owner": "William"
           }
@@ -685,8 +685,8 @@
         "expiresAt": "2026-09-13T20:40:00+08:00",
         "status": "hold",
         "nextStep": {
-          "en": "Do not re-approve in this revision. Retest after the revamp launches and record a new approval period; keep the historical approval.",
-          "zh": "本次不重新核准。改版上線後重測，並重新記錄核准與效期；保留歷史核准。"
+          "en": "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+          "zh": "封存紀錄：不再重新核准、不再重測；保留歷史核准。"
         }
       },
       "releaseReview": {

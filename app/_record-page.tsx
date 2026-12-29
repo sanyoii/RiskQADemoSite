@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { siteHref } from "./_site";
+import { PORTFOLIO_BACK_LABEL, PORTFOLIO_URL, siteHref } from "./_site";
 import { pageLanguageData, T, type LocalizedText } from "./_i18n";
 import { DecisionBar } from "./_decision-bar";
 import { ControlTowerNav, type ActivePageId } from "./_shared-nav";
@@ -24,11 +24,10 @@ export function RecordPage({
       <header className="masthead decision-masthead ct-topbar">
         <div className="ct-topbar-main">
           <div className="ct-topbar-left">
-            <a className="ct-back-btn" href="https://sanyoii.github.io/">
-              <T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" />
+            <a className="ct-back-btn" href={PORTFOLIO_URL}>
+              <T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} />
             </a>
             <div className="ct-brand">
-              <span className="ct-brand-dot" aria-hidden="true" />
               <div>
                 <p className="eyebrow"><T en={eyebrow.en} zh={eyebrow.zh} /></p>
                 <h1><T en={heading.en} zh={heading.zh} /></h1>

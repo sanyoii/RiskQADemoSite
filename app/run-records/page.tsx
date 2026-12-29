@@ -1,9 +1,9 @@
-import { siteHref } from "../_site";
+import { PORTFOLIO_BACK_LABEL, PORTFOLIO_URL, siteHref } from "../_site";
 import { pageLanguageData, T } from "../_i18n";
 import { DecisionBar } from "../_decision-bar";
 import { ControlTowerNav } from "../_shared-nav";
 import { RecordsWorkbench } from "./_records-workbench";
-import { caseGroupTitlesEn, caseTextEn, deterministicGroups, liveGroups, manualGroups, type TestCaseGroup } from "./cases";
+import { august17DeterministicGroups, caseGroupTitlesEn, caseTextEn, liveGroups, manualGroups, type TestCaseGroup } from "./cases";
 import releaseRecords from "../../data/release-records.json";
 
 export const dynamic = "force-static";
@@ -26,7 +26,7 @@ const runGroups = [
     note: "這組 Run 保留當時版本的結果，不用來核准目前版本。",
     noteEn: "These Runs retain results for the historical version, not approval of the current version.",
     records: [
-      { runId: "RUN-20260817T015452830Z-8fd5081254b5-DETERMINISTIC", label: "自動化測試", labelEn: "Automated tests", summary: "39 個自動化檢查，涵蓋 34 個 logical Test Case IDs", summaryEn: "39 automated checks covering 34 logical Test Case IDs", time: "2026/08/17 09:57（台灣時間）", timeEn: "2026/08/17 09:57 (Taiwan time)", groups: deterministicGroups },
+      { runId: "RUN-20260817T015452830Z-8fd5081254b5-DETERMINISTIC", label: "自動化測試", labelEn: "Automated tests", summary: "39 個自動化檢查，涵蓋 34 個 logical Test Case IDs", summaryEn: "39 automated checks covering 34 logical Test Case IDs", time: "2026/08/17 09:57（台灣時間）", timeEn: "2026/08/17 09:57 (Taiwan time)", groups: august17DeterministicGroups },
       { runId: "RUN-20260817T015452830Z-8fd5081254b5-LIVE", label: "Live market-data 測試", labelEn: "Live market-data tests", summary: "5 個 Live market-data 檢查", summaryEn: "5 Live market-data checks", time: "2026/08/17 09:58（台灣時間）", timeEn: "2026/08/17 09:58 (Taiwan time)", groups: liveGroups },
       { runId: "RUN-20260817T015452830Z-8fd5081254b5-MANUAL", label: "人工檢查", labelEn: "Manual checks", summary: "2 個人工檢查", summaryEn: "2 manual checks", time: "2026/08/17 09:58（台灣時間）", timeEn: "2026/08/17 09:58 (Taiwan time)", groups: manualGroups },
     ],
@@ -37,7 +37,7 @@ const runGroups = [
     note: "這組 Run 的測試結果雖為 Pass，但流程記錄不符合要求，所以只保留歷程，不用來做目前決定。",
     noteEn: "These Runs passed, but their process records did not meet requirements. They remain in the history and do not support the current decision.",
     records: [
-      { runId: "RUN-20260817T013741977Z-8fd5081254b5-DETERMINISTIC", label: "自動化測試", labelEn: "Automated tests", summary: "39 個自動化檢查，涵蓋 34 個 logical Test Case IDs", summaryEn: "39 automated checks covering 34 logical Test Case IDs", time: "2026/08/17 09:40（台灣時間）", timeEn: "2026/08/17 09:40 (Taiwan time)", groups: deterministicGroups },
+      { runId: "RUN-20260817T013741977Z-8fd5081254b5-DETERMINISTIC", label: "自動化測試", labelEn: "Automated tests", summary: "39 個自動化檢查，涵蓋 34 個 logical Test Case IDs", summaryEn: "39 automated checks covering 34 logical Test Case IDs", time: "2026/08/17 09:40（台灣時間）", timeEn: "2026/08/17 09:40 (Taiwan time)", groups: august17DeterministicGroups },
       { runId: "RUN-20260817T013741977Z-8fd5081254b5-LIVE", label: "Live market-data 測試", labelEn: "Live market-data tests", summary: "5 個 Live market-data 檢查", summaryEn: "5 Live market-data checks", time: "2026/08/17 09:40（台灣時間）", timeEn: "2026/08/17 09:40 (Taiwan time)", groups: liveGroups },
       { runId: "RUN-20260817T013741977Z-8fd5081254b5-MANUAL", label: "人工檢查", labelEn: "Manual checks", summary: "2 個人工檢查", summaryEn: "2 manual checks", time: "2026/08/17 09:41（台灣時間）", timeEn: "2026/08/17 09:41 (Taiwan time)", groups: manualGroups },
     ],
@@ -94,11 +94,10 @@ export default function RunRecords() {
       <header className="masthead decision-masthead ct-topbar">
         <div className="ct-topbar-main">
           <div className="ct-topbar-left">
-            <a className="ct-back-btn" href="https://sanyoii.github.io/">
-              <T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" />
+            <a className="ct-back-btn" href={PORTFOLIO_URL}>
+              <T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} />
             </a>
             <div className="ct-brand">
-              <span className="ct-brand-dot" aria-hidden="true" />
               <div>
                 <p className="eyebrow">Risk-based QA records / Pilot 0 / Portfolio demo</p>
                 <h1><T en="Test Cases and Run Records" zh="Test Cases 與執行記錄" /></h1>
@@ -109,12 +108,12 @@ export default function RunRecords() {
           <div className="ct-topbar-right">
             <div className="ct-snapshot-pill">
               <span aria-hidden="true">🧪</span>
-              <T en="Sanitized JUnit Digest + 41 Canonical Cases (34 auto + 5 live + 2 manual) · Local Paths Stripped" zh="公開版 JUnit 雜湊 ＋ 41 項標準案例（34 自動化＋5 Live＋2 人工）· 已移除本機路徑" />
+              <T en="Original JUnit Digests + 40 Canonical Cases (35 auto + 5 live) · Local Paths Stripped" zh="原始 JUnit 雜湊 ＋ 40 項標準案例（35 自動化＋5 Live）· 已移除本機路徑" />
             </div>
           </div>
         </div>
         <p className="ct-masthead-sub">
-          <T en="Evidence ledger backing the Low-Tech Whiteboard: 6 pinned JUnit run receipts (67 checks) and 41 canonical test case specifications (34 automated + 5 live + 2 manual)." zh="支撐主控白板評估結論的底層證據帳本：收錄 6 筆鎖定版本之公開版 JUnit 執行收據（67 項檢查，已移除本機路徑）與 41 項標準測試案例規格（34 自動化＋5 Live＋2 人工）。" />
+          <T en="Evidence ledger backing the test status board: 6 pinned JUnit run receipts (the latest run of each suite adds up to 67 checks: 40 + 5 + 22) and 40 canonical test case specifications (35 automated + 5 live). Four of the 35 automated cases are parameterized, which gives 40 check results. The 2 manual checks were run on 2026-08-17 against commit 8fd5081. They are listed separately and are outside the September approval." zh="支撐測試狀態白板評估結論的底層證據帳本：收錄 6 筆鎖定版本之公開版 JUnit 執行收據（各套件最新一次合計 67 項檢查：40＋5＋22，已移除本機路徑）與 40 項標準測試案例規格（35 自動化＋5 Live）。35 個自動化案例裡有 4 個做了參數化，所以是 40 筆檢查結果。2 項人工檢查是 2026-08-17 對版本 8fd5081 執行的，另外列出，不在 9 月核准範圍內。" />
         </p>
       </header>
       <ControlTowerNav active="run-records" />
@@ -126,8 +125,8 @@ export default function RunRecords() {
           <strong>cex-market-data-quality-lab <code>@fc1e060</code> &amp; sanyoii.github.io <code>@643b017</code></strong>
         </a>
         <a className="ct-chrono-card" href="#canonical-workbench-title">
-          <span className="ct-chrono-step"><T en="SECTION 02 · LOGICAL TEST CASE CATALOG" zh="第二區 · 41 項標準測試案例（34 自動化＋5 Live＋2 人工）" /></span>
-          <strong>OB · REST · WS · DOC · LIVE · MTC</strong>
+          <span className="ct-chrono-step"><T en="SECTION 02 · LOGICAL TEST CASE CATALOG" zh="第二區 · 40 項標準測試案例（35 自動化＋5 Live）" /></span>
+          <strong>OB · REST · WS · DOC · LIVE ＋ MTC</strong>
         </a>
         <a className="ct-chrono-card ct-chrono-hold" href={siteHref("/run-records/fail-demo")}>
           <span className="ct-chrono-step"><T en="SECTION 03 · COUNTERFACTUAL HOLD DEMO" zh="第三區 · 模擬 S1 失敗攔截演練" /></span>
@@ -139,7 +138,7 @@ export default function RunRecords() {
       <div className="ct-section-bar" id="reviewed-runs-title">
         <div className="ct-section-title">
           <span><T en="PART 1 · PINNED RELEASE RUN TELEMETRY MATRIX (SEPT 6–7 JUNIT ARTIFACTS)" zh="第一部分 · 鎖定版本正式執行紀錄總表（9/6–9/7 JUnit 雜湊與執行指令）" /></span>
-          <code className="ct-section-pill">6 Reviewed Runs · 67 Active Checks</code>
+          <code className="ct-section-pill">6 Reviewed Runs · 67 Checks in the Latest Run of Each Suite</code>
         </div>
         <span className="ct-section-note">
           <T en="Click any Run ID to jump to its per-test JUnit breakdown below" zh="點選任一執行編號，即可跳至下方展開逐項 JUnit 測試明細" />
@@ -220,6 +219,7 @@ export default function RunRecords() {
               <dt><T en="Execution note" zh="執行備註" /></dt><dd>{run.note}</dd>
               <dt><T en="Original JUnit SHA-256" zh="原始 JUnit SHA-256" /></dt><dd><code>{run.rawJUnitSha256}</code></dd>
             </dl>
+            {run.id.startsWith("RUN-20260907-") && <p><T en="The copy of this JUnit file in the repository has its hostname redacted, so it hashes differently. This digest is for the file as written." zh="repo 裡這份 JUnit 檔的 hostname 已遮蔽，雜湊會不同。這裡列的是原檔的雜湊。" /></p>}
             <p><T en="Sanitized per-test results derived from the original JUnit artifact; raw environment output is not published." zh="逐項測試結果取自原始 JUnit 檔案並已移除本機敏感路徑；不公開原始環境輸出。" /></p>
             <div className="case-table-wrap"><table className="case-table"><thead><tr><th><T en="Test / Module" zh="測試項目／模組" /></th><th><T en="Count" zh="筆數" /></th><th><T en="Result" zh="結果" /></th></tr></thead><tbody>{summarizeRunTests(run.tests).map((item) => <tr key={`${item.label}-${item.status}`}><td><code>{item.label}</code></td><td>{item.count}</td><td>{item.status}</td></tr>)}</tbody></table></div>
           </details>)}
@@ -292,7 +292,7 @@ export default function RunRecords() {
       <footer className="footer">
         <span><T en="The public page shows only the record summaries needed for a decision." zh="公開頁只顯示做決定需要的記錄摘要。" /></span>
         <div className="ct-footer-links">
-          <a href="https://sanyoii.github.io/"><T en="← sanyoii.github.io Portfolio" zh="← 返回 sanyoii.github.io 主站" /></a>
+          <a href={PORTFOLIO_URL}><T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} /></a>
           <a href={siteHref("/")}><T en="← Back to Decision Desk" zh="← 回到 Decision Desk" /></a>
           <a href={siteHref("/run-records/fail-demo")}><T en="Failure and Decision Replay →" zh="前往失敗案例與決定回放 →" /></a>
         </div>

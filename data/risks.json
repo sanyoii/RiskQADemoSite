@@ -7,8 +7,8 @@
       "title": { "zh": "核准過期", "en": "Approval expired" },
       "owner": "William",
       "handling": {
-        "zh": "封存展示，本次不重新核准，改版上線後重測",
-        "en": "Archived display. Do not re-approve in this revision; retest after the revamp launches."
+        "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
+        "en": "Archived record from September 2026. It will not be re-approved or retested."
       },
       "dueAt": null,
       "relatedExitCriterion": "EC-4",
@@ -21,8 +21,8 @@
       "title": { "zh": "核准過期", "en": "Approval expired" },
       "owner": "William",
       "handling": {
-        "zh": "封存展示，本次不重新核准，改版上線後重測",
-        "en": "Archived display. Do not re-approve in this revision; retest after the revamp launches."
+        "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
+        "en": "Archived record from September 2026. It will not be re-approved or retested."
       },
       "dueAt": null,
       "relatedExitCriterion": "EC-4",
@@ -35,8 +35,8 @@
       "title": { "zh": "已登入帳戶、下單與資金未測", "en": "Authenticated accounts, orders, and funds were not tested" },
       "owner": "William",
       "handling": {
-        "zh": "改版上線後跟封存的兩個 repo 一起重測",
-        "en": "Retest together with the two archived repos after the revamp launches."
+        "zh": "2026-09 的紀錄，已隨兩個 repo 封存，這個範圍不會補測",
+        "en": "Record from September 2026, archived with the two repos. This scope will not be tested."
       },
       "dueAt": null,
       "relatedExitCriterion": null,
@@ -49,8 +49,8 @@
       "title": { "zh": "固定測試（Deterministic check）證據已過期", "en": "Deterministic check evidence has expired" },
       "owner": "William",
       "handling": {
-        "zh": "改版上線後跟封存的兩個 repo 一起重測",
-        "en": "Retest together with the two archived repos after the revamp launches."
+        "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+        "en": "Record from September 2026, archived with the two repos. It will not be retested."
       },
       "dueAt": null,
       "relatedExitCriterion": "EC-1",
@@ -63,8 +63,8 @@
       "title": { "zh": "即時檢查證據已過期", "en": "Live check evidence has expired" },
       "owner": "William",
       "handling": {
-        "zh": "改版上線後跟封存的兩個 repo 一起重測",
-        "en": "Retest together with the two archived repos after the revamp launches."
+        "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+        "en": "Record from September 2026, archived with the two repos. It will not be retested."
       },
       "dueAt": null,
       "relatedExitCriterion": "EC-1",
@@ -77,8 +77,8 @@
       "title": { "zh": "Chromium 檢查證據已過期", "en": "Chromium check evidence has expired" },
       "owner": "William",
       "handling": {
-        "zh": "改版上線後跟封存的兩個 repo 一起重測",
-        "en": "Retest together with the two archived repos after the revamp launches."
+        "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+        "en": "Record from September 2026, archived with the two repos. It will not be retested."
       },
       "dueAt": null,
       "relatedExitCriterion": "EC-1",

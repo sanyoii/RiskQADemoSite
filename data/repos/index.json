@@ -9,8 +9,12 @@
       "previousReleaseEvidence": "../../test-records/releases/2026-09-06/cex/release-evidence.json",
       "archived": true,
       "archivedNote": {
-        "zh": "封存展示。本次不重新核准，改版上線後重測。",
-        "en": "Archived display. This revision does not re-approve it; retest after the revamp launches."
+        "zh": "封存展示。2026-09 的封存紀錄，不再重新核准、不再重測，也不會更新。",
+        "en": "Archived display. An archived record from September 2026: it will not be re-approved, retested or updated."
+      },
+      "description": {
+        "zh": "交易所公開行情的檢查工具",
+        "en": "Checks on public crypto-exchange market data"
       },
       "risks": "../risks.json#cex-market-data-quality-lab"
     },
@@ -21,8 +25,12 @@
       "authority": "../authority/portfolio-owner.json",
       "archived": true,
       "archivedNote": {
-        "zh": "封存展示。本次不重新核准，改版上線後重測。",
-        "en": "Archived display. This revision does not re-approve it; retest after the revamp launches."
+        "zh": "封存展示。2026-09 的封存紀錄，不再重新核准、不再重測，也不會更新。",
+        "en": "Archived display. An archived record from September 2026: it will not be re-approved, retested or updated."
+      },
+      "description": {
+        "zh": "我的作品集",
+        "en": "My portfolio"
       },
       "risks": "../risks.json#sanyoii.github.io"
     }

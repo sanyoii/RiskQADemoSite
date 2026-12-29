@@ -557,7 +557,7 @@ html[data-theme="light"] {
 
 .ct-shell {
   width: min(86rem, calc(100% - 2rem));
-  padding-top: 3.5rem;
+  padding-top: 1.25rem;
 }
 .ct-shell,
 .ct-shell * {
@@ -610,13 +610,6 @@ html[data-theme="light"] {
   align-items: center;
   gap: 0.75rem;
 }
-.ct-brand-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 12px #10b981;
-}
 .ct-topbar h1 {
   font-size: clamp(1.45rem, 2.5vw, 2rem);
   font-weight: 800;
@@ -645,6 +638,26 @@ html[data-theme="light"] {
   color: var(--ct-green);
   padding: 0.4rem 0.8rem;
   border-radius: 7px;
+}
+.ct-masthead-claim {
+  margin: 0.8rem 0 0;
+  max-width: 62rem;
+  color: var(--ct-heading);
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.ct-topbar > .ct-masthead-claim + .ct-masthead-sub { margin-top: 0.3rem; max-width: 62rem; font-size: 0.8rem; }
+@media (min-width: 1200px) {
+  /* The credit line sits top right, level with the byline. Narrower screens leave it under the claim. */
+  .ct-topbar:has(> .ct-masthead-claim) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1.5rem;
+    align-items: start;
+  }
+  .ct-topbar:has(> .ct-masthead-claim) > .ct-masthead-claim { grid-column: 1 / -1; }
+  .ct-topbar:has(> .ct-masthead-claim) > .ct-masthead-claim + .ct-masthead-sub { grid-area: 1 / 2; margin-top: 0; text-align: right; }
 }
 .ct-masthead-sub {
   margin: 0.65rem 0 0;
@@ -1591,10 +1604,6 @@ html:not([data-theme="light"]) .defect-record dl > div {
 .ct-portal-purple .ct-portal-cta { color: var(--ct-purple); }
 
 /* Subpage Topbar Variants */
-.ct-brand-dot-red {
-  background: var(--ct-red);
-  box-shadow: 0 0 12px var(--ct-red);
-}
 .ct-brand-tag-red {
   background: var(--ct-red-bg);
   color: var(--ct-red);
@@ -2051,20 +2060,6 @@ div.defect-record.ct-defect-card {
 /* ==========================================================================
    ULTIMATE HYBRID v3: LOW-TECH TESTING DASHBOARD WHITEBOARD + COLLAPSIBLE UI
    ========================================================================== */
-.ct-dne-badge {
-  display: inline-flex;
-  align-items: center;
-  font-family: "JetBrains Mono", Consolas, monospace;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  padding: 0.22rem 0.6rem;
-  border-radius: 6px;
-  background: var(--ct-red-bg);
-  color: var(--ct-red);
-  border: 1px dashed var(--ct-red-border);
-}
-
 .lt-mode-bar {
   display: flex;
   flex-wrap: wrap;
@@ -2279,6 +2274,7 @@ details[open] > summary .lt-chev {
 }
 .lt-rc-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem;
@@ -2287,7 +2283,8 @@ details[open] > summary .lt-chev {
   font-size: 0.8rem;
   font-weight: 800;
   color: var(--ct-heading);
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .lt-rc-meta {
   display: flex;
@@ -2362,7 +2359,7 @@ details[open] > summary .lt-chev {
 .lt-board-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
   padding-bottom: 0.7rem;
@@ -2391,6 +2388,21 @@ details[open] > summary .lt-chev {
   font-size: 0.75rem;
   color: var(--ct-muted);
   margin: 0.22rem 0 0;
+  max-width: none;
+}
+.lt-board-header > div:first-child { flex: 1 1 20rem; min-width: 0; }
+.lt-board-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+.lt-board-tools .lt-mode-bar {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
 }
 .lt-board-legend {
   display: flex;
@@ -2455,6 +2467,8 @@ table.lt-bach-table {
 }
 .lt-bach-table th:nth-child(5),
 .lt-bach-table td:nth-child(5) {
+  /* Claims the leftover width; without it the spare room goes to the three nowrap columns. */
+  width: 40%;
   min-width: 11.5rem;
 }
 .lt-row-oos td {
@@ -2469,6 +2483,13 @@ table.lt-bach-table {
   color: var(--ct-heading);
   line-height: 1.28;
 }
+summary.lt-area-name { cursor: pointer; list-style: none; padding-block: 0.25rem; margin-block: -0.25rem; }
+/* Keep the focus ring off the risk line that opens right below. */
+summary.lt-area-name:focus-visible { outline-offset: 0; }
+.lt-area[open] > .lt-area-risk { margin-top: 0.5rem; }
+summary.lt-area-name::-webkit-details-marker { display: none; }
+summary.lt-area-name::after { content: "\00a0▸"; content: "\00a0▸" / ""; color: var(--ct-muted); font-weight: 400; }
+.lt-area[open] > summary.lt-area-name::after { content: "\00a0▾"; content: "\00a0▾" / ""; }
 .lt-row-oos .lt-area-name {
   color: var(--ct-muted);
 }
@@ -2569,11 +2590,14 @@ html[data-theme="light"] .lt-ms-off {
 
 .lt-comment-cell {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem;
 }
 .lt-comment-text {
+  /* When the column is narrow, the evidence link drops below so the sentence keeps the full width. */
+  flex: 1 1 13rem;
   font-size: 0.72rem;
   color: var(--ct-text);
   line-height: 1.38;
@@ -2923,8 +2947,7 @@ html:not([data-theme="light"]) .status-lamp--unknown {
 .home-page-link.is-pending {
   text-decoration: underline dotted;
 }
-.home-brief .status-lamp,
-.lt-bach-table .status-lamp {
+.home-brief .status-lamp {
   white-space: normal;
 }
 @media (max-width: 480px) {
@@ -3059,15 +3082,6 @@ html:not([data-theme="light"]) .status-lamp--unknown {
 .ct-shell { max-width: 100%; overflow-x: clip; }
 .ct-nav-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-left: auto; }
 .ct-nav-controls .qa-language-toggle { box-shadow: none; }
-.ct-visitor-note {
-  margin: 0.55rem 0 0;
-  padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--ct-amber, #d97706);
-  background: rgba(217, 119, 6, 0.1);
-  border-radius: 0 0.45rem 0.45rem 0;
-  font-size: 0.86rem;
-  line-height: 1.45;
-}
 .decision-bar-shell--compact { padding: 0.55rem 0.85rem; margin-top: 0.55rem; }
 .decision-bar-shell--compact .decision-bar-title { font-size: 0.82rem; margin-bottom: 0.1rem; }
 .decision-bar-shell--compact .decision-bar-verdict { font-size: 0.92rem; margin: 0.1rem 0 0.35rem; }
@@ -3120,3 +3134,149 @@ details[open] > summary .when-open { display: inline; }
 }
 .template-list li a:hover { border-color: var(--signal); }
 .template-overview-link:hover { border-color: var(--signal); }
+
+/* Homepage first screen: decision timeline and evidence links */
+@media (min-width: 481px) {
+  .decision-bar-shell:not(.decision-bar-shell--compact) { padding-right: 1rem; }
+}
+.decision-bar-shell:not(.decision-bar-shell--compact) .decision-bar-verdict { margin-bottom: 0.2rem; }
+.decision-bar-context {
+  margin: 0;
+  max-width: 100%;
+  color: var(--ct-muted, var(--muted));
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+/* Chinese sentences follow each other without a space. */
+:root[lang="zh-Hant"] .decision-bar-context-gap { display: none; }
+table.decision-timeline {
+  display: table;
+  width: 100%;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  border-left: 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+table.decision-timeline caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+table.decision-timeline th,
+table.decision-timeline td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--ct-border, var(--rule));
+  color: var(--ct-text, var(--ink));
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-align: left;
+  text-transform: none;
+  vertical-align: top;
+}
+table.decision-timeline thead th {
+  padding-top: 0.2rem;
+  padding-bottom: 0.35rem;
+  color: var(--ct-muted, var(--muted));
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+table.decision-timeline time { color: inherit; font: inherit; }
+table.decision-timeline .status-lamp { vertical-align: middle; }
+.decision-timeline-minor,
+.decision-timeline-label {
+  display: block;
+  color: var(--ct-muted, var(--muted));
+  font-size: 0.8rem;
+}
+.decision-timeline-label { display: none; font-size: 0.72rem; }
+.decision-bar-aside {
+  margin: 0.4rem 0 0;
+  max-width: 100%;
+  color: var(--ct-muted, var(--muted));
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.decision-bar-notes + .decision-bar-details { margin-top: 0.75rem; }
+@media (min-width: 721px) {
+  /* Keep the details button beside the notes so the evidence links stay on the first screen. */
+  .decision-bar-shell:not(.decision-bar-shell--compact) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+  }
+  .decision-bar-shell:not(.decision-bar-shell--compact) > * { grid-column: 1 / -1; }
+  .decision-bar-shell:not(.decision-bar-shell--compact) > .decision-bar-notes {
+    grid-column: 1;
+    align-self: center;
+    margin-top: 0.75rem;
+  }
+  .decision-bar-shell:not(.decision-bar-shell--compact) > .decision-bar-details:not([open]) {
+    grid-column: 2;
+    align-self: center;
+    margin-top: 0.75rem;
+  }
+}
+.home-evidence-links a {
+  color: var(--ct-blue, var(--signal));
+  font-weight: 700;
+  text-decoration: none;
+}
+.home-evidence-links a:hover { text-decoration: underline; }
+.home-evidence-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0.85rem 0 1.15rem;
+}
+.home-evidence-links p {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--ct-border, var(--rule));
+  border-radius: 10px;
+  background: var(--ct-surface, var(--paper));
+  color: var(--ct-muted, var(--muted));
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.home-evidence-links a { display: block; font-size: 0.92rem; }
+@media (min-width: 721px) {
+  /* Title and note share a line (and may wrap) so the three cards stay short. */
+  .home-evidence-links a { display: inline; margin-right: 0.6rem; }
+}
+@media (max-width: 720px) {
+  table.decision-timeline thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  table.decision-timeline,
+  table.decision-timeline tbody,
+  table.decision-timeline tr,
+  table.decision-timeline th,
+  table.decision-timeline td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  table.decision-timeline tr {
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--ct-border, var(--rule));
+  }
+  table.decision-timeline th,
+  table.decision-timeline td { padding: 0.2rem 0; border: 0; }
+  .decision-timeline-label { display: block; }
+  .home-evidence-links { grid-template-columns: minmax(0, 1fr); }
+}

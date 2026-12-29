@@ -59,7 +59,7 @@ Evidence chain for one release:
 | Test Effort (details) | How many kinds of test activity were used then? | Run inventory plus QA assessment |
 | Coverage | How deep did testing go in each risk area? | Risk Assessment plus Coverage Inventory |
 | Quality Assessment | Which warnings, blockers, or residual risks are recorded? | Defect／Risk Log plus QA assessment |
-| Historical Gates (details) | What did the original decision record at the time? | G1, G3, G5, G6, and release receipts; not a current authorization |
+| Historical Gates (details) | What did the original decision record at the time? | G1, G3, G6, and release receipts; not a current authorization |
 | Records | Can the judgment be rebuilt? | Test Cases, Run IDs, artifacts, public CI links |
 
 Coverage values `0`, `1`, `1+`, `2`, `2+`, and `3` are test depth, not a code-coverage percentage. `Ready` means the decision owner approved the release conditions. Defects, limits, and residual risk still keep a disposition. `Unreachable` means the latest snapshot could not be fetched, and the product status has to be checked again.
@@ -71,7 +71,7 @@ Coverage values `0`, `1`, `1+`, `2`, `2+`, and `3` are test depth, not a code-co
 | `cex-market-data-quality-lab` | Release Readiness | Historical Ready; rechecked now | High | Level 2+ | Historical assessment | [Test Cases and Run Records](https://sanyoii.github.io/test-status/run-records/) |
 | `sanyoii.github.io` | Deployment Confidence | Historical Ready; rechecked now | Medium | Level 2+ | Historical assessment | [Test-gated Pages run](https://github.com/sanyoii/sanyoii.github.io/actions/runs/32241879480) |
 
-Old samples and the original dates remain. On 2026-09-06, owner-reviewed packets were added for a limited automated-portfolio scope: CEX `fc1e060` (40 deterministic + 5 live) and Portfolio `643b017` (22 local Chromium／static checks). William self-reviewed and disclosed the role overlap. That is not an independent review or a formal product certification. The CEX approval expiry is 2026-09-07 20:40, and the Portfolio expiry is 2026-09-13 20:40 (Taiwan time). Whether either is still valid is decided by the gate and the browser time check. An old Pass is not deleted when it expires.
+Old samples and the original dates remain. On 2026-09-06, owner-reviewed packets were added for a limited automated-portfolio scope: CEX `fc1e060` (40 deterministic + 5 live) and Portfolio `643b017` (22 local Chromium／static checks). William self-reviewed and disclosed the role overlap. That is not an independent review or a formal product certification. The first CEX approval ran until 2026-09-07 20:40. It was renewed at 23:11 the same day, about two and a half hours after it lapsed, and the renewal ran until 2026-09-08 23:59. The Portfolio approval ran until 2026-09-13 20:40. All times are Taiwan time. The gate and the browser time check decide whether an approval is still valid. An old Pass is not deleted when it expires.
 
 Each card that is not Ready shows one next step taken from the actual cause. The wording comes from that cause and does not change real status. `/dashboard-demo`, `/dashboard-demo/abc`, and `/dashboard-demo/ac` meta-refresh to [design history](https://sanyoii.github.io/test-status/history/).
 

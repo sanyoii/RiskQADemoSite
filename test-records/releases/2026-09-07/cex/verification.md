@@ -37,3 +37,11 @@ Commands ran in this repository:
 - No fresh human/manual, independent review, production trading-system, load, or production reconnect verification is claimed.
 - Browser interaction and production read-back: Skipped in this renewal; no deployment was authorized. The preceding turn's HTTP/TLS failures are not evidence of a successful online check.
 - Existing Portfolio approval was not renewed. No CEX source code changed.
+
+## Redaction, 2026-12-28
+
+- The two JUnit files in `raw/` now carry `hostname="redacted"`. Nothing else in those files changed.
+- The redaction covers the current files only. Earlier commits in this public repository still hold both files with the original hostname.
+- `rawJUnitSha256` in the run artifacts is the hash of each file as written on 2026-09-07. It does not match the redacted copies. It can be reproduced from commit `9ac6343`.
+- The recorded commands in `artifacts/` and `data/release-records.json` still include the local output path (`--junitxml=D:/...`). The run artifacts are hashed into the approval digest, and `tests/release-files.test.mjs` requires `data/release-records.json` to match them field by field. The published pages show the commands without that path.
+- The run artifacts, `release-evidence.json`, `owner-approval.md` and the approval input digest were not changed.

@@ -228,7 +228,7 @@ const BOARD_COPY = [
   ["✓ Edge & negative", "✓ 異常與邊界"],
   ["◌ Stress not tested", "◌ 壓力測試未測"],
   [
-    "Price-level updates, ignoring stale updates, reporting sequence gaps, and syncing a snapshot with buffered updates all passed.",
+    "Price-level updates, ignoring stale updates, reporting sequence gaps and syncing snapshots all passed.",
     "價位更新、忽略過期更新、回報序號缺口、快照與緩衝更新同步，都通過。",
   ],
   ["CEX · REST & WebSocket Contracts", "CEX · REST & WebSocket 契約"],
@@ -254,12 +254,12 @@ const BOARD_COPY = [
     "Static HTML checks and Playwright browser checks passed. The first run, which the local environment blocked, is kept on record.",
     "靜態結構檢查與 Playwright 瀏覽器檢查全數通過。第一次執行被本機環境擋下（Blocked），紀錄保留。",
   ],
-  ["Both projects · Claims match the evidence", "兩個專案 · 文件寫的和證據對得上"],
+  ["CEX · Docs match the tests", "CEX · 文件和測試對得上"],
   ["RISK-DOC · Public claims stay inside the tested scope", "RISK-DOC · 公開的說法不超出測過的範圍"],
-  ["✓ Digest check", "✓ 雜湊核對"],
+  ["✓ ID mapping", "✓ ID 對應"],
   [
-    "Every published number is tied to a Git commit and the SHA-256 digest of a JUnit report. No coverage percentage is claimed.",
-    "公開的每個數字都對得到 Git commit 和 JUnit 報告的 SHA-256 雜湊。沒有宣稱覆蓋率百分比。",
+    "All 5 automated documentation checks passed. Two of them check that requirement IDs match the traceability matrix and that every case ID maps to a test. They compare IDs and don't read the content.",
+    "5 項自動檢查都通過，包括需求 ID 和追溯矩陣一致、每個案例 ID 對得到測試程式、只用公開行情介面。前兩項是 ID 比對，沒有逐條核對內容。",
   ],
   ["Not tested · API-key orders / load / Safari", "未測 · 需要 API 金鑰的下單／高流量壓力測試／Safari"],
   ["Out of scope", "不在測試範圍內"],
@@ -269,12 +269,13 @@ const BOARD_COPY = [
     "Orders with real funds and production load tests were left out on purpose. A pass in the other rows says nothing about these areas.",
     "真實資金下單和正式環境壓力測試是刻意不測的。其他列通過，不代表這幾項沒有風險。",
   ],
+  ["Excluded scope ↗", "排除範圍 ↗"],
   // evidence shortcuts under the table
   ["More evidence", "更多證據"],
-  ["canonical cases (34 automated, 5 live, 2 manual)", "個標準案例（34 自動、5 即時、2 人工）"],
+  ["canonical cases (35 automated, 5 live), run as 45 checks", "個標準案例（35 自動、5 即時），執行時是 45 項檢查"],
   ["JUnit report digests (SHA-256)", "份 JUnit 報告的 SHA-256 雜湊"],
   ["Traceability board", "追溯看板"],
-  ["Decision rules", "判定規則"],
+  ["exit criteria, the same for both projects", "項結束條件，兩個專案相同"],
 ];
 
 // Shown only while the failure preview is on, so the server never renders them; checked in the source.
@@ -309,8 +310,8 @@ test("status board sits right under the evidence links, dated and in plain words
   assert.ok(order.every((index) => index >= 0), `missing landmark: ${order}`);
   assert.deepEqual(order, [...order].sort((a, b) => a - b), "evidence links, then the board, then the brief");
 
-  // Board view only: from the view switch to the start of the (visually hidden) evidence view.
-  const start = html.indexOf('class="lt-mode-bar"');
+  // Board view only: from the board wrapper to the start of the (visually hidden) evidence view.
+  const start = html.indexOf('class="lt-whiteboard-view"');
   const end = html.indexOf('class="ct-control-strip"');
   assert.ok(start >= 0 && end > start, "board view not found");
   const board = html.slice(start, end);
@@ -328,11 +329,21 @@ test("status board sits right under the evidence links, dated and in plain words
   assert.ok(board.includes("cex-market-data-quality-lab"), "project card uses the full repository name");
   assert.ok(!/cex-market-data-lab/.test(board), "shortened repository name is gone");
 
+  // The three links changed in this round land on a page that holds what their label promises.
+  const docRow = board.slice(board.indexOf(pair("CEX · Docs match the tests", "CEX · 文件和測試對得上")), board.indexOf(pair("Not tested · API-key orders / load / Safari", "未測 · 需要 API 金鑰的下單／高流量壓力測試／Safari")));
+  assert.match(docRow, /href="[^"]*\/run-records\/#RUN-20260907-cex-deterministic-1"/, "the documentation row links to the run that holds its 5 checks");
+  assert.match(board, /href="[^"]*\/risks\/#excluded-scope"/, "the excluded row links to the excluded-scope section");
+  assert.ok((await page("/risks")).includes('id="excluded-scope"'), "the excluded-scope section exists");
+  assert.match(board, /href="[^"]*\/exit-criteria\/?"[^>]*>\s*<strong>4<\/strong>/, "the exit-criteria shortcut");
+  assert.ok(board.includes("<strong>40</strong>"), "the catalog shortcut counts 40 cases");
+  assert.ok(!/href="[^"]*\/history/.test(board), "no board link points at the design-history page");
+
   for (const gone of [
     "vanity", "虛榮", "Honest", "honestly", "誠實", "冒充", "Progressive Disclosure", "PROGRESSIVE DISCLOSURE", "漸進式揭露",
     "Good 良好", "Warning 受限", "Warning (Bounded)", "SUBJECT 0", "FAIL-CLOSED", "fake alarms", "假警報", "深潛", "白話里程碑",
     "右側", "30s", "30-second", "Zero-Risk", "零風險", "CLICK TO FILTER", "5-Column", "五欄",
     "heartbeat", "reconnect", "重連", "sanitized", "去識別化", "rivate", "私密", "for this round", "這一輪", "沒有測", "底層", "12 cases", "23 cases",
+    "G1", "<strong>41</strong>", "2 manual", "2 人工", "Decision rules", "判定規則", "Both projects ·", "兩個專案 ·", "Every published number", "雜湊核對", "追溯表", "✓ Traceability",
     "——", " — ", "！", "📋", "🔬", "👁️", "🛑", "⚡", "🚫",
   ]) assert.ok(!board.includes(gone), `board view still contains: ${gone}`);
 
@@ -342,8 +353,110 @@ test("status board sits right under the evidence links, dated and in plain words
     assert.ok(source.includes(en), `preview copy missing in source: ${en}`);
     assert.ok(source.includes(zh), `preview copy missing in source: ${zh}`);
   }
-  for (const gone of ['"× HOLD"', "HOLD PREVIEW", "轉紅燈攔截", "BLOCKER DEF-MDQ-004", "Release gate locked", "Bad 阻擋", "Bad (Blocked)", "Hold · not a Go", "Hold · 不是 Go", "右側白板", "右側五欄"]) {
+  for (const gone of ['"× HOLD"', "HOLD PREVIEW", "轉紅燈攔截", "BLOCKER DEF-MDQ-004", "Release gate locked", "Bad 阻擋", "Bad (Blocked)", "Hold · not a Go", "Hold · 不是 Go", "右側白板", "右側五欄", "41 Canonical", "41 項標準案例"]) {
     assert.ok(!source.includes(gone), `dashboard source still contains: ${gone}`);
+  }
+});
+
+test("case catalog matches the test-case document pinned at approval", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const ids = (text, pattern) => [...text.matchAll(pattern)].map((match) => match[1]);
+
+  const pinned = ids(read("../test-records/releases/2026-09-07/cex/sources/docs--test-cases.md"), /^\| ([A-Z]+(?:-[A-Z]+)?-\d+) \|/gm);
+  assert.equal(pinned.length, 40, "pinned document lists 40 cases");
+  assert.equal(pinned.filter((id) => !id.startsWith("LIVE-")).length, 35, "35 of them are deterministic");
+
+  const catalog = read("../app/run-records/cases.ts");
+  const canonical = catalog.slice(catalog.indexOf("export const deterministicGroups"), catalog.indexOf("export const manualGroups"));
+  assert.deepEqual(ids(canonical, /\{ id: "([A-Z]+(?:-[A-Z]+)?-\d+)"/g).sort(), [...pinned].sort(), "site catalog and pinned document list the same case IDs");
+
+  const html = await page("/run-records");
+  // The server renders only the first catalog tab, so the tab badges stand in for the full list.
+  assert.ok(html.includes("<code>40 Cases</code>"), "the all-cases tab counts 40");
+  assert.ok(html.includes(pair("Original JUnit Digests + 40 Canonical Cases (35 auto + 5 live) · Local Paths Stripped", "原始 JUnit 雜湊 ＋ 40 項標準案例（35 自動化＋5 Live）· 已移除本機路徑")), "masthead count");
+  assert.ok(html.includes(pair("Manual checks (2026-08-17, commit 8fd5081, 2 checks; outside the September approval)", "人工檢查（2026-08-17，版本 8fd5081，2 項；不在 9 月核准範圍內）")), "manual checks carry their date, commit and standing");
+  assert.ok(html.includes("The 2 manual checks were run on 2026-08-17 against commit 8fd5081. They are listed separately and are outside the September approval."), "masthead says where the manual checks stand");
+  assert.ok(html.includes("2 項人工檢查是 2026-08-17 對版本 8fd5081 執行的，另外列出，不在 9 月核准範圍內。"), "masthead says where the manual checks stand (zh)");
+  for (const text of ["Compare priority and severity definitions; compare manual cases with manual traceability; inspect allowed statuses.", "比對 priority 與 severity 定義；比對人工案例與人工 traceability；檢查允許的 status。"]) assert.ok(catalog.includes(text), `DOC-005 follows the pinned wording: ${text}`);
+
+  // The run the documentation row links to really holds its 5 checks.
+  const docRun = JSON.parse(read("../data/release-records.json")).flatMap((record) => record.runs).find((run) => run.id === "RUN-20260907-cex-deterministic-1");
+  const docTests = docRun.tests.filter((item) => item.group === "tests.meta.test_documentation_contract");
+  assert.deepEqual([docTests.length, docTests.every((item) => item.status === "Pass")], [5, true], "5 passing documentation checks in that run");
+  for (const gone of ["41 Canonical", "41 canonical", "41 項標準", "41 Cases", "34 auto + 5 live + 2 manual", "34 自動化＋5 Live＋2 人工", "17 Aug", "那次執行", "LIVE · MTC</strong>"]) {
+    assert.ok(!html.includes(gone), `run records still contain: ${gone}`);
+  }
+  const workbench = read("../app/run-records/_records-workbench.tsx");
+  for (const gone of ["41 Cases", '"4 Cases"']) assert.ok(!workbench.includes(gone), `workbench still contains: ${gone}`);
+  // Counts in group titles and tab badges are typed by hand; hold them to the catalog.
+  const groups = [...catalog.replace(/\r\n/g, "\n").matchAll(/\n {4}id: "([a-z-]+)",\n {4}title: "([^"]+)",\n {4}cases: \[\n([\s\S]*?)\n {4}\],/g)];
+  assert.equal(groups.length, 6, "six case groups");
+  for (const [, id, title, body] of groups) {
+    const size = count(body, '{ id: "');
+    assert.match(title, new RegExp(`${size} (個 Test Cases|項)`), `${id} title count`);
+    assert.match(workbench, new RegExp(`id: "${id}",[^\\n]*badge: "${size} (Cases|Checks)"`), `${id} tab badge`);
+  }
+  assert.ok(workbench.includes('en: "Manual checks, 2026-08-17 (MTC)", zh: "2026-08-17 人工檢查 (MTC)"'), "manual tab carries the date");
+
+  // The 17 August runs predate DOC-005, so their own records keep 34 case IDs.
+  for (const runId of ["RUN-20260817T015452830Z-8fd5081254b5-DETERMINISTIC", "RUN-20260817T013741977Z-8fd5081254b5-DETERMINISTIC"]) {
+    const august = slice(html, new RegExp(`<article class="run-record" id="${runId}"[\\s\\S]*?</article>`), runId);
+    assert.ok(august.includes("DOC-004") && !august.includes("DOC-005"), `${runId} does not list DOC-005`);
+    assert.equal(new Set(ids(august, /<th scope="row">([A-Z]+-\d+)<\/th>/g)).size, 34, `${runId} lists 34 case IDs`);
+  }
+});
+
+test("run totals, case counts and evidence-view links say what the records say", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const runs = JSON.parse(read("../data/release-records.json")).flatMap((record) => record.runs);
+  const latest = ["RUN-20260907-cex-deterministic-1", "RUN-20260907-cex-live-1", "RUN-20260906-portfolio-chromium-retry"].map((id) => runs.find((run) => run.id === id).total);
+  assert.deepEqual([runs.length, latest, latest.reduce((sum, n) => sum + n, 0)], [6, [40, 5, 22], 67], "67 is the latest run of each suite, not all 6 runs");
+
+  const html = await page("/run-records");
+  assert.ok(html.includes("6 pinned JUnit run receipts (the latest run of each suite adds up to 67 checks: 40 + 5 + 22) and 40 canonical test case specifications (35 automated + 5 live). Four of the 35 automated cases are parameterized, which gives 40 check results."), "ledger sentence (en)");
+  assert.ok(html.includes("6 筆鎖定版本之公開版 JUnit 執行收據（各套件最新一次合計 67 項檢查：40＋5＋22，已移除本機路徑）與 40 項標準測試案例規格（35 自動化＋5 Live）。35 個自動化案例裡有 4 個做了參數化，所以是 40 筆檢查結果。"), "ledger sentence (zh)");
+  assert.ok(html.includes("6 Reviewed Runs · 67 Checks in the Latest Run of Each Suite"), "section pill");
+  for (const gone of ["run receipts (67 checks)", "執行收據（67 項檢查，", "67 Active Checks"]) assert.ok(!html.includes(gone), `run records still contain: ${gone}`);
+
+  assert.equal(latest[0] + latest[1], 45, "the 40 CEX cases run as 45 checks");
+  const source = read("../app/_dashboard.tsx");
+  const holdSim = source.slice(source.indexOf('criteriaCount: "Gate Blocked"'), source.indexOf("],", source.indexOf('criteriaCount: "Gate Blocked"')));
+  assert.ok(holdSim.includes("G3 ·") && !holdSim.includes("G6"), "the simulated hold fails at G3, as its table row says");
+  assert.match(source, /href="\/history">\s*<T en="📐 View the design evolution →"/, "the design-evolution link goes to the history page");
+  for (const text of ["📐 View the design evolution →", "📐 檢視設計演進 →", "Gate checks (exit criteria are listed on their own page)", "關卡核對（結束條件另列一頁）", "▲ HOLD AT G3", "🔍 Inspect 67 Checks (CEX 45 + Portfolio 22) & 40 CEX Canonical Cases →", "🔍 檢視 67 項檢查（CEX 45＋作品集 22）與 40 項 CEX 標準案例 →", '"4/4 Checks"']) {
+    assert.ok(source.includes(text), `dashboard source missing: ${text}`);
+  }
+  for (const gone of ["6 Policy Rules", "6 條裁決規則", "v4.0 ADR", "HOLD AT G6", '"Release Gate Criteria Check"', "4/4 Met", "是兩套", "Exit · unresolved demo S1", "Inspect 67 Checks &"]) assert.ok(!source.includes(gone), `dashboard source still contains: ${gone}`);
+});
+
+test("both READMEs quote the approval expiry and gates that the records hold", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const repositories = JSON.parse(read("../data/decision-index.json")).repositories;
+  const expiries = repositories.map((repo) => repo.decision.approvalValidity.expiresAt.replace(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):00\+08:00$/, "$1 $2"));
+  assert.deepEqual(expiries, ["2026-09-08 23:59", "2026-09-13 20:40"], "expiry times in the decision index (Taiwan time)");
+  const gates = [...new Set(repositories.flatMap((repo) => repo.snapshot.gates.map((gate) => gate.id)).filter((id) => /^G\d$/.test(id)))];
+
+  // The first CEX approval lapsed before the renewal was recorded; both READMEs must say so.
+  const review = (day) => JSON.parse(read(`../test-records/releases/${day}/cex/release-evidence.json`)).review;
+  const firstExpiry = review("2026-09-06").expiresAt, renewedAt = new Date(review("2026-09-07").decidedAt);
+  assert.equal(firstExpiry, "2026-09-07T20:40:00+08:00");
+  const renewedTaipei = new Date(renewedAt.getTime() + 8 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
+  assert.equal(renewedTaipei, "2026-09-07 23:11");
+  const gapMinutes = Math.floor((renewedAt - new Date(firstExpiry)) / 60e3);
+  assert.equal(gapMinutes, 151, "minutes without a valid approval");
+
+  for (const [file, separator, gap] of [
+    ["../README.md", ", ", "It was renewed at 23:11 the same day, about two and a half hours after it lapsed"],
+    ["../README.zh-TW.md", "、", "同一天 23:11 續核，中間約兩個半小時沒有有效核准"],
+  ]) {
+    const text = read(file);
+    for (const time of ["2026-09-07 20:40", ...expiries]) assert.ok(text.includes(time), `${file} quotes ${time}`);
+    assert.ok(text.includes(gap), `${file} states the gap before the renewal`);
+    assert.ok(text.includes(gates.join(separator)), `${file} lists the recorded gates ${gates}`);
+    for (const gone of ["G5", "expired on"]) assert.ok(!text.includes(gone), `${file} still contains: ${gone}`);
   }
 });
 
@@ -360,4 +473,102 @@ test("archived records no longer promise a retest", (t) => {
   const result = spawnSync("git", ["grep", "-nIE", "revamp|launch date|改版上線|上線日", "--", "app", "lib", "data"], { cwd: projectRoot, encoding: "utf8" });
   if (result.status !== 0 && result.status !== 1) return t.skip("git grep is unavailable here (not a git work tree)");
   assert.equal(result.status, 1, `retest wording still present:\n${result.stdout}`);
+});
+
+test("published JUnit files carry no machine name", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  for (const name of ["deterministic", "live"]) {
+    const xml = read(`../test-records/releases/2026-09-07/cex/raw/${name}.xml`);
+    assert.deepEqual(xml.match(/hostname="[^"]*"/g), ['hostname="redacted"'], `${name}.xml hostname`);
+  }
+  const note = read("../test-records/releases/2026-09-07/cex/verification.md");
+  assert.match(note, /## Redaction, 2026-12-28/);
+  assert.match(note, /hostname/);
+});
+
+test("view switch and filters sit in the board heading row so the table header reaches the first screen", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = await page("/");
+  const header = slice(html, /<div class="lt-board-header">[\s\S]*?<p class="lt-scroll-hint">/, "board header");
+  const marks = ['class="lt-board-title"', 'class="lt-board-tools"', 'class="lt-mode-tabs"', 'class="lt-filter-pills"', 'class="lt-board-legend"'].map((mark) => header.indexOf(mark));
+  assert.ok(marks.every((index) => index >= 0), `board header is missing a part: ${marks}`);
+  assert.deepEqual(marks, [...marks].sort((a, b) => a - b), "title, then view switch, filters and legend");
+  assert.equal(count(html, 'class="lt-mode-tabs"'), 1, "one view switch in the page");
+  assert.ok(html.indexOf('class="lt-mode-bar"') > html.indexOf('class="lt-whiteboard-view"'), "no separate view bar above the board");
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.ct-shell \{[^}]*padding-top: 1\.25rem;/, "top gap is 20px");
+});
+
+test("each board row keeps its risk line folded under the area name", async () => {
+  const html = await page("/");
+  const board = slice(html, /<table class="lt-bach-table">[\s\S]*?<\/table>/, "board table");
+  const rows = board.match(/<details class="lt-area"[^>]*>\s*<summary class="lt-area-name">[\s\S]*?<\/summary>\s*<div class="lt-area-risk">[\s\S]*?<\/details>/g) ?? [];
+  assert.equal(rows.length, 6, "one folded risk line per row");
+  for (const row of rows) assert.doesNotMatch(row.slice(0, row.indexOf(">")), /\bopen\b/, "folded by default");
+  assert.equal(count(board, 'class="lt-area-risk"'), 6, "no risk line outside the fold");
+});
+
+test("no tracked file names the machine, and local paths stay where the approval needs them", async (t) => {
+  const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const listed = spawnSync("git", ["ls-files", "-z"], { cwd: projectRoot, encoding: "utf8" });
+  if (listed.status !== 0) return t.skip("git ls-files is unavailable here (not a git work tree)");
+  // The machine name is kept only as a hash so this file does not publish it again.
+  const machine = "ebdde930e3451c7e1b0c2f87f989aafc2b50e8ceb38cfbcebd04c3a1ad63a407";
+  const drivePath = "D:" + "/Codex";
+  const named = [], withPath = [];
+  for (const file of listed.stdout.split("\0").filter(Boolean)) {
+    if (/\.(png|jpe?g|gif|ico|woff2?|ttf|pdf|zip)$/i.test(file)) continue;
+    let text;
+    try { text = readFileSync(new URL("../" + file, import.meta.url), "utf8"); } catch { continue; }
+    if ((text.match(/[A-Za-z0-9][A-Za-z0-9_-]{4,40}/g) ?? []).some((word) => createHash("sha256").update(word).digest("hex") === machine)) named.push(file);
+    if (text.includes(drivePath)) withPath.push(file);
+  }
+  assert.deepEqual(named, [], "files that still contain the machine name");
+  assert.deepEqual(withPath.sort(), [
+    "data/release-records.json",
+    "test-records/releases/2026-09-07/cex/artifacts/RUN-20260907-cex-deterministic-1.json",
+    "test-records/releases/2026-09-07/cex/artifacts/RUN-20260907-cex-live-1.json",
+    "tests/rendered-html.test.mjs",
+  ], "the local output path is allowed only in the sealed run records and the test that keeps it off the page");
+});
+
+test("the redaction note names a commit that reproduces the recorded hashes", async (t) => {
+  const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const git = (...args) => spawnSync("git", args, { cwd: projectRoot });
+  const note = read("../test-records/releases/2026-09-07/cex/verification.md");
+  assert.doesNotMatch(note, /not published/, "the unredacted files are still in public history");
+  const commit = note.match(/reproduced from commit `([0-9a-f]{7,40})`/)?.[1];
+  assert.ok(commit, "the note names a commit");
+
+  // Skip only when the history cannot be here. A wrong commit in the note must fail.
+  if (git("ls-files", "--error-unmatch", "tests/first-screen.test.mjs").status !== 0) return t.skip("not running from this repository's work tree");
+  if (git("rev-parse", "--is-shallow-repository").stdout.toString().trim() === "true") return t.skip("shallow clone: the commit cannot be read");
+  for (const name of ["deterministic", "live"]) {
+    const shown = git("show", commit + ":test-records/releases/2026-09-07/cex/raw/" + name + ".xml");
+    assert.equal(shown.status, 0, name + ".xml can be read at " + commit);
+    const recorded = JSON.parse(read("../test-records/releases/2026-09-07/cex/artifacts/RUN-20260907-cex-" + name + "-1.json")).rawJUnitSha256;
+    assert.equal(createHash("sha256").update(shown.stdout).digest("hex"), recorded, name + ".xml at " + commit);
+  }
+});
+
+test("CI fetches the full history that the redaction check reads", async () => {
+  const { readFileSync } = await import("node:fs");
+  const workflow = readFileSync(new URL("../.github/workflows/tests.yml", import.meta.url), "utf8");
+  assert.match(workflow, /uses: actions\/checkout@\S+\r?\n\s+with:\r?\n\s+fetch-depth: 0\b/);
+});
+
+test("pages call the JUnit digests recorded, not verified", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = await page("/run-records");
+  assert.ok(html.includes(pair("Original JUnit Digests + 40 Canonical Cases (35 auto + 5 live) · Local Paths Stripped", "原始 JUnit 雜湊 ＋ 40 項標準案例（35 自動化＋5 Live）· 已移除本機路徑")), "page header calls the digests original");
+  assert.equal(count(html, pair("The copy of this JUnit file in the repository has its hostname redacted, so it hashes differently. This digest is for the file as written.", "repo 裡這份 JUnit 檔的 hostname 已遮蔽，雜湊會不同。這裡列的是原檔的雜湊。")), 2, "both 7 September runs carry the redaction note");
+
+  // The evidence view is not server-rendered, so its copy is checked in the source.
+  const source = readFileSync(new URL("../app/_dashboard.tsx", import.meta.url), "utf8");
+  for (const text of ["JUnit SHA-256 digests", "JUnit 原始檔的 SHA-256 雜湊", 'result: "RECORDED"', "SHA-256 Recorded", "Digests of 6 JUnit reports", "6 份 JUnit 報告的雜湊"]) assert.ok(source.includes(text), `dashboard source missing: ${text}`);
+  for (const gone of ["Digest Verification", "雜湊驗證", "SHA-256 Match", "Commit Truth Sync"]) assert.ok(!source.includes(gone), `dashboard source still contains: ${gone}`);
 });

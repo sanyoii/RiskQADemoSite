@@ -105,7 +105,7 @@ test("current record links resolve and retain the blocked Portfolio attempt", as
   assert.match(html, /Post-fix execution — Historical/);
   assert.match(html, /RUN-20260906-portfolio-chromium-initial/);
   assert.match(html, /Blocked/);
-  assert.doesNotMatch(html, /Abao-ThinkPadX1|C:\\\\Users|D:\\\\Codex|authorityRef/);
+  assert.doesNotMatch(html, /hostname=|C:\\\\Users|D:\\\\Codex|authorityRef/);
 });
 
 test("server-renders human-readable Test Case and Run records", async () => {

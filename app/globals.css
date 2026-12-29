@@ -557,7 +557,7 @@ html[data-theme="light"] {
 
 .ct-shell {
   width: min(86rem, calc(100% - 2rem));
-  padding-top: 3.5rem;
+  padding-top: 1.25rem;
 }
 .ct-shell,
 .ct-shell * {
@@ -2359,7 +2359,7 @@ details[open] > summary .lt-chev {
 .lt-board-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
   padding-bottom: 0.7rem;
@@ -2389,6 +2389,20 @@ details[open] > summary .lt-chev {
   color: var(--ct-muted);
   margin: 0.22rem 0 0;
   max-width: none;
+}
+.lt-board-header > div:first-child { flex: 1 1 20rem; min-width: 0; }
+.lt-board-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+.lt-board-tools .lt-mode-bar {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
 }
 .lt-board-legend {
   display: flex;
@@ -2469,6 +2483,13 @@ table.lt-bach-table {
   color: var(--ct-heading);
   line-height: 1.28;
 }
+summary.lt-area-name { cursor: pointer; list-style: none; padding-block: 0.25rem; margin-block: -0.25rem; }
+/* Keep the focus ring off the risk line that opens right below. */
+summary.lt-area-name:focus-visible { outline-offset: 0; }
+.lt-area[open] > .lt-area-risk { margin-top: 0.5rem; }
+summary.lt-area-name::-webkit-details-marker { display: none; }
+summary.lt-area-name::after { content: "\00a0▸"; content: "\00a0▸" / ""; color: var(--ct-muted); font-weight: 400; }
+.lt-area[open] > summary.lt-area-name::after { content: "\00a0▾"; content: "\00a0▾" / ""; }
 .lt-row-oos .lt-area-name {
   color: var(--ct-muted);
 }

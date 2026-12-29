@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { decisionView, safeEvidenceUrl, coverageLevels, POLICY_VERSION } from "../lib/decision-policy.mjs";
 import { dashboardData, statusLabels } from "./dashboard-data";
 import { T, type LocalizedText } from "./_i18n";
@@ -93,7 +93,7 @@ const whiteboardRows: WhiteboardAreaRow[] = [
     holdQualityLabel: { en: "× Failed", zh: "× 失敗" },
     holdQualityTone: "bad",
     comment: {
-      en: "Price-level updates, ignoring stale updates, reporting sequence gaps, and syncing a snapshot with buffered updates all passed.",
+      en: "Price-level updates, ignoring stale updates, reporting sequence gaps and syncing snapshots all passed.",
       zh: "價位更新、忽略過期更新、回報序號缺口、快照與緩衝更新同步，都通過。",
     },
     holdComment: {
@@ -170,14 +170,14 @@ const whiteboardRows: WhiteboardAreaRow[] = [
   },
   {
     id: "shared-doc-integrity",
-    repoGroup: "shared",
-    areaTitle: { en: "Both projects · Claims match the evidence", zh: "兩個專案 · 文件寫的和證據對得上" },
+    repoGroup: "cex",
+    areaTitle: { en: "CEX · Docs match the tests", zh: "CEX · 文件和測試對得上" },
     areaRisk: { en: "RISK-DOC · Public claims stay inside the tested scope", zh: "RISK-DOC · 公開的說法不超出測過的範圍" },
     effortLabel: { en: "Low · Done", zh: "低 · 已完成" },
     effortTone: "low",
     milestones: [
       { label: { en: "✓ Basic checks", zh: "✓ 基本檢查" }, tone: "pass" },
-      { label: { en: "✓ Digest check", zh: "✓ 雜湊核對" }, tone: "pass" },
+      { label: { en: "✓ ID mapping", zh: "✓ ID 對應" }, tone: "pass" },
       { label: { en: "◌ —", zh: "◌ —" }, tone: "off" },
     ],
     qualityLabel: { en: "● Good", zh: "● 良好" },
@@ -185,14 +185,14 @@ const whiteboardRows: WhiteboardAreaRow[] = [
     holdQualityLabel: { en: "▲ On hold", zh: "▲ 暫緩" },
     holdQualityTone: "warn",
     comment: {
-      en: "Every published number is tied to a Git commit and the SHA-256 digest of a JUnit report. No coverage percentage is claimed.",
-      zh: "公開的每個數字都對得到 Git commit 和 JUnit 報告的 SHA-256 雜湊。沒有宣稱覆蓋率百分比。",
+      en: "All 5 automated documentation checks passed. Two of them check that requirement IDs match the traceability matrix and that every case ID maps to a test. They compare IDs and don't read the content.",
+      zh: "5 項自動檢查都通過，包括需求 ID 和追溯矩陣一致、每個案例 ID 對得到測試程式、只用公開行情介面。前兩項是 ID 比對，沒有逐條核對內容。",
     },
     holdComment: {
       en: "A later pass is a new run. It does not erase this failure, and it does not approve the release by itself.",
       zh: "之後就算通過，也是另一次新的執行，不會抹掉這次失敗，也不等於核准發布。",
     },
-    evidenceHref: "/run-records",
+    evidenceHref: "/run-records/#RUN-20260907-cex-deterministic-1",
     evidenceLabel: { en: "5 checks ↗", zh: "5 項 ↗" },
   },
   {
@@ -211,8 +211,8 @@ const whiteboardRows: WhiteboardAreaRow[] = [
       en: "Orders with real funds and production load tests were left out on purpose. A pass in the other rows says nothing about these areas.",
       zh: "真實資金下單和正式環境壓力測試是刻意不測的。其他列通過，不代表這幾項沒有風險。",
     },
-    evidenceHref: "/history",
-    evidenceLabel: { en: "Scope G1 ↗", zh: "範圍 G1 ↗" },
+    evidenceHref: "/risks/#excluded-scope",
+    evidenceLabel: { en: "Excluded scope ↗", zh: "排除範圍 ↗" },
   },
 ];
 
@@ -231,7 +231,7 @@ interface ScenarioConfig {
   suites: Array<{ label: LocalizedText; result: string; tone: "pass" | "fail" | "warn" }>;
   secondaryTitle: LocalizedText;
   secondaryTag: string;
-  secondaryItems: Array<{ label: LocalizedText; result: string; tone: "pass" | "fail" | "warn" }>;
+  secondaryItems: Array<{ label: LocalizedText; result: string; tone: "pass" | "fail" | "warn" | "info" }>;
   triageTitle: LocalizedText;
   triageBadge: string;
   triageBadgeType: "go" | "hold";
@@ -278,7 +278,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     secondaryItems: [
       { label: { en: "Live REST Market Endpoint Checks", zh: "即時 REST 行情端點檢查" }, result: "3/3 PASS", tone: "pass" },
       { label: { en: "Live WebSocket Stream Checks", zh: "即時 WebSocket 串流檢查" }, result: "2/2 PASS", tone: "pass" },
-      { label: { en: "JUnit SHA-256 Digest Verification", zh: "JUnit 原始產物 SHA-256 雜湊驗證" }, result: "VERIFIED", tone: "pass" },
+      { label: { en: "JUnit SHA-256 digests", zh: "JUnit 原始檔的 SHA-256 雜湊" }, result: "RECORDED", tone: "info" },
     ],
     triageTitle: { en: "Pinned Release Run (SHA fc1e060)", zh: "鎖定版本執行結果 (SHA fc1e060)" },
     triageBadge: "0 S1 · 1 HIGH RISK",
@@ -291,7 +291,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     verdictBig: { en: "Not a current Go · self-review expired", zh: "不是目前的 Go · 自審已過期" },
     verdictSub: { en: "Pinned SHA fc1e060 · recorded 2026-09-07 · not an independent sign-off", zh: "鎖定 SHA fc1e060 · 2026-09-07 記錄 · 不是獨立簽核" },
     verdictTone: "go",
-    criteriaCount: "4/4 Met",
+    criteriaCount: "4/4 Checks",
     criteria: [
       { label: { en: "G1 · Automated Scope & Exclusions Locked", zh: "G1 · 自動化範圍與排除項已鎖定" }, result: { en: "✓ YES", zh: "✓ 通過" }, tone: "pass" },
       { label: { en: "G3 · Deterministic (40) + Live (5) Suites", zh: "G3 · 自動化 (40) + 即時 (5) 套件全過" }, result: { en: "✓ 45/45", zh: "✓ 45/45" }, tone: "pass" },
@@ -346,7 +346,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     verdictBig: { en: "Not a current Go · self-review expired", zh: "不是目前的 Go · 自審已過期" },
     verdictSub: { en: "Pinned SHA 643b017 · recorded 2026-09-06 · not an independent sign-off", zh: "鎖定 SHA 643b017 · 2026-09-06 記錄 · 不是獨立簽核" },
     verdictTone: "go",
-    criteriaCount: "4/4 Met",
+    criteriaCount: "4/4 Checks",
     criteria: [
       { label: { en: "G1 · Automated Scope & Exclusions Locked", zh: "G1 · 自動化範圍與排除項已鎖定" }, result: { en: "✓ YES", zh: "✓ 通過" }, tone: "pass" },
       { label: { en: "G3 · Static (9) + Chromium Runtime (13)", zh: "G3 · 靜態 (9) + Chromium 執行期 (13) 全過" }, result: { en: "✓ 22/22", zh: "✓ 22/22" }, tone: "pass" },
@@ -401,7 +401,7 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     verdictTone: "hold",
     criteriaCount: "Gate Blocked",
     criteria: [
-      { label: { en: "Exit · unresolved demo S1", zh: "結束條件 · 示範 S1 未解決" }, result: { en: "× unmet", zh: "× 不成立" }, tone: "fail" },
+      { label: { en: "No unresolved S1", zh: "沒有未解決的 S1" }, result: { en: "× unmet", zh: "× 不成立" }, tone: "fail" },
       { label: { en: "G3 · Required Automated Suite Pass", zh: "G3 · 必要自動化套件全數通過" }, result: { en: "× 2/3 Pass", zh: "× 2/3 通過" }, tone: "fail" },
       { label: { en: "Unresolved demo S1", zh: "未解決的示範 S1" }, result: { en: "× DEF-MDQ-004", zh: "× DEF-MDQ-004" }, tone: "fail" },
       { label: { en: "A Pass Run alone cannot authorize Go", zh: "單靠 Pass Run 不會變成 Go" }, result: { en: "! Hold", zh: "! 維持 Hold" }, tone: "warn" },
@@ -417,6 +417,12 @@ export function DecisionDashboard() {
   const [activeScenario, setActiveScenario] = useState<ScenarioId>("cex-go");
   const [viewMode, setViewMode] = useState<BoardViewMode>("whiteboard");
   const [repoFilter, setRepoFilter] = useState<RepoFilterId>("all");
+  const lastViewMode = useRef(viewMode);
+  useEffect(() => {
+    const movedBar = (lastViewMode.current === "evidence") !== (viewMode === "evidence");
+    lastViewMode.current = viewMode;
+    if (movedBar) document.querySelector<HTMLElement>('.lt-mode-tabs [aria-pressed="true"]')?.focus();
+  }, [viewMode]);
 
   useEffect(() => {
     const refresh = () => setClock(Date.now());
@@ -441,8 +447,8 @@ export function DecisionDashboard() {
     return row.repoGroup === repoFilter || row.repoGroup === "shared";
   });
 
-  return <section className="decision-dashboard" aria-labelledby="repo-quality-title">
-    {/* Mode Switcher Bar (Option 5 Dual-Mode + Hold Preview Toggle) */}
+  // The view switch and filters sit in the board heading row; the evidence view has no board, so it shows them as its own bar.
+  const viewControls = (
     <div className="lt-mode-bar">
       <div className="lt-mode-left">
         <span className="lt-mode-kicker">
@@ -487,6 +493,10 @@ export function DecisionDashboard() {
         </button>
       </div>
     </div>
+  );
+
+  return <section className="decision-dashboard" aria-labelledby="repo-quality-title">
+    {viewMode === "evidence" && viewControls}
 
     {/* =====================================================================
         MODE 1 & 3: LOW-TECH WHITEBOARD (Ultimate Hybrid v3)
@@ -634,10 +644,13 @@ export function DecisionDashboard() {
                   />
                 </p>
               </div>
+              <div className="lt-board-tools">
+              {viewControls}
               <div className="lt-board-legend">
                 <span><i className="lt-dot lt-dot-pass" aria-hidden="true" /><T en="Passed" zh="通過" /></span>
                 <span><i className="lt-dot lt-dot-warn" aria-hidden="true" /><T en="Limited" zh="受限" /></span>
                 <span><i className="lt-dot lt-dot-oos" aria-hidden="true" /><T en="Not tested" zh="未測" /></span>
+              </div>
               </div>
             </div>
 
@@ -668,8 +681,10 @@ export function DecisionDashboard() {
                         className={`${row.effortTone === "oos" ? "lt-row-oos" : ""} ${isHoldPreview && row.holdQualityTone === "bad" ? "lt-row-hold-alert" : ""}`}
                       >
                         <td>
-                          <div className="lt-area-name"><T {...row.areaTitle} /></div>
-                          <div className="lt-area-risk"><T {...row.areaRisk} /></div>
+                          <details className="lt-area">
+                            <summary className="lt-area-name"><T {...row.areaTitle} /></summary>
+                            <div className="lt-area-risk"><T {...row.areaRisk} /></div>
+                          </details>
                         </td>
                         <td>
                           <code className={`lt-effort-pill lt-ef-${row.effortTone}`}><T {...row.effortLabel} /></code>
@@ -706,7 +721,7 @@ export function DecisionDashboard() {
               </span>
               <div className="lt-drawer-chips">
                 <EvidenceLink className="lt-d-chip" href="/run-records">
-                  <strong>41</strong> <T en="canonical cases (34 automated, 5 live, 2 manual)" zh="個標準案例（34 自動、5 即時、2 人工）" /> ↗
+                  <strong>40</strong> <T en="canonical cases (35 automated, 5 live), run as 45 checks" zh="個標準案例（35 自動、5 即時），執行時是 45 項檢查" /> ↗
                 </EvidenceLink>
                 <EvidenceLink className="lt-d-chip" href="/run-records">
                   <strong>6</strong> <T en="JUnit report digests (SHA-256)" zh="份 JUnit 報告的 SHA-256 雜湊" /> ↗
@@ -714,8 +729,8 @@ export function DecisionDashboard() {
                 <button type="button" className="lt-d-chip lt-d-chip-btn" onClick={() => setViewMode("evidence")}>
                   <strong>00–08</strong> <T en="Traceability board" zh="追溯看板" /> ↗
                 </button>
-                <EvidenceLink className="lt-d-chip" href="/history">
-                  <strong>G1–G6</strong> <T en="Decision rules" zh="判定規則" /> ↗
+                <EvidenceLink className="lt-d-chip" href="/exit-criteria">
+                  <strong>4</strong> <T en="exit criteria, the same for both projects" zh="項結束條件，兩個專案相同" /> ↗
                 </EvidenceLink>
               </div>
             </div>
@@ -773,9 +788,9 @@ export function DecisionDashboard() {
             <span className="ct-kpi-sub"><T en="9 Canonical QA Templates" zh="9 份標準 QA 範本串接" /></span>
           </div>
           <div className="ct-kpi-card">
-            <span className="ct-kpi-title"><T en="Commit Truth Sync" zh="版本與雜湊同步" /></span>
-            <strong className="ct-kpi-val ct-val-amber">SHA-256 Match</strong>
-            <span className="ct-kpi-sub"><T en="Unified JSON + JUnit Digest" zh="統一 JSON 與 JUnit 雜湊" /></span>
+            <span className="ct-kpi-title"><T en="Run Digests" zh="執行紀錄雜湊" /></span>
+            <strong className="ct-kpi-val ct-val-amber">SHA-256 Recorded</strong>
+            <span className="ct-kpi-sub"><T en="Digests of 6 JUnit reports" zh="6 份 JUnit 報告的雜湊" /></span>
           </div>
         </div>
       </div>
@@ -859,7 +874,7 @@ export function DecisionDashboard() {
               {activeConfig.secondaryItems.map((item, idx) => (
                 <div className="ct-risk-item" key={idx}>
                   <span><T {...item.label} /></span>
-                  <code className={item.tone === "fail" ? "ct-text-red" : item.tone === "warn" ? "ct-text-amber" : "ct-text-green"}>{item.result}</code>
+                  <code className={item.tone === "fail" ? "ct-text-red" : item.tone === "warn" ? "ct-text-amber" : item.tone === "info" ? "ct-text-blue" : "ct-text-green"}>{item.result}</code>
                 </div>
               ))}
             </div>
@@ -869,7 +884,7 @@ export function DecisionDashboard() {
             <span className="ct-art-chip">04-test-case.md</span>
             <EvidenceLink className="ct-art-chip ct-art-link" href={activeConfig.evidenceAnchor}>{activeConfig.evidenceAnchorLabel}</EvidenceLink>
             <EvidenceLink className="ct-stage-deep-link ct-sdl-blue" href="/run-records">
-              <T en="🔍 Inspect 67 Checks & 41 Canonical Cases →" zh="🔍 檢視 67 項檢查與 41 項標準案例 →" />
+              <T en="🔍 Inspect 67 Checks (CEX 45 + Portfolio 22) & 40 CEX Canonical Cases →" zh="🔍 檢視 67 項檢查（CEX 45＋作品集 22）與 40 項 CEX 標準案例 →" />
             </EvidenceLink>
           </footer>
         </article>
@@ -945,7 +960,7 @@ export function DecisionDashboard() {
             </div>
             <div className="ct-card-block">
               <div className="ct-card-block-title">
-                <span><T en="Release Gate Criteria Check" zh="發布門檻準則核對" /></span>
+                <span><T en="Gate checks (exit criteria are listed on their own page)" zh="關卡核對（結束條件另列一頁）" /></span>
                 <code className={activeConfig.verdictTone === "hold" ? "ct-text-red" : "ct-text-green"}>{activeConfig.criteriaCount}</code>
               </div>
               {activeConfig.criteria.map((crit, idx) => (
@@ -960,7 +975,7 @@ export function DecisionDashboard() {
             <span className="ct-art-chip">07-release-quality-summary.md</span>
             <span className="ct-art-chip">08-status-contract.json</span>
             <EvidenceLink className="ct-stage-deep-link ct-sdl-purple" href="/history">
-              <T en="📐 View v4.0 ADR & 6 Policy Rules →" zh="📐 檢視 v4.0 演進與 6 條裁決規則 →" />
+              <T en="📐 View the design evolution →" zh="📐 檢視設計演進 →" />
             </EvidenceLink>
           </footer>
         </article>
@@ -1035,7 +1050,7 @@ export function DecisionDashboard() {
                 <td><span className="ct-cell-pill ct-c-pass">● 2/3 PASS</span></td>
                 <td><span className="ct-cell-pill ct-c-warn">▲ STALE SEQ</span></td>
                 <td><span className="ct-cell-pill ct-c-fail">■ DEF-MDQ-004</span></td>
-                <td><span className="ct-cell-pill ct-c-warn">▲ HOLD AT G6</span></td>
+                <td><span className="ct-cell-pill ct-c-warn">▲ HOLD AT G3</span></td>
                 <td><span className="ct-cell-pill ct-c-oos">◌ SYNTHETIC</span></td>
                 <td><EvidenceLink className="ct-inspect-link ct-inspect-hold" href="/run-records/fail-demo">Fail Demo ↗</EvidenceLink></td>
               </tr>

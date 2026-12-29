@@ -158,7 +158,7 @@ Playbook output is marked draft／recommendation first. External input is untrus
 | Status contract | Machine-readable projection of an approved assessment | The validator does not guess missing values. On failure it keeps last-known-good and marks Stale／Invalid／Unreachable. |
 | Public Dashboard | Sanitized snapshot needed to support the decision | Shows allowlist fields and public links only |
 
-The public surface does not include raw logs, protected receipts, credentials, test accounts, PII, local paths, private URLs, sensitive test data, or unsanitized defect details.
+The public dashboard does not show raw logs, protected receipts, credentials, test accounts, PII, local paths, private URLs, sensitive test data, or unsanitized defect details. This repository also holds two JUnit files from 2026-09-07, with the hostname redacted, and a local output path in the commands recorded for those runs. The [verification record](test-records/releases/2026-09-07/cex/verification.md) explains why that path was kept.
 
 ## Repository map
 

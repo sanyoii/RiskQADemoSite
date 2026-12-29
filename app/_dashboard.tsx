@@ -401,9 +401,8 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     verdictTone: "hold",
     criteriaCount: "Gate Blocked",
     criteria: [
-      { label: { en: "No unresolved S1", zh: "沒有未解決的 S1" }, result: { en: "× unmet", zh: "× 不成立" }, tone: "fail" },
+      { label: { en: "No unresolved S1", zh: "沒有未解決的 S1" }, result: { en: "× DEF-MDQ-004", zh: "× DEF-MDQ-004" }, tone: "fail" },
       { label: { en: "G3 · Required Automated Suite Pass", zh: "G3 · 必要自動化套件全數通過" }, result: { en: "× 2/3 Pass", zh: "× 2/3 通過" }, tone: "fail" },
-      { label: { en: "Unresolved demo S1", zh: "未解決的示範 S1" }, result: { en: "× DEF-MDQ-004", zh: "× DEF-MDQ-004" }, tone: "fail" },
       { label: { en: "A Pass Run alone cannot authorize Go", zh: "單靠 Pass Run 不會變成 Go" }, result: { en: "! Hold", zh: "! 維持 Hold" }, tone: "warn" },
     ],
     evidenceAnchor: "/run-records/fail-demo",

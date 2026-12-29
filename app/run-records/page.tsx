@@ -113,7 +113,7 @@ export default function RunRecords() {
           </div>
         </div>
         <p className="ct-masthead-sub">
-          <T en="Evidence ledger backing the test status board: 6 pinned JUnit run receipts (the latest run of each suite adds up to 67 checks: 40 + 5 + 22) and 40 canonical test case specifications (35 automated + 5 live). Four of the 35 automated cases are parameterized, which gives 40 check results. The 2 manual checks were run on 2026-08-17 against commit 8fd5081. They are listed separately and are outside the September approval." zh="支撐測試狀態白板評估結論的底層證據帳本：收錄 6 筆鎖定版本之公開版 JUnit 執行收據（各套件最新一次合計 67 項檢查：40＋5＋22，已移除本機路徑）與 40 項標準測試案例規格（35 自動化＋5 Live）。35 個自動化案例裡有 4 個做了參數化，所以是 40 筆檢查結果。2 項人工檢查是 2026-08-17 對版本 8fd5081 執行的，另外列出，不在 9 月核准範圍內。" />
+          <T en="Evidence ledger backing the test status board: 6 pinned JUnit run receipts (the latest run of each suite adds up to 67 checks: 40 + 5 + 22) and 40 canonical test case specifications (35 automated + 5 live). Four of the 35 automated cases are parameterized, which gives 40 check results. The 2 manual checks were run on 2026-08-17 against commit 8fd5081. They are listed separately and are outside the September approval." zh="支撐測試狀態白板評估結論的底層證據帳本：收錄 6 筆鎖定版本的 JUnit 執行收據（各套件最新一次合計 67 項檢查：40＋5＋22，已移除本機路徑）與 40 項標準測試案例規格（35 自動化＋5 Live）。35 個自動化案例裡有 4 個做了參數化，所以是 40 筆檢查結果。2 項人工檢查是 2026-08-17 對版本 8fd5081 執行的，另外列出，不在 9 月核准範圍內。" />
         </p>
       </header>
       <ControlTowerNav active="run-records" />
@@ -230,7 +230,7 @@ export default function RunRecords() {
       <div className="ct-section-bar" id="canonical-workbench-title">
         <div className="ct-section-title">
           <span><T en="PART 2 · INTERACTIVE CANONICAL TEST CASE WORKBENCH (SINGLE DEDUPLICATED CATALOG)" zh="第二部分 · 互動式標準 Test Cases 規格工作台（整合後不重複的標準案例表）" /></span>
-          <code className="ct-section-pill">OB · REST · WS · DOC · LIVE · MTC</code>
+          <code className="ct-section-pill">OB · REST · WS · DOC · LIVE ＋ MTC</code>
         </div>
         <span className="ct-section-note">
           <T en="Click any module tab below to filter test cases without scrolling through duplicate run tables" zh="點選下方模組頁籤即可即時過濾檢查項目與預期結果，無須重複捲動長表" />

@@ -384,7 +384,7 @@ test("case catalog matches the test-case document pinned at approval", async () 
   const docRun = JSON.parse(read("../data/release-records.json")).flatMap((record) => record.runs).find((run) => run.id === "RUN-20260907-cex-deterministic-1");
   const docTests = docRun.tests.filter((item) => item.group === "tests.meta.test_documentation_contract");
   assert.deepEqual([docTests.length, docTests.every((item) => item.status === "Pass")], [5, true], "5 passing documentation checks in that run");
-  for (const gone of ["41 Canonical", "41 canonical", "41 項標準", "41 Cases", "34 auto + 5 live + 2 manual", "34 自動化＋5 Live＋2 人工", "17 Aug", "那次執行", "LIVE · MTC</strong>"]) {
+  for (const gone of ["41 Canonical", "41 canonical", "41 項標準", "41 Cases", "34 auto + 5 live + 2 manual", "34 自動化＋5 Live＋2 人工", "17 Aug", "那次執行", "LIVE · MTC"]) {
     assert.ok(!html.includes(gone), `run records still contain: ${gone}`);
   }
   const workbench = read("../app/run-records/_records-workbench.tsx");
@@ -416,7 +416,7 @@ test("run totals, case counts and evidence-view links say what the records say",
 
   const html = await page("/run-records");
   assert.ok(html.includes("6 pinned JUnit run receipts (the latest run of each suite adds up to 67 checks: 40 + 5 + 22) and 40 canonical test case specifications (35 automated + 5 live). Four of the 35 automated cases are parameterized, which gives 40 check results."), "ledger sentence (en)");
-  assert.ok(html.includes("6 筆鎖定版本之公開版 JUnit 執行收據（各套件最新一次合計 67 項檢查：40＋5＋22，已移除本機路徑）與 40 項標準測試案例規格（35 自動化＋5 Live）。35 個自動化案例裡有 4 個做了參數化，所以是 40 筆檢查結果。"), "ledger sentence (zh)");
+  assert.ok(html.includes("6 筆鎖定版本的 JUnit 執行收據（各套件最新一次合計 67 項檢查：40＋5＋22，已移除本機路徑）與 40 項標準測試案例規格（35 自動化＋5 Live）。35 個自動化案例裡有 4 個做了參數化，所以是 40 筆檢查結果。"), "ledger sentence (zh)");
   assert.ok(html.includes("6 Reviewed Runs · 67 Checks in the Latest Run of Each Suite"), "section pill");
   for (const gone of ["run receipts (67 checks)", "執行收據（67 項檢查，", "67 Active Checks"]) assert.ok(!html.includes(gone), `run records still contain: ${gone}`);
 
@@ -424,6 +424,8 @@ test("run totals, case counts and evidence-view links say what the records say",
   const source = read("../app/_dashboard.tsx");
   const holdSim = source.slice(source.indexOf('criteriaCount: "Gate Blocked"'), source.indexOf("],", source.indexOf('criteriaCount: "Gate Blocked"')));
   assert.ok(holdSim.includes("G3 ·") && !holdSim.includes("G6"), "the simulated hold fails at G3, as its table row says");
+  assert.equal(count(holdSim, "S1"), 2, "the simulated hold lists the open S1 once, in English and Chinese");
+  assert.ok(holdSim.includes('zh: "沒有未解決的 S1" }, result: { en: "× DEF-MDQ-004"'), "that row names the defect");
   assert.match(source, /href="\/history">\s*<T en="📐 View the design evolution →"/, "the design-evolution link goes to the history page");
   for (const text of ["📐 View the design evolution →", "📐 檢視設計演進 →", "Gate checks (exit criteria are listed on their own page)", "關卡核對（結束條件另列一頁）", "▲ HOLD AT G3", "🔍 Inspect 67 Checks (CEX 45 + Portfolio 22) & 40 CEX Canonical Cases →", "🔍 檢視 67 項檢查（CEX 45＋作品集 22）與 40 項 CEX 標準案例 →", '"4/4 Checks"']) {
     assert.ok(source.includes(text), `dashboard source missing: ${text}`);
@@ -513,7 +515,8 @@ test("no tracked file names the machine, and local paths stay where the approval
   const { readFileSync } = await import("node:fs");
   const { createHash } = await import("node:crypto");
   const listed = spawnSync("git", ["ls-files", "-z"], { cwd: projectRoot, encoding: "utf8" });
-  if (listed.status !== 0) return t.skip("git ls-files is unavailable here (not a git work tree)");
+  // An export unpacked inside another repository lists nothing here.
+  if (listed.status !== 0 || !listed.stdout) return t.skip("not running from this repository's work tree");
   // The machine name is kept only as a hash so this file does not publish it again.
   const machine = "ebdde930e3451c7e1b0c2f87f989aafc2b50e8ceb38cfbcebd04c3a1ad63a407";
   const drivePath = "D:" + "/Codex";
@@ -571,4 +574,18 @@ test("pages call the JUnit digests recorded, not verified", async () => {
   const source = readFileSync(new URL("../app/_dashboard.tsx", import.meta.url), "utf8");
   for (const text of ["JUnit SHA-256 digests", "JUnit 原始檔的 SHA-256 雜湊", 'result: "RECORDED"', "SHA-256 Recorded", "Digests of 6 JUnit reports", "6 份 JUnit 報告的雜湊"]) assert.ok(source.includes(text), `dashboard source missing: ${text}`);
   for (const gone of ["Digest Verification", "雜湊驗證", "SHA-256 Match", "Commit Truth Sync"]) assert.ok(!source.includes(gone), `dashboard source still contains: ${gone}`);
+});
+
+test("both READMEs separate what the dashboard shows from what the repository holds", async () => {
+  const { existsSync, readFileSync } = await import("node:fs");
+  const record = "test-records/releases/2026-09-07/cex/verification.md";
+  assert.ok(existsSync(new URL("../" + record, import.meta.url)), "the linked record exists");
+  for (const [file, shows, holds, gone] of [
+    ["../README.md", "The public dashboard does not show raw logs", "a local output path in the commands recorded for those runs", "The public surface does not include"],
+    ["../README.zh-TW.md", "公開儀表板不顯示 raw logs", "那兩次執行記錄的指令裡也留著本機輸出路徑", "公開表面不包含"],
+  ]) {
+    const text = readFileSync(new URL(file, import.meta.url), "utf8");
+    for (const wanted of [shows, holds, `](${record})`]) assert.ok(text.includes(wanted), `${file} missing: ${wanted}`);
+    assert.ok(!text.includes(gone), `${file} still contains: ${gone}`);
+  }
 });

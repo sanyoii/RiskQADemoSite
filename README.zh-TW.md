@@ -158,7 +158,7 @@ Playbook 輸出一律先標成草稿／建議。外部輸入視為不可信資�
 | Status contract | 已核准 assessment 的機器可讀投影 | 驗證器不猜測缺值。失敗時保留 last-known-good，並標示 Stale／Invalid／Unreachable |
 | 公開儀表板 | 支援決策所需、經過清理的 snapshot | 只顯示 allowlist 欄位與可公開連結 |
 
-公開表面不包含 raw logs、受保護的 receipts、憑證、測試帳號、個人資料、本機路徑、私人 URL、敏感測試資料，或未清理的缺陷細節。
+公開儀表板不顯示 raw logs、受保護的 receipts、憑證、測試帳號、個人資料、本機路徑、私人 URL、敏感測試資料，或未清理的缺陷細節。這個 repo 另外放了兩份 2026-09-07 的 JUnit 檔，hostname 已遮蔽；那兩次執行記錄的指令裡也留著本機輸出路徑。保留路徑的原因寫在[驗證紀錄](test-records/releases/2026-09-07/cex/verification.md)。
 
 ## 儲存庫導覽
 

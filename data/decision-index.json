@@ -276,8 +276,8 @@
           {
             "id": "EC-2",
             "title": {
-              "zh": "無未解高風險／S1 缺陷",
-              "en": "No open high risk / S1"
+              "zh": "沒有未解決的高風險或 S1（最嚴重）缺陷",
+              "en": "No open high risk or S1 (most severe) defect"
             },
             "result": "not-met",
             "evidence": {
@@ -317,8 +317,8 @@
             },
             "result": "not-met",
             "evidence": {
-              "zh": "核准到期時間 2026-09-08T23:59:00+08:00 已過，結束條件「核准仍在效期內」未滿足。",
-              "en": "Approval expiresAt 2026-09-08T23:59:00+08:00 is no longer in the future, so this exit criterion is not met.",
+              "zh": "核准已於 2026-09-08 23:59（台北時間）到期，這項結束條件未滿足。",
+              "en": "The approval expired on 2026-09-08 23:59 (Taipei time), so this exit criterion is not met.",
               "links": [
                 "/run-records/#RUN-20260906-cex-deterministic-1",
                 "/run-records/#RUN-20260906-cex-live-1",
@@ -627,8 +627,8 @@
           {
             "id": "EC-2",
             "title": {
-              "zh": "無未解高風險／S1 缺陷",
-              "en": "No open high risk / S1"
+              "zh": "沒有未解決的高風險或 S1（最嚴重）缺陷",
+              "en": "No open high risk or S1 (most severe) defect"
             },
             "result": "not-met",
             "evidence": {
@@ -664,8 +664,8 @@
             },
             "result": "not-met",
             "evidence": {
-              "zh": "核准到期時間 2026-09-13T20:40:00+08:00 已過，結束條件「核准仍在效期內」未滿足。",
-              "en": "Approval expiresAt 2026-09-13T20:40:00+08:00 is no longer in the future, so this exit criterion is not met.",
+              "zh": "核准已於 2026-09-13 20:40（台北時間）到期，這項結束條件未滿足。",
+              "en": "The approval expired on 2026-09-13 20:40 (Taipei time), so this exit criterion is not met.",
               "links": [
                 "/run-records/#RUN-20260906-portfolio-chromium-initial",
                 "/run-records/#RUN-20260906-portfolio-chromium-retry"

@@ -8,7 +8,7 @@ import { pageLanguageData, T } from "../../_i18n";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Fail Test Run Demo — QA Decision Desk",
+  title: "Failure drill — QA Decision Desk",
   description: "A demonstration of how a failed Test Case affects its Run, Defect, and Release Decision.",
 };
 
@@ -34,7 +34,7 @@ function Result({ state, children }: { state: "Pass" | "Fail" | "At Risk" | "No-
 export default function FailedRunDemo() {
   return (
     <main className="shell decision-desk ct-shell fail-demo" {...pageLanguageData(
-      { en: "Fail Test Run Demo — QA Decision Desk", zh: "失敗 Test Run Demo — QA Decision Desk" },
+      { en: "Failure drill — QA Decision Desk", zh: "失敗演練 — QA 決策台" },
       { en: "A demonstration of how a failed Test Case affects its Run, Defect, and Release Decision.", zh: "示範 Test Case Fail 時，Run、Defect 與 Release Decision 應如何呈現。" },
     )}>
       <header className="masthead decision-masthead ct-topbar">
@@ -45,8 +45,8 @@ export default function FailedRunDemo() {
             </a>
             <div className="ct-brand">
               <div>
-                <p className="eyebrow">Synthetic scenario / Not current CEX evidence</p>
-                <h1>Test Case Fail Demo</h1>
+                <p className="eyebrow"><T en="Simulated scenario · not a real test result" zh="模擬情境 · 不是真實測試結果" /></p>
+                <h1><T en="Failure drill" zh="失敗演練" /></h1>
               </div>
               <span className="ct-brand-tag ct-brand-tag-red"><T en="STAGE 03 · INCIDENT & REPLAY GATE" zh="階段 03 · 失敗攔截與狀態機回放" /></span>
             </div>
@@ -54,7 +54,7 @@ export default function FailedRunDemo() {
           <div className="ct-topbar-right">
             <div className="ct-snapshot-pill ct-snapshot-pill-red">
               <span aria-hidden="true">🛑</span>
-              <T en="Counterfactual Run: DEMO-RUN-FAIL-001 · demo S1 DEF-MDQ-004 · Verdict: Blocked / No-Go" zh="模擬失敗演練：DEMO-RUN-FAIL-001 · 示範 S1 DEF-MDQ-004 · 裁決：Blocked / No-Go" />
+              <T en="Simulated run DEMO-RUN-FAIL-001 · simulated S1 (most severe) defect DEF-MDQ-004 · Verdict: Blocked / No-Go" zh="模擬執行 DEMO-RUN-FAIL-001 · 模擬的 S1（最嚴重）缺陷 DEF-MDQ-004 · 裁決：Blocked / No-Go" />
             </div>
           </div>
         </div>
@@ -88,12 +88,12 @@ export default function FailedRunDemo() {
               <div>
                 <header className="ct-stage-head">
                   <div className="ct-stage-step"><span><T en="STAGE 01 · TRIGGER CASE" zh="階段 01 · 觸發失敗案例" /></span><code>04-CASE</code></div>
-                  <h3>TC-MDQ-017 · case P0</h3>
+                  <h3>TC-MDQ-017 · P0</h3>
                   <p><T en="Reject stale-sequence market-data updates" zh="拒絕 sequence 已過期的行情更新" /></p>
                 </header>
                 <div className="ct-card-block">
                   <div className="ct-risk-item"><span><T en="Suite Target" zh="測試套件" /></span><code>test_order_book.py</code></div>
-                  <div className="ct-risk-item"><span><T en="Case priority" zh="案例 Priority" /></span><strong className="ct-text-red">case P0</strong></div>
+                  <div className="ct-risk-item"><span><T en="Case priority (P0 is highest)" zh="案例優先序（P0 最高）" /></span><strong className="ct-text-red">P0</strong></div>
                   <div className="ct-risk-item"><span><T en="Reproducibility" zh="重現率" /></span><strong className="ct-text-red"><T en="3 / 3 Fail" zh="3 / 3 次皆 Fail" /></strong></div>
                 </div>
               </div>
@@ -290,7 +290,7 @@ Actual: stale update replaced current state
         <span><T en="Synthetic demo · not part of the current formal CEX records" zh="Synthetic demo · 不屬於目前 CEX 的正式記錄" /></span>
         <div className="ct-footer-links">
           <a href={PORTFOLIO_URL}><T en={PORTFOLIO_BACK_LABEL.en} zh={PORTFOLIO_BACK_LABEL.zh} /></a>
-          <a href={siteHref("/run-records")}><T en="← Back to Test Cases and Run Records" zh="← 回到 Test Cases 與執行記錄" /></a>
+          <a href={siteHref("/run-records")}><T en="← Back to Test runs" zh="← 回到執行紀錄" /></a>
           <a href={siteHref("/history")}><T en="Design evolution →" zh="前往設計演進 →" /></a>
         </div>
       </footer>

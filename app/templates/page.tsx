@@ -17,12 +17,12 @@ export default function TemplatesPage() {
         zh: "九份 QA 範本（v0.4.0），附 ShopLite 電商結帳模擬範例，供閱讀與複製欄位，不是核准系統。",
       }}
       heading={{ en: "QA templates", zh: "QA 範本" }}
-      eyebrow={{ en: "Nine reading copies · v0.4.0", zh: "九份閱讀版 · v0.4.0" }}
+      eyebrow={{ en: "9 templates · v0.4.0", zh: "共 9 份 · v0.4.0" }}
     >
       <p className="record-lead">
         <T
-          en="Each link opens the matching v0.4.0 reading copy with the synthetic ShopLite checkout coupon example. English and Traditional Chinese stay in the same document pair."
-          zh="每條連結開啟對應的 v0.4.0 閱讀版，統一採用 ShopLite 電商結帳折扣碼模擬範例。英文與繁體中文是同一份文件的兩個版本。"
+          en="Each template comes with the same simulated example, a coupon at the ShopLite checkout, in English and Traditional Chinese."
+          zh="每份範本都附同一個模擬範例：ShopLite 電商結帳的折扣碼，中英文各一份。"
         />
       </p>
       <p className="record-lead">

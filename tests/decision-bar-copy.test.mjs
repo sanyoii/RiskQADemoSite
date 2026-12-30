@@ -63,10 +63,10 @@ test("current decision data produces the expired-approval verdict and status lin
   });
   assert.deepEqual(lampLegends(recorded).map((item) => item.status), ["hold"]);
   assert.equal(lampLegends(recorded)[0].explanation.zh, "暫緩：目前不核准發布。");
-  assert.equal(lampLegends(recorded)[0].explanation.en, "Hold: not approved for release for now.");
+  assert.equal(lampLegends(recorded)[0].explanation.en, "Hold: not approved for release.");
   assert.deepEqual(pinnedSnapshotLine(recorded), {
-    en: "Pinned snapshot: 2026-09-07 · SHA fc1e060 & 643b017 · expired self-review, not a current Go",
-    zh: "鎖定快照：2026-09-07 · SHA fc1e060 與 643b017 · 自審已過期，不是目前的 Go",
+    en: "Pinned snapshot: 2026-09-07 · Tested versions (commit SHA): fc1e060 & 643b017 · expired self-review, not a current Go",
+    zh: "鎖定快照：2026-09-07 · 受測版本（commit SHA）：fc1e060 與 643b017 · 自審已過期，不是目前的 Go",
   });
 });
 
@@ -132,7 +132,7 @@ test("an open high risk that is not the expired approval withdraws the verdict, 
     : repo));
   assert.deepEqual(decisionVerdict(otherHighRisk), GENERIC_HOLD);
   assert.equal(passedAtApprovalLine(otherHighRisk), null);
-  assert.match(exitCriteriaLine(otherHighRisk).en, /^Not met 6, to be confirmed 2, met 0\./);
+  assert.match(exitCriteriaLine(otherHighRisk).en, /^6 not met, 2 not verified, 0 met\./);
 
   const unlinkedHighRisk = recorded.map((repo, at) => (at === 1
     ? { ...repo, openHighRisks: [{ id: "RISK-unlinked", riskLevel: "high", relatedExitCriterion: null }] }
@@ -245,13 +245,13 @@ test("timeline cells come from the decision day, the latest checks, and the reco
 
 test("the exit-criteria line names one cause only when every unmet criterion traces to the expired approval", () => {
   assert.deepEqual(exitCriteriaLine(recorded), {
-    en: "Every unmet exit criterion is caused by the expired approval. The traceability matrix was not checked line by line, so it is marked to be confirmed.",
+    en: "Every unmet exit criterion is caused by the expired approval. The traceability matrix was not checked line by line, so it is marked not verified.",
     zh: "未滿足的結束條件都是核准過期造成的。追溯矩陣當時沒有逐條核對，標為待確認。",
   });
   assert.deepEqual(exitCriteriaLine(recorded.slice(0, 1)), exitCriteriaLine(recorded));
 
   const counts = {
-    en: "Not met 6, to be confirmed 2, met 0. Counts come from each repository's exit criteria.",
+    en: "6 not met, 2 not verified, 0 met. Counts come from each repository's exit criteria.",
     zh: "未滿足 6、待確認 2、已滿足 0。數字由各 repo 的結束條件計算。",
   };
   const otherHighRisk = recorded.map((repo, at) => (at === 0
@@ -266,7 +266,7 @@ test("the exit-criteria line names one cause only when every unmet criterion tra
     ...repo,
     exitCriteria: repo.exitCriteria.map((item) => ({ ...item, result: "met" })),
   }));
-  assert.equal(exitCriteriaLine(allMet).en, "Not met 0, to be confirmed 0, met 8. Counts come from each repository's exit criteria.");
+  assert.equal(exitCriteriaLine(allMet).en, "0 not met, 0 not verified, 8 met. Counts come from each repository's exit criteria.");
 
   const noUnknown = recorded.map((repo) => ({
     ...repo,
@@ -282,7 +282,7 @@ test("the exit-criteria line names one cause only when every unmet criterion tra
     exitCriteria: repo.exitCriteria.map((item) => (item.id === "EC-1" ? { ...item, result: "unknown" } : item)),
   }));
   assert.deepEqual(exitCriteriaLine(otherUnknown), {
-    en: "Every unmet exit criterion is caused by the expired approval. Also to be confirmed: Valid execution evidence, Traceability matrix.",
+    en: "Every unmet exit criterion is caused by the expired approval. Also not verified: Valid execution evidence, Traceability matrix.",
     zh: "未滿足的結束條件都是核准過期造成的。另有 2 項待確認：有效執行證據、追溯矩陣。",
   });
 });

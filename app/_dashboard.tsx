@@ -150,13 +150,13 @@ const whiteboardRows: WhiteboardAreaRow[] = [
   {
     id: "portfolio-rwd",
     repoGroup: "portfolio",
-    areaTitle: { en: "Portfolio · Bilingual & Chromium RWD", zh: "作品集 · 雙語內容與 Chromium RWD" },
+    areaTitle: { en: "Portfolio · Bilingual content & responsive layout (Chromium)", zh: "作品集 · 雙語內容與響應式版面（Chromium）" },
     areaRisk: { en: "RISK-I18N · EN/ZH parity and desktop/mobile viewports", zh: "RISK-I18N · 中英文內容一致，桌機與手機版面" },
     effortLabel: { en: "Med · Done", zh: "中 · 已完成" },
     effortTone: "med",
     milestones: [
       { label: { en: "✓ Basic checks", zh: "✓ 基本檢查" }, tone: "pass" },
-      { label: { en: "✓ EN/ZH & RWD", zh: "✓ 雙語與 RWD" }, tone: "pass" },
+      { label: { en: "✓ EN/ZH & responsive", zh: "✓ 雙語與響應式" }, tone: "pass" },
       { label: { en: "◌ Safari not tested", zh: "◌ Safari 未測" }, tone: "off" },
     ],
     qualityLabel: { en: "● Good", zh: "● 良好" },
@@ -223,7 +223,7 @@ interface ScenarioConfig {
   badgeType: "go" | "hold";
   tabSub: LocalizedText;
   activeLabel: string;
-  risks: Array<{ tier: "RISK" | "case P0" | "case P1" | "rule"; label: LocalizedText; status: LocalizedText }>;
+  risks: Array<{ tier: "RISK" | "P0" | "P1" | "rule"; label: LocalizedText; status: LocalizedText }>;
   exclusions: LocalizedText[];
   suiteTitle: LocalizedText;
   suiteBadge: string;
@@ -364,9 +364,9 @@ const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     tabSub: { en: "Blocked by demo S1 DEF-MDQ-004 and a confirmed Fail", zh: "因示範 S1 DEF-MDQ-004 與已確認 Fail 而 Blocked" },
     activeLabel: "DEMO-RUN-FAIL-001 · Counterfactual Gate Rejection",
     risks: [
-      { tier: "case P0", label: { en: "TC-MDQ-017 · Reject Stale Sequence Updates", zh: "TC-MDQ-017 · 拒絕過期序號覆蓋最新狀態" }, status: { en: "Fail", zh: "Fail" } },
-      { tier: "case P0", label: { en: "TC-MDQ-016 · Sequential Order Book Update", zh: "TC-MDQ-016 · 依序遞增更新 Order Book" }, status: { en: "Pass", zh: "Pass" } },
-      { tier: "case P1", label: { en: "TC-MDQ-018 · Reconnect Snapshot Recovery", zh: "TC-MDQ-018 · 斷線重連後恢復最新快照" }, status: { en: "Pass", zh: "Pass" } },
+      { tier: "P0", label: { en: "TC-MDQ-017 · Reject Stale Sequence Updates", zh: "TC-MDQ-017 · 拒絕過期序號覆蓋最新狀態" }, status: { en: "Fail", zh: "Fail" } },
+      { tier: "P0", label: { en: "TC-MDQ-016 · Sequential Order Book Update", zh: "TC-MDQ-016 · 依序遞增更新 Order Book" }, status: { en: "Pass", zh: "Pass" } },
+      { tier: "P1", label: { en: "TC-MDQ-018 · Reconnect Snapshot Recovery", zh: "TC-MDQ-018 · 斷線重連後恢復最新快照" }, status: { en: "Pass", zh: "Pass" } },
       { tier: "rule", label: { en: "A new Pass Run cannot approve itself", zh: "新的 Pass Run 不能自己核准" }, status: { en: "Enforced", zh: "強制攔截" } },
     ],
     exclusions: [
@@ -812,7 +812,7 @@ export function DecisionDashboard() {
             <header className="ct-stage-head">
               <div className="ct-stage-step"><span><T en="STAGE 01 · CHARTER & RISK" zh="階段 01 · 測試委託與風險" /></span><code>00–02</code></div>
               <h3><T en="Scope & Risk Prioritization" zh="範圍界定與風險優先順序" /></h3>
-              <p><T en="What must not break vs. explicit exclusions" zh="不可退讓的核心風險 vs. 誠實揭露之未測邊界" /></p>
+              <p><T en="Core risks and what is out of scope" zh="核心風險與排除範圍" /></p>
             </header>
             <div className="ct-card-block">
               <div className="ct-card-block-title">
@@ -822,7 +822,7 @@ export function DecisionDashboard() {
               {activeConfig.risks.map((risk, idx) => (
                 <div className="ct-risk-item" key={idx}>
                   <span>
-                    <code className={risk.tier === "case P0" ? "ct-p0-tag" : "ct-p1-tag"}>{risk.tier}</code>
+                    <code className={risk.tier === "P0" ? "ct-p0-tag" : "ct-p1-tag"}>{risk.tier}</code>
                     <T {...risk.label} />
                   </span>
                   <strong className={risk.status.en === "FAILED" ? "ct-text-red" : "ct-text-green"}><T {...risk.status} /></strong>
@@ -830,7 +830,7 @@ export function DecisionDashboard() {
               ))}
             </div>
             <div className="ct-oos-box">
-              <div className="ct-oos-title"><T en="◌ Explicit Out-of-Scope (Honest Boundaries)" zh="◌ 明確排除範圍（誠實揭露未測邊界）" /></div>
+              <div className="ct-oos-title"><T en="◌ Out of scope" zh="◌ 排除範圍" /></div>
               <div className="ct-oos-tags">
                 {activeConfig.exclusions.map((ex, idx) => (
                   <span className="ct-oos-tag" key={idx}><T {...ex} /></span>
@@ -950,7 +950,7 @@ export function DecisionDashboard() {
           <div>
             <header className="ct-stage-head">
               <div className="ct-stage-step"><span><T en="STAGE 04 · DECISION" zh="階段 04 · 最終發布裁決" /></span><code>07–08</code></div>
-              <h3><T en="Release line from the four columns" zh="由四列推出的發布結論" /></h3>
+              <h3><T en="Release decision" zh="發布結論" /></h3>
               <p><T en="Evidence-backed recommendation & TTL boundary" zh="具證據支撐之發布裁決與時效防線" /></p>
             </header>
             <div className={activeConfig.verdictTone === "hold" ? "ct-verdict-banner ct-verdict-banner-hold" : "ct-verdict-banner"}>
@@ -1003,7 +1003,7 @@ export function DecisionDashboard() {
                 <th><T en="Pinned Verdict" zh="快照裁決" /></th>
                 <th><T en="1. Unit / Static" zh="1. 單元／靜態" /></th>
                 <th><T en="2. Contract / Runtime" zh="2. 契約／執行期" /></th>
-                <th><T en="3. Live / RWD" zh="3. 即時／響應式" /></th>
+                <th><T en="3. Live / Responsive" zh="3. 即時／響應式" /></th>
                 <th><T en="4. Triage / Chronology" zh="4. 歷程／分流" /></th>
                 <th><T en="5. Risk Coverage" zh="5. 風險覆蓋深度" /></th>
                 <th><T en="6. Exclusions" zh="6. 未測邊界揭露" /></th>
@@ -1033,7 +1033,7 @@ export function DecisionDashboard() {
                 <td><code className="ct-badge-hold"><T en="Hold" zh="暫緩" /></code></td>
                 <td><span className="ct-cell-pill ct-c-pass">● 9/9 STATIC</span></td>
                 <td><span className="ct-cell-pill ct-c-pass">● 13/13 RUNTIME</span></td>
-                <td><span className="ct-cell-pill ct-c-pass">● EN/ZH + RWD</span></td>
+                <td><span className="ct-cell-pill ct-c-pass">● EN/ZH + RESPONSIVE</span></td>
                 <td><span className="ct-cell-pill ct-c-warn">▲ 1 BLOCKED→PASS</span></td>
                 <td><span className="ct-cell-pill ct-c-pass">● CORE &amp; EDGE</span></td>
                 <td><span className="ct-cell-pill ct-c-oos">◌ NON-CHROMIUM</span></td>
@@ -1121,7 +1121,6 @@ export function DecisionDashboard() {
               <li><time>{snapshot.releaseAssessment.expiresAt}</time><T en="Original validity boundary — not renewed by a later site build" zh="原有效期限 — 網站重新建置不會延長" /></li>
               <li><T en="Now — no later verified approval is inferred" zh="現在 — 不推定存在更晚的有效核准" /><strong><Label value={current.status} /></strong></li>
             </ol>
-            <p className="source-note"><T en="Chinese gate wording is translated for reading; original snapshots and historical claims are unchanged." zh="中文 Gate 內容提供英文翻譯；原始快照與歷史主張維持不變。" /></p>
             <dl className="decision-facts">
               <dt><T en="Environment" zh="環境" /></dt><dd>{snapshot.environment}</dd>
               <dt><T en="In scope" zh="測試範圍" /></dt><dd>{snapshot.testedScope.join(" · ")}</dd>

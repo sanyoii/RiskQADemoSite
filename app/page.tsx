@@ -49,7 +49,7 @@ function HomeBrief() {
   return (
     <div className="home-brief" id="home-brief">
       <section className="home-brief-card" data-home-section="exit-criteria" data-met={counts.met} data-not-met={counts.notMet} data-unknown={counts.unknown} aria-labelledby="home-exit-title">
-        <h2 id="home-exit-title"><T en="Exit criteria" zh="結束條件" /></h2>
+        <h2 id="home-exit-title"><T en="Exit criteria (EC)" zh="結束條件（EC）" /></h2>
         <p className="home-brief-lead"><T en={exitCriteriaCause.en} zh={exitCriteriaCause.zh} /></p>
         <ul className="home-brief-list">
           {exitCriteria.byId.map((item: { id: string; title: { en: string; zh: string }; notMet: number; unknown: number; met: number }) => (
@@ -57,7 +57,7 @@ function HomeBrief() {
               <code>{item.id}</code>
               <T en={item.title.en} zh={item.title.zh} />
               <T
-                en={`Not met ${item.notMet}, to be confirmed ${item.unknown}, met ${item.met}`}
+                en={`${item.notMet} not met · ${item.unknown} not verified · ${item.met} met`}
                 zh={`未滿足 ${item.notMet}、待確認 ${item.unknown}、已滿足 ${item.met}`}
               />
             </li>
@@ -94,7 +94,7 @@ function HomeBrief() {
       </section>
       {comparisons.map((section) => (
         <section className="home-brief-card" data-home-section="previous-comparison" data-repository={section.repository} aria-labelledby="home-compare-title" key={section.repository}>
-          <h2 id="home-compare-title"><T en={`Compared with last time · ${section.repository}`} zh={`跟上次相比 · ${section.repository}`} /></h2>
+          <h2 id="home-compare-title"><T en={`Changes since the last assessment · ${section.repository}`} zh={`跟上次相比 · ${section.repository}`} /></h2>
           <ul className="home-brief-list">
             {section.rows.map((row) => (
               <li className="home-compare-row" data-comparison-row={row.id} key={row.id}>

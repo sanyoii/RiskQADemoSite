@@ -114,7 +114,7 @@ test("server-renders human-readable Test Case and Run records", async () => {
   const html = await response.text();
 
   for (const text of [
-    "Test Cases 與執行記錄",
+    "執行紀錄",
     "39 個自動化檢查",
     "涵蓋 34 個 logical Test Case IDs",
     "5 個 Live market-data 檢查",
@@ -152,7 +152,7 @@ test("server-renders the synthetic failed Test Case and Run demo", async () => {
   const html = await response.text();
 
   for (const text of [
-    "Test Case Fail Demo",
+    "Failure drill",
     "這是合成示範，不是目前產品的測試結果",
     "Run Result",
     "Product Status",
@@ -296,8 +296,8 @@ test("server-renders Option B+C Hybrid Control Tower, 4-stage traceability board
     "SECTION 01 · PINNED SNAPSHOT RUNS",
     "SECTION 02 · LOGICAL TEST CASE CATALOG",
     "SECTION 03 · COUNTERFACTUAL HOLD DEMO",
-    "PART 1 · PINNED RELEASE RUN TELEMETRY MATRIX",
-    "PART 2 · INTERACTIVE CANONICAL TEST CASE WORKBENCH",
+    "Part 1 · Test runs (Sep 6–7, 2026)",
+    "Part 2 · Test case catalog",
   ]) {
     assert.ok(recordsHtml.includes(snippet), `missing chronology/workbench snippet on /run-records: ${snippet}`);
   }
@@ -364,10 +364,10 @@ test("shared shell renders lamps, the decision bar, enabled nav items, and the l
       assert.match(bar, /data-zh="暫緩核准；核准已於 2026-09-08 23:59（台北時間）到期。"/);
       assert.match(bar, /data-en="Approval on hold; the approval expired on 2026-09-13 20:40 \(Taipei time\)\."/);
       assert.match(bar, /data-zh="暫緩核准；核准已於 2026-09-13 20:40（台北時間）到期。"/);
-      assert.match(bar, /data-en="Hold: not approved for release for now\." data-zh="暫緩：目前不核准發布。"/);
+      assert.match(bar, /data-en="Hold: not approved for release\." data-zh="暫緩：目前不核准發布。"/);
     }
-    assert.match(bar, /data-en="Pinned snapshot: 2026-09-07 · SHA fc1e060 &amp; 643b017 · expired self-review, not a current Go"/);
-    assert.match(bar, /data-zh="鎖定快照：2026-09-07 · SHA fc1e060 與 643b017 · 自審已過期，不是目前的 Go"/);
+    assert.match(bar, /data-en="Pinned snapshot: 2026-09-07 · Tested versions \(commit SHA\): fc1e060 &amp; 643b017 · expired self-review, not a current Go"/);
+    assert.match(bar, /data-zh="鎖定快照：2026-09-07 · 受測版本（commit SHA）：fc1e060 與 643b017 · 自審已過期，不是目前的 Go"/);
     assert.ok(bar.includes("2026-09-07 23:11 (Taipei time)"));
     assert.ok(bar.includes("2026-09-07 23:11（台北時間）"));
     assert.ok(bar.includes("2026-09-08 23:59 (Taipei time)"));
@@ -554,7 +554,7 @@ test("exit criteria, risks, and design history pages match the P3 contract", asy
   assert.match(historyHtml, /href="\/dashboard-demo\/"/);
   assert.match(historyHtml, /href="\/dashboard-demo\/abc\/"/);
   assert.match(historyHtml, /href="\/dashboard-demo\/ac\/"/);
-  assert.match(historyHtml, /\/test-status\/history\//);
+  assert.match(historyHtml, /data-en="This page is archived\. The three previous addresses redirect here\."/);
   assert.match(historyHtml, /data-redirects="yes"/);
   assert.match(historyHtml, /data-zh="是"/);
   assert.doesNotMatch(historyHtml, /不會自動跳轉/);

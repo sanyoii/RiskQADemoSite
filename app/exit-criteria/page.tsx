@@ -17,12 +17,18 @@ export default function ExitCriteriaPage() {
         zh: "每個 repo 的四項結束條件，以及連到執行紀錄的證據。",
       }}
       heading={{ en: "Exit criteria", zh: "結束條件" }}
-      eyebrow={{ en: "Same four criteria for every repository", zh: "每個 repo 都是同一組四項結束條件" }}
+      eyebrow={{ en: "The same four criteria for every repository, EC-1 to EC-4", zh: "每個 repo 都是同一組四項結束條件，編號 EC-1 到 EC-4" }}
     >
       <p className="record-lead">
         <T
-          en="Approval still within its validity period follows the QA decision list. Its owner writes that item into the process source separately."
-          zh="「核准仍在效期內」依據 QA 定案清單。這一項由負責人另行寫入流程正本。"
+          en="The approver sets how long each approval lasts. The CEX project's first approval ran for about a day; after a rerun the next day it was renewed for about another day. The portfolio's ran for 7 days. The records give the dates but not the reason for these lengths."
+          zh="核准效期由核准人指定。CEX 專案第一次核准約 1 天，隔天重跑後續核，再給約 1 天。作品集是 7 天。紀錄只寫了日期，沒有寫為什麼是這個長度。"
+        />
+      </p>
+      <p className="record-lead">
+        <T
+          en="This process is heavier than two small projects need. It is oversized on purpose, as a demonstration. On a real project I would scale it to the risk."
+          zh="對兩個小專案來說，這套流程偏重。這是刻意放大的示範，真實專案會依風險縮放。"
         />
       </p>
       {pages.map((page: { repository: string; criteria: Array<{ id: string; title: { en: string; zh: string }; resultLabel: { en: string; zh: string }; tone: "good" | "warning" | "bad" | "unknown"; evidence: { en: string; zh: string }; links: string[]; anchorId: string }> }) => (

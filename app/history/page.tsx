@@ -18,8 +18,8 @@ export default function HistoryPage() {
       active="dashboard-demo"
       title={{ en: "Design evolution — QA Decision Desk", zh: "設計演進 — QA 決策台" }}
       description={{
-        en: "Archived design evolution. Previous URLs still open their original pages in this build.",
-        zh: "已封存的設計演進。這個版本的舊網址仍開啟原本的頁面。",
+        en: "Archived design evolution. The previous addresses redirect here.",
+        zh: "已封存的設計演進。舊網址會轉到這裡。",
       }}
       heading={{ en: "Design evolution", zh: "設計演進" }}
       eyebrow={{ en: "Not a second status source", zh: "不是另一份狀態來源" }}
@@ -29,8 +29,8 @@ export default function HistoryPage() {
       </p>
       <p>
         <T
-          en="This page is archived. The three previous addresses now use a meta refresh to /test-status/history/, with a canonical link and a link you can click. This page is that destination."
-          zh="此頁已封存。三個舊網址現在用 meta refresh 轉到 /test-status/history/，並附上 canonical 與可點連結。本頁就是那個目標。"
+          en="This page is archived. The three previous addresses redirect here."
+          zh="此頁已封存。三個舊網址都會轉到這裡。"
         />
       </p>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
@@ -56,12 +56,6 @@ export default function HistoryPage() {
           </tbody>
         </table>
       </div>
-      <p>
-        <T
-          en={`Later destination: ${history.destination}`}
-          zh={`之後的跳轉目標：${history.destination}`}
-        />
-      </p>
       <section aria-labelledby="retired-sketches-title">
         <h2 id="retired-sketches-title"><T en="Retired layout sketches" zh="已退役的版面示意" /></h2>
         <ul className="sketch-list">

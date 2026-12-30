@@ -51,8 +51,8 @@ export default function RisksPage() {
     >
       <p className="record-lead">
         <T
-          en="Risk level (High / Medium / Low), case Priority (P0–P2), and defect Severity (S1–S4) are separate; S1–S4 is reserved for observed defects."
-          zh="風險等級（高／中／低）、案例 Priority（P0–P2）與缺陷 Severity（S1–S4）彼此分開；S1–S4 專用於已發生的缺陷。"
+          en="Risk level (High / Medium / Low), case priority (P0–P2, P0 is highest) and defect severity (S1–S4, S1 is most severe) are separate. S1–S4 is used only for defects that were actually observed."
+          zh="風險等級（高／中／低）、案例優先序（P0–P2，P0 最高）與缺陷嚴重度（S1–S4，S1 最嚴重）彼此分開。S1–S4 只用在已發生的缺陷。"
         />
       </p>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
@@ -65,7 +65,7 @@ export default function RisksPage() {
               <th scope="col"><T en="Risk" zh="風險" /></th>
               <th scope="col"><T en="Owner" zh="負責人" /></th>
               <th scope="col"><T en="Handling" zh="處置" /></th>
-              <th scope="col"><T en="Related exit criterion" zh="相關結束條件" /></th>
+              <th scope="col"><T en="Related exit criterion (EC)" zh="相關結束條件（EC）" /></th>
               <th scope="col"><T en="Due" zh="期限" /></th>
             </tr>
           </thead>
@@ -77,7 +77,7 @@ export default function RisksPage() {
                 <Cell en="Risk" zh="風險"><T en={risk.title.en} zh={risk.title.zh} /></Cell>
                 <Cell en="Owner" zh="負責人">{risk.owner}</Cell>
                 <Cell en="Handling" zh="處置"><T en={risk.handling.en} zh={risk.handling.zh} /></Cell>
-                <Cell en="Related exit criterion" zh="相關結束條件">
+                <Cell en="Related exit criterion (EC)" zh="相關結束條件（EC）">
                   {risk.relatedExitCriterion
                     ? <a href={siteHref(`/exit-criteria/#${risk.repository}-${risk.relatedExitCriterion}`)}>{risk.relatedExitCriterion}</a>
                     : <T en="None" zh="無" />}

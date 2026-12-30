@@ -101,7 +101,7 @@ test("home decision card states the hold, its cause, and the dated record", asyn
   const [cex, portfolio] = rows;
 
   assert.ok(cex.includes("cex-market-data-quality-lab"));
-  assert.ok(cex.includes(pair("Checks on public crypto-exchange market data", "交易所公開行情的檢查工具")));
+  assert.ok(cex.includes(pair("Checks on public market data from a crypto exchange (CEX)", "加密貨幣交易所（CEX）公開行情的檢查工具")));
   assert.ok(cex.includes(pair("45/45 passed", "45/45 通過")));
   assert.ok(cex.includes(pair("Sep 7, 2026", "2026-09-07")), "cex decided day (Taipei)");
   assert.ok(cex.includes(pair("Sep 8, 2026, 23:59", "2026-09-08 23:59")), "cex expiry");
@@ -134,7 +134,7 @@ test("home decision card states the hold, its cause, and the dated record", asyn
   assert.ok(!visible.includes("View exit criteria"), "exit-criteria link left the decision card");
   const exitCard = slice(html, /<section class="home-brief-card" data-home-section="exit-criteria"[\s\S]*?<\/section>/, "exit-criteria card");
   assert.ok(exitCard.includes(pair(
-    "Every unmet exit criterion is caused by the expired approval. The traceability matrix was not checked line by line, so it is marked to be confirmed.",
+    "Every unmet exit criterion is caused by the expired approval. The traceability matrix was not checked line by line, so it is marked not verified.",
     "未滿足的結束條件都是核准過期造成的。追溯矩陣當時沒有逐條核對，標為待確認。",
   )), "one-cause sentence sits in the exit-criteria card");
 
@@ -148,7 +148,7 @@ test("home decision card states the hold, its cause, and the dated record", asyn
 
   assert.match(bar, /<details class="decision-bar-details">/, "details stay available");
   assert.ok(!bar.includes('class="decision-bar-rows"'), "the three stacked Hold rows are replaced on the homepage");
-  assert.ok(!bar.includes("not approved for release for now"), "legend row is replaced on the homepage");
+  assert.ok(!bar.includes("not approved for release"), "legend row is replaced on the homepage");
 });
 
 test("evidence links sit between the decision card and the brief", async () => {
@@ -168,7 +168,7 @@ test("evidence links sit between the decision card and the brief", async () => {
   assert.ok(order.every((index) => index >= 0), `missing landmark: ${order}`);
   assert.deepEqual(order, [...order].sort((a, b) => a - b), "first-screen order");
 
-  assert.ok(!html.includes("Not met 6, to be confirmed 2, met 0"), "the raw unmet count no longer leads the brief");
+  assert.ok(!html.includes("6 not met, 2 not verified, 0 met"), "the raw unmet count no longer leads the brief");
 });
 
 // Status board: moved up to sit right under the evidence links, dated, and reworded (approved 2026-12-25).
@@ -247,7 +247,7 @@ const BOARD_COPY = [
     "測試當時 BTCUSDT 的 REST 與 WebSocket 即時連線正常。結果受網路與交易所限流影響，無法離線重現。",
   ],
   ["5 live checks ↗", "5 項即時檢查 ↗"],
-  ["Portfolio · Bilingual & Chromium RWD", "作品集 · 雙語內容與 Chromium RWD"],
+  ["Portfolio · Bilingual content & responsive layout (Chromium)", "作品集 · 雙語內容與響應式版面（Chromium）"],
   ["RISK-I18N · EN/ZH parity and desktop/mobile viewports", "RISK-I18N · 中英文內容一致，桌機與手機版面"],
   ["◌ Safari not tested", "◌ Safari 未測"],
   [
@@ -588,4 +588,70 @@ test("both READMEs separate what the dashboard shows from what the repository ho
     for (const wanted of [shows, holds, `](${record})`]) assert.ok(text.includes(wanted), `${file} missing: ${wanted}`);
     assert.ok(!text.includes(gone), `${file} still contains: ${gone}`);
   }
+});
+
+// Plan batch A, items A.4, A.6, A.7 and A.9.
+const mainOf = (html) => slice(html, /<main\b[\s\S]*<\/main>/, "main");
+
+test("codes are explained where each page first shows them", async () => {
+  const home = mainOf(await page("/"));
+  assert.ok(home.includes(pair("Checks on public market data from a crypto exchange (CEX)", "加密貨幣交易所（CEX）公開行情的檢查工具")), "CEX");
+  assert.ok(home.includes(pair("Exit criteria (EC)", "結束條件（EC）")), "EC on the homepage");
+  assert.ok(home.includes(pair("No open high risk or S1 (most severe) defect", "沒有未解決的高風險或 S1（最嚴重）缺陷")), "S1 on the homepage");
+  assert.ok(home.includes("Tested versions (commit SHA): fc1e060 & 643b017"), "SHA");
+
+  const exit = mainOf(await page("/exit-criteria"));
+  assert.ok(exit.includes(pair("The same four criteria for every repository, EC-1 to EC-4", "每個 repo 都是同一組四項結束條件，編號 EC-1 到 EC-4")), "EC on the exit criteria page");
+
+  const risks = mainOf(await page("/risks"));
+  assert.ok(risks.includes("case priority (P0–P2, P0 is highest) and defect severity (S1–S4, S1 is most severe)"), "P0 and S1 on the risks page");
+  assert.ok(risks.includes(pair("Related exit criterion (EC)", "相關結束條件（EC）")), "EC on the risks page");
+
+  const runs = mainOf(await page("/run-records"));
+  assert.ok(runs.includes(pair("Case priority (P0 is highest)", "案例優先序（P0 最高）")), "P0 on the test runs page");
+  assert.ok(runs.includes(pair("Repository and tested version (commit SHA)", "受測專案與版本（commit SHA）")), "SHA on the test runs page");
+
+  const drill = mainOf(await page("/run-records/fail-demo"));
+  assert.ok(drill.includes("simulated S1 (most severe) defect DEF-MDQ-004"), "S1 on the failure drill page");
+});
+
+test("page headings match the names in the navigation", async () => {
+  for (const [path, en, zh] of [
+    ["/exit-criteria", "Exit criteria", "結束條件"],
+    ["/risks", "Risks", "風險"],
+    ["/run-records", "Test runs", "執行紀錄"],
+    ["/run-records/fail-demo", "Failure drill", "失敗演練"],
+    ["/templates", "QA templates", "QA 範本"],
+  ]) {
+    const h1 = slice(await page(path), /<h1\b[\s\S]*?<\/h1>/, `h1 of ${path}`);
+    assert.ok(h1.includes(pair(en, zh)), `${path}: ${h1}`);
+  }
+});
+
+test("internal wording and the flagged English phrases are gone", async () => {
+  const gone = [
+    "定案清單", "流程正本", "九份閱讀版", "閱讀版", "process source", "reading cop", "for now.", "Compared with last time",
+    "Honest Boundar", "誠實揭露", "TELEMETRY MATRIX", "TEST CASE WORKBENCH", "Chinese gate wording", "to be confirmed", "To be confirmed",
+    "Postponed", "is no longer in the future", "meta refresh", "Release line from the four columns", "Chromium RWD", "EN/ZH &amp; RWD", "EN/ZH & RWD",
+  ];
+  for (const path of ["/", "/exit-criteria", "/risks", "/run-records", "/run-records/fail-demo", "/history", "/templates"]) {
+    const main = mainOf(await page(path));
+    for (const text of gone) assert.ok(!main.includes(text), `${path} still says: ${text}`);
+  }
+});
+
+test("exit criteria page says how long approvals ran and that the process is oversized on purpose", async () => {
+  const main = mainOf(await page("/exit-criteria"));
+  // The records name the approver and the dates. They give no reason for the length, so the page must not invent one.
+  assert.ok(main.includes("The records give the dates but not the reason for these lengths."));
+  assert.ok(main.includes("紀錄只寫了日期，沒有寫為什麼是這個長度。"));
+  assert.ok(main.includes("On a real project I would scale it to the risk."));
+  assert.ok(main.includes("真實專案會依風險縮放。"));
+  assert.ok(main.includes("The approval expired on 2026-09-08 23:59 (Taipei time)"));
+  assert.ok(!/UNRESOLVED_S1/.test(main));
+
+  const { default: records } = await import("../data/release-records.json", { with: { type: "json" } });
+  const days = (record) => (Date.parse(record.expiresAt) - Date.parse(record.decidedAt)) / 86_400_000;
+  assert.equal(Math.round(days(records.find((r) => r.repository === "cex-market-data-quality-lab"))), 1);
+  assert.equal(Math.round(days(records.find((r) => r.repository === "sanyoii.github.io"))), 7);
 });

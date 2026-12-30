@@ -13,8 +13,8 @@
         "en": "Archived display. An archived record from September 2026: it will not be re-approved, retested or updated."
       },
       "description": {
-        "zh": "交易所公開行情的檢查工具",
-        "en": "Checks on public crypto-exchange market data"
+        "zh": "加密貨幣交易所（CEX）公開行情的檢查工具",
+        "en": "Checks on public market data from a crypto exchange (CEX)"
       },
       "risks": "../risks.json#cex-market-data-quality-lab"
     },

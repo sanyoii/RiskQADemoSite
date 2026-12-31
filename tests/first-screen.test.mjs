@@ -177,7 +177,6 @@ const BOARD_COPY = [
   // view switch and project filter
   ["View", "檢視"],
   ["Board", "白板"],
-  ["Evidence and traceability", "證據與追溯"],
   ["Preview a failure", "預覽失敗情況"],
   ["All (6)", "全部（6）"],
   ["CEX", "CEX"],
@@ -274,7 +273,7 @@ const BOARD_COPY = [
   ["More evidence", "更多證據"],
   ["canonical cases (35 automated, 5 live), run as 45 checks", "個標準案例（35 自動、5 即時），執行時是 45 項檢查"],
   ["JUnit report digests (SHA-256)", "份 JUnit 報告的 SHA-256 雜湊"],
-  ["Traceability board", "追溯看板"],
+  ["QA templates", "QA 範本"],
   ["exit criteria, the same for both projects", "項結束條件，兩個專案相同"],
 ];
 
@@ -310,9 +309,9 @@ test("status board sits right under the evidence links, dated and in plain words
   assert.ok(order.every((index) => index >= 0), `missing landmark: ${order}`);
   assert.deepEqual(order, [...order].sort((a, b) => a - b), "evidence links, then the board, then the brief");
 
-  // Board view only: from the board wrapper to the start of the (visually hidden) evidence view.
+  // Board view only: from the board wrapper to the start of the hidden legacy container.
   const start = html.indexOf('class="lt-whiteboard-view"');
-  const end = html.indexOf('class="ct-control-strip"');
+  const end = html.indexOf('class="ct-legacy-ssr-contract"', start);
   assert.ok(start >= 0 && end > start, "board view not found");
   const board = html.slice(start, end);
 
@@ -407,7 +406,7 @@ test("case catalog matches the test-case document pinned at approval", async () 
   }
 });
 
-test("run totals, case counts and evidence-view links say what the records say", async () => {
+test("run totals and case counts say what the records say", async () => {
   const { readFileSync } = await import("node:fs");
   const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
   const runs = JSON.parse(read("../data/release-records.json")).flatMap((record) => record.runs);
@@ -422,14 +421,6 @@ test("run totals, case counts and evidence-view links say what the records say",
 
   assert.equal(latest[0] + latest[1], 45, "the 40 CEX cases run as 45 checks");
   const source = read("../app/_dashboard.tsx");
-  const holdSim = source.slice(source.indexOf('criteriaCount: "Gate Blocked"'), source.indexOf("],", source.indexOf('criteriaCount: "Gate Blocked"')));
-  assert.ok(holdSim.includes("G3 ·") && !holdSim.includes("G6"), "the simulated hold fails at G3, as its table row says");
-  assert.equal(count(holdSim, "S1"), 2, "the simulated hold lists the open S1 once, in English and Chinese");
-  assert.ok(holdSim.includes('zh: "沒有未解決的 S1" }, result: { en: "× DEF-MDQ-004"'), "that row names the defect");
-  assert.match(source, /href="\/history">\s*<T en="📐 View the design evolution →"/, "the design-evolution link goes to the history page");
-  for (const text of ["📐 View the design evolution →", "📐 檢視設計演進 →", "Gate checks (exit criteria are listed on their own page)", "關卡核對（結束條件另列一頁）", "▲ HOLD AT G3", "🔍 Inspect 67 Checks (CEX 45 + Portfolio 22) & 40 CEX Canonical Cases →", "🔍 檢視 67 項檢查（CEX 45＋作品集 22）與 40 項 CEX 標準案例 →", '"4/4 Checks"']) {
-    assert.ok(source.includes(text), `dashboard source missing: ${text}`);
-  }
   for (const gone of ["6 Policy Rules", "6 條裁決規則", "v4.0 ADR", "HOLD AT G6", '"Release Gate Criteria Check"', "4/4 Met", "是兩套", "Exit · unresolved demo S1", "Inspect 67 Checks &"]) assert.ok(!source.includes(gone), `dashboard source still contains: ${gone}`);
 });
 
@@ -570,9 +561,7 @@ test("pages call the JUnit digests recorded, not verified", async () => {
   assert.ok(html.includes(pair("Original JUnit Digests + 40 Canonical Cases (35 auto + 5 live) · Local Paths Stripped", "原始 JUnit 雜湊 ＋ 40 項標準案例（35 自動化＋5 Live）· 已移除本機路徑")), "page header calls the digests original");
   assert.equal(count(html, pair("The copy of this JUnit file in the repository has its hostname redacted, so it hashes differently. This digest is for the file as written.", "repo 裡這份 JUnit 檔的 hostname 已遮蔽，雜湊會不同。這裡列的是原檔的雜湊。")), 2, "both 7 September runs carry the redaction note");
 
-  // The evidence view is not server-rendered, so its copy is checked in the source.
   const source = readFileSync(new URL("../app/_dashboard.tsx", import.meta.url), "utf8");
-  for (const text of ["JUnit SHA-256 digests", "JUnit 原始檔的 SHA-256 雜湊", 'result: "RECORDED"', "SHA-256 Recorded", "Digests of 6 JUnit reports", "6 份 JUnit 報告的雜湊"]) assert.ok(source.includes(text), `dashboard source missing: ${text}`);
   for (const gone of ["Digest Verification", "雜湊驗證", "SHA-256 Match", "Commit Truth Sync"]) assert.ok(!source.includes(gone), `dashboard source still contains: ${gone}`);
 });
 
@@ -654,4 +643,66 @@ test("exit criteria page says how long approvals ran and that the process is ove
   const days = (record) => (Date.parse(record.expiresAt) - Date.parse(record.decidedAt)) / 86_400_000;
   assert.equal(Math.round(days(records.find((r) => r.repository === "cex-market-data-quality-lab"))), 1);
   assert.equal(Math.round(days(records.find((r) => r.repository === "sanyoii.github.io"))), 7);
+});
+
+// Plan batch B, items B.1 and B.2 (evidence view).
+const visibleMain = (html) => {
+  const main = mainOf(html);
+  const hidden = main.indexOf('class="ct-sr-compat"');
+  return hidden < 0 ? main : main.slice(0, hidden);
+};
+
+test("the homepage has two views and no hidden copy of the evidence view", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = await page("/");
+  const tabs = slice(html, /<div class="lt-mode-tabs"[\s\S]*?<\/div>/, "view switch");
+  assert.equal(count(tabs, "<button"), 2, "board and failure preview");
+  assert.match(html, /href="[^"]*\/templates\/?"[^>]*>\s*<strong>00–08<\/strong>/, "the 00–08 shortcut opens the templates page");
+
+  const source = readFileSync(new URL("../app/_dashboard.tsx", import.meta.url), "utf8");
+  for (const gone of ["ct-control-strip", "ct-trace-board", "Evidence and traceability", "證據與追溯", "CORE &amp; EDGE", "unaccepted S2", "未接受的 S2", "00–08 Linked"]) {
+    assert.ok(!html.includes(gone), `homepage still contains: ${gone}`);
+    assert.ok(!source.includes(gone.replace("&amp;", "&")) && !source.includes(gone), `dashboard source still contains: ${gone}`);
+  }
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  for (const gone of [".ct-scenario", ".ct-s-tab", ".ct-kpi", ".ct-hold-sim", ".ct-oos-"]) assert.ok(!css.includes(gone), `stylesheet still contains: ${gone}`);
+});
+
+test("test runs page lists the gates each snapshot recorded at approval", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = visibleMain(await page("/run-records"));
+  const zh = { G1: "自動化測試範圍已接受", G3: "必要的自動化測試全過", G6: "負責人自我審查已記錄（不是獨立審查）" };
+  const repositories = JSON.parse(readFileSync(new URL("../data/decision-index.json", import.meta.url), "utf8")).repositories;
+  const lists = html.match(/<ul class="recorded-gates">[\s\S]*?<\/ul>/g) ?? [];
+  assert.equal(lists.length, repositories.length, "one list per project");
+  for (const { snapshot } of repositories) {
+    const card = html.slice(html.indexOf(`SHA ${snapshot.repository.fullSha.slice(0, 12)}`));
+    const list = slice(card, /<ul class="recorded-gates">[\s\S]*?<\/ul>/, snapshot.repository.name);
+    assert.deepEqual([...list.matchAll(/<code>(G\d)<\/code>/g)].map((m) => m[1]), snapshot.gates.map((gate) => gate.id));
+    for (const gate of snapshot.gates) {
+      assert.equal(gate.state, "complete", `${gate.id} is shown as done`);
+      const en = gate.id === "G6" ? `${gate.title} (not an independent review)` : gate.title;
+      assert.ok(list.includes(pair(en, zh[gate.id])), `gate copy: ${gate.id}`);
+    }
+  }
+});
+
+test("failure drill names the three cases of the simulated run", async () => {
+  const html = visibleMain(await page("/run-records/fail-demo"));
+  assert.ok(html.includes(pair("Cases in this simulated run: 1 failed, 2 passed", "這次模擬執行的案例：1 個失敗、2 個通過")), "list heading");
+  for (const [id, en, zh, state] of [
+    ["TC-MDQ-016", "Accept updates that arrive in sequence", "接受依序到達的更新", "Pass"],
+    ["TC-MDQ-017", "Reject updates with an old sequence number", "拒絕舊序號的更新", "Fail"],
+    ["TC-MDQ-018", "Restore the latest snapshot after reconnecting", "斷線重連後恢復最新快照", "Pass"],
+  ]) {
+    const row = slice(html, new RegExp(`<article class="fail-case-row"[^>]*>(?:(?!</article>)[\\s\\S])*${id}[\\s\\S]*?</article>`), id);
+    assert.ok(row.includes(pair(en, zh)), `${id} title`);
+    assert.match(row, new RegExp(`data-state="${state}"`), `${id} result`);
+  }
+  assert.doesNotMatch(html, /0\.18s|0\.21s|0\.44s/, "no made-up durations");
+  // A command that selects one test cannot produce a log with three results.
+  const command = html.match(/<code>(python -m pytest [^<]*)<\/code>/)?.[1];
+  assert.ok(command, "log command");
+  assert.doesNotMatch(command, /::/, "the command runs the whole file, not one test");
+  assert.match(html, /1 failed, 2 passed in/, "log total matches the three cases");
 });

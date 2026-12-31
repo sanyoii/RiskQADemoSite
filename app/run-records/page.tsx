@@ -5,6 +5,7 @@ import { ControlTowerNav } from "../_shared-nav";
 import { RecordsWorkbench } from "./_records-workbench";
 import { august17DeterministicGroups, caseGroupTitlesEn, caseTextEn, liveGroups, manualGroups, type TestCaseGroup } from "./cases";
 import releaseRecords from "../../data/release-records.json";
+import { dashboardData } from "../dashboard-data";
 
 export const dynamic = "force-static";
 
@@ -17,6 +18,17 @@ function sanitizeCommand(raw: string): string {
 
 function formatRunTime(iso: string): string {
   return iso.replace("T", " ").replace(/\.\d+Z$/, " UTC").replace(/Z$/, " UTC");
+}
+
+// Gate IDs and English titles come from the snapshot; this adds the page wording.
+const gateCopy: Record<string, { enNote?: string; zh: string }> = {
+  G1: { zh: "自動化測試範圍已接受" },
+  G3: { zh: "必要的自動化測試全過" },
+  G6: { enNote: " (not an independent review)", zh: "負責人自我審查已記錄（不是獨立審查）" },
+};
+
+function recordedGates(sha: string) {
+  return dashboardData.repositories.find(({ snapshot }) => snapshot.repository.fullSha === sha)?.snapshot.gates ?? [];
 }
 
 const runGroups = [
@@ -200,6 +212,16 @@ export default function RunRecords() {
               <dl className="technical-list">
                 <dt><T en="Tested version" zh="受測版本" /></dt><dd><code>{record.subjectSha}</code></dd>
                 <dt><T en="Review" zh="審查" /></dt><dd><T en="William · Owner self-review; overlapping roles disclosed" zh="William · 負責人自我審查；已揭露角色重疊" /></dd>
+                <dt><T en="Gates at approval" zh="核准當時的關卡" /></dt>
+                <dd>
+                  <ul className="recorded-gates">
+                    {recordedGates(record.subjectSha).map(gate => (
+                      <li key={gate.id}>
+                        <span aria-hidden="true">{gate.state === "complete" ? "✓" : "○"}</span> <code>{gate.id}</code> <T en={`${gate.title}${gateCopy[gate.id]?.enNote ?? ""}`} zh={gateCopy[gate.id]?.zh ?? gate.title} /> · {gate.state === "complete" ? <T en="Done" zh="已完成" /> : <T en="Not done" zh="未完成" />}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
                 <dt><T en="Decision recorded" zh="決定記錄時間" /></dt><dd>{record.decidedAt}</dd>
                 <dt><T en="Approval expiry" zh="核准到期時間" /></dt><dd>{record.expiresAt}</dd>
                 <dt><T en="In scope" zh="驗收範圍" /></dt><dd>{record.scope.join(" · ")}</dd>

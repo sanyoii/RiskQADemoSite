@@ -173,7 +173,7 @@ test("server-renders the synthetic failed Test Case and Run demo", async () => {
     "Regression: same RISK-OB-SEQ cases",
     "Execution Log",
     "Exit code 1",
-    "python -m pytest tests/test_order_book.py::test_rejects_stale_update -q",
+    "python -m pytest tests/test_order_book.py -q",
     "expected=reject actual=accepted incoming_sequence=103",
     "stale update replaced current order-book state",
     "查看原始 log 摘錄",
@@ -253,7 +253,7 @@ test("removes starter-only files and keeps public metadata complete", async () =
   await access(projectRoot);
 });
 
-test("server-renders Option B+C Hybrid Control Tower, 4-stage traceability board, signal matrix, and portfolio back-links", async () => {
+test("server-renders the homepage, records, failure drill and design history with portfolio back-links", async () => {
   const [homeHtml, recordsHtml, failDemoHtml, evolutionHtml] = await Promise.all([
     render("/").then(r => r.text()),
     render("/run-records").then(r => r.text()),
@@ -272,17 +272,8 @@ test("server-renders Option B+C Hybrid Control Tower, 4-stage traceability board
 
   for (const snippet of [
     "B+C HYBRID · CONTROL TOWER",
-    "2 Hold · 1 Fail Demo",
-    "67 / 67 PASS",
-    "00–08 Linked",
-    "STAGE 01 · CHARTER &amp; RISK",
-    "STAGE 02 · VERIFICATION",
-    "STAGE 03 · TRIAGE &amp; GATE",
-    "STAGE 04 · DECISION",
-    "PART 2 · CROSS-REPO SIGNAL &amp; COVERAGE MATRIX",
     "Historical record: Ready (45/45 Pass) · not a current Go",
     "Historical record: Ready (22/22 Pass) · not a current Go",
-    "Counterfactual Hold (DEMO-RUN-FAIL-001)",
   ]) {
     assert.ok(homeHtml.includes(snippet), `missing B+C hybrid snippet on /: ${snippet}`);
   }

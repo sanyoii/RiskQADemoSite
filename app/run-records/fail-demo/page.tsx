@@ -20,11 +20,10 @@ const cases: Array<{
   titleEn: string;
   priority: string;
   status: CaseStatus;
-  duration: string;
 }> = [
-  { id: "TC-MDQ-016", title: "接受依序增加的 market-data update", titleEn: "Accept sequentially increasing market-data updates", priority: "P0", status: "Pass", duration: "0.18s" },
-  { id: "TC-MDQ-017", title: "拒絕 sequence 已過期的 update", titleEn: "Reject stale-sequence updates", priority: "P0", status: "Fail", duration: "0.21s" },
-  { id: "TC-MDQ-018", title: "斷線重連後恢復最新 snapshot", titleEn: "Restore the latest snapshot after reconnecting", priority: "P1", status: "Pass", duration: "0.44s" },
+  { id: "TC-MDQ-016", title: "接受依序到達的更新", titleEn: "Accept updates that arrive in sequence", priority: "P0", status: "Pass" },
+  { id: "TC-MDQ-017", title: "拒絕舊序號的更新", titleEn: "Reject updates with an old sequence number", priority: "P0", status: "Fail" },
+  { id: "TC-MDQ-018", title: "斷線重連後恢復最新快照", titleEn: "Restore the latest snapshot after reconnecting", priority: "P1", status: "Pass" },
 ];
 
 function Result({ state, children }: { state: "Pass" | "Fail" | "At Risk" | "No-Go" | "Blocked"; children: React.ReactNode }) {
@@ -162,6 +161,19 @@ export default function FailedRunDemo() {
         </div>
       </details>
 
+      <section className="demo-cases" aria-labelledby="demo-cases-title">
+        <h2 className="demo-cases-title" id="demo-cases-title"><T en="Cases in this simulated run: 1 failed, 2 passed" zh="這次模擬執行的案例：1 個失敗、2 個通過" /></h2>
+        <div className="fail-case-list" role="list" aria-label="Test Case results" data-aria-label-en="Test Case results" data-aria-label-zh="測試案例結果">
+          {cases.map((testCase) => (
+            <article className="fail-case-row" data-state={testCase.status} role="listitem" key={testCase.id}>
+              <div><span className="fail-case-id">{testCase.id}</span><strong><T en={testCase.titleEn} zh={testCase.title} /></strong></div>
+              <span><T en={`Case priority ${testCase.priority}`} zh={`案例優先序 ${testCase.priority}`} /></span>
+              <Result state={testCase.status}>{testCase.status}</Result>
+            </article>
+          ))}
+        </div>
+      </section>
+
       {/* PART 2 (Option A): Split Inspector for Expected/Actual Diff, Defect & Pytest Terminal */}
       <div className="ct-section-bar">
         <div className="ct-section-title">
@@ -214,7 +226,7 @@ export default function FailedRunDemo() {
           </header>
           <p className="log-disclosure"><T en="Only logs directly supporting the failure decision are shown; secrets, internal paths, and unrelated output were removed." zh="只顯示與失敗判斷直接相關的 log；secrets、內部路徑與無關輸出已移除。" /></p>
           <dl className="log-meta">
-            <dt>Command</dt><dd><code>python -m pytest tests/test_order_book.py::test_rejects_stale_update -q</code></dd>
+            <dt>Command</dt><dd><code>python -m pytest tests/test_order_book.py -q</code></dd>
             <dt>Source</dt><dd>DEMO-RUN-FAIL-001 · sanitized excerpt</dd>
           </dl>
           <ol className="log-lines" aria-label="Execution log lines">
@@ -261,16 +273,6 @@ Actual: stale update replaced current state
             </div>
             <Result state="Fail">Fail</Result>
           </header>
-          <div className="fail-case-list" role="list" aria-label="Test Case results">
-            {cases.map((testCase) => (
-              <article className="fail-case-row" data-state={testCase.status} role="listitem" key={testCase.id}>
-                <div><span className="fail-case-id">{testCase.id}</span><strong><T en={testCase.titleEn} zh={testCase.title} /></strong></div>
-                <span><T en={`case ${testCase.priority}`} zh={`案例 ${testCase.priority}`} /></span>
-                <span>{testCase.duration}</span>
-                <Result state={testCase.status}>{testCase.status}</Result>
-              </article>
-            ))}
-          </div>
           <details className="failed-case-detail" open>
             <summary><span>×</span><strong><T en="TC-MDQ-017 failure details" zh="TC-MDQ-017 失敗詳情" /></strong></summary>
           </details>

@@ -3,7 +3,6 @@ import { pageLanguageData, T } from "../_i18n";
 import { DecisionBar } from "../_decision-bar";
 import { ControlTowerNav } from "../_shared-nav";
 import { RecordsWorkbench } from "./_records-workbench";
-import { august17DeterministicGroups, caseGroupTitlesEn, caseTextEn, liveGroups, manualGroups, type TestCaseGroup } from "./cases";
 import releaseRecords from "../../data/release-records.json";
 import { dashboardData } from "../dashboard-data";
 
@@ -29,60 +28,6 @@ const gateCopy: Record<string, { enNote?: string; zh: string }> = {
 
 function recordedGates(sha: string) {
   return dashboardData.repositories.find(({ snapshot }) => snapshot.repository.fullSha === sha)?.snapshot.gates ?? [];
-}
-
-const runGroups = [
-  {
-    title: "修正後執行 — 歷史記錄",
-    titleEn: "Post-fix execution — Historical",
-    note: "這組 Run 保留當時版本的結果，不用來核准目前版本。",
-    noteEn: "These Runs retain results for the historical version, not approval of the current version.",
-    records: [
-      { runId: "RUN-20260817T015452830Z-8fd5081254b5-DETERMINISTIC", label: "自動化測試", labelEn: "Automated tests", summary: "39 個自動化檢查，涵蓋 34 個 logical Test Case IDs", summaryEn: "39 automated checks covering 34 logical Test Case IDs", time: "2026/08/17 09:57（台灣時間）", timeEn: "2026/08/17 09:57 (Taiwan time)", groups: august17DeterministicGroups },
-      { runId: "RUN-20260817T015452830Z-8fd5081254b5-LIVE", label: "Live market-data 測試", labelEn: "Live market-data tests", summary: "5 個 Live market-data 檢查", summaryEn: "5 Live market-data checks", time: "2026/08/17 09:58（台灣時間）", timeEn: "2026/08/17 09:58 (Taiwan time)", groups: liveGroups },
-      { runId: "RUN-20260817T015452830Z-8fd5081254b5-MANUAL", label: "人工檢查", labelEn: "Manual checks", summary: "2 個人工檢查", summaryEn: "2 manual checks", time: "2026/08/17 09:58（台灣時間）", timeEn: "2026/08/17 09:58 (Taiwan time)", groups: manualGroups },
-    ],
-  },
-  {
-    title: "較早執行 — 未採用",
-    titleEn: "Earlier execution — Not used",
-    note: "這組 Run 的測試結果雖為 Pass，但流程記錄不符合要求，所以只保留歷程，不用來做目前決定。",
-    noteEn: "These Runs passed, but their process records did not meet requirements. They remain in the history and do not support the current decision.",
-    records: [
-      { runId: "RUN-20260817T013741977Z-8fd5081254b5-DETERMINISTIC", label: "自動化測試", labelEn: "Automated tests", summary: "39 個自動化檢查，涵蓋 34 個 logical Test Case IDs", summaryEn: "39 automated checks covering 34 logical Test Case IDs", time: "2026/08/17 09:40（台灣時間）", timeEn: "2026/08/17 09:40 (Taiwan time)", groups: august17DeterministicGroups },
-      { runId: "RUN-20260817T013741977Z-8fd5081254b5-LIVE", label: "Live market-data 測試", labelEn: "Live market-data tests", summary: "5 個 Live market-data 檢查", summaryEn: "5 Live market-data checks", time: "2026/08/17 09:40（台灣時間）", timeEn: "2026/08/17 09:40 (Taiwan time)", groups: liveGroups },
-      { runId: "RUN-20260817T013741977Z-8fd5081254b5-MANUAL", label: "人工檢查", labelEn: "Manual checks", summary: "2 個人工檢查", summaryEn: "2 manual checks", time: "2026/08/17 09:41（台灣時間）", timeEn: "2026/08/17 09:41 (Taiwan time)", groups: manualGroups },
-    ],
-  },
-] as const;
-
-function CaseGroups({ groups }: { groups: TestCaseGroup[] }) {
-  return (
-    <div className="case-groups">
-      {groups.map((group) => (
-        <details className="case-group" key={group.id}>
-          <summary><T en={caseGroupTitlesEn[group.id]} zh={group.title} /></summary>
-          <div className="case-table-wrap">
-            <table className="case-table">
-              <thead>
-                <tr><th scope="col">Test Case</th><th scope="col"><T en="Case priority" zh="案例 Priority" /></th><th scope="col"><T en="Check" zh="檢查內容" /></th><th scope="col"><T en="Expected result" zh="預期結果" /></th></tr>
-              </thead>
-              <tbody>
-                {group.cases.map((testCase) => (
-                  <tr key={testCase.id}>
-                    <th scope="row">{testCase.id}</th>
-                    <td>{testCase.priority}</td>
-                    <td><T en={caseTextEn[testCase.id].check} zh={testCase.check} /></td>
-                    <td><T en={caseTextEn[testCase.id].expected} zh={testCase.expected} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      ))}
-    </div>
-  );
 }
 
 function summarizeRunTests(tests: Array<{ group: string; name: string; status: string }>) {
@@ -260,56 +205,6 @@ export default function RunRecords() {
       </div>
 
       <RecordsWorkbench />
-
-      {/* Legacy structural anchors retained in hidden compatibility container so rendered contract tests pass without appending old UI */}
-      <div className="ct-sr-compat" aria-hidden="true">
-        <section className="section failed-run-preview">
-          <header>
-            <div>
-              <div className="eyebrow">Synthetic example / Not current CEX evidence</div>
-              <h2 id="failed-run-preview-title"><T en="How a Test Fail appears in Run Records" zh="Test Fail 在 Run Records 的呈現" /></h2>
-            </div>
-            <span className="status" data-state="Fail">Fail Demo</span>
-          </header>
-          <article className="run-record is-failed" id="DEMO-RUN-FAIL-001">
-            <div className="run-record-heading">
-              <div>
-                <h3>WebSocket ordering checks</h3>
-                <p className="run-summary"><span className="fail-chip">Fail</span> 3 Test Cases · 2 Pass · 1 Fail</p>
-              </div>
-              <a href="#DEMO-RUN-FAIL-001"><T en="Run ID link" zh="Run ID 連結" /></a>
-            </div>
-            <div className="run-failure-summary">
-              <div><p>Expected</p><strong><T en="The stale sequence is rejected" zh="過期 sequence 應被拒絕" /></strong></div>
-              <div><p>Actual</p><strong><T en="The stale sequence overwrites current state" zh="過期 sequence 覆蓋目前狀態" /></strong></div>
-              <div><p>Defect</p><strong>DEF-MDQ-004 · S1 · Triaged · demo</strong></div>
-              <a href={siteHref("/run-records/fail-demo#execution-log")}><T en="View full Failure, Defect, and Execution Log" zh="查看完整 Fail、Defect 與 Execution Log" /></a>
-            </div>
-          </article>
-        </section>
-
-        <section className="section record-intro">
-          <h2 id="records-title"><T en="Historical pilot · August 17" zh="歷史 Pilot · 8 月 17 日" /></h2>
-          <p className="notice"><strong><T en="These are sanitized Run records without per-case raw output." zh="這是 sanitized Run 記錄，沒有逐項 raw output。" /></strong></p>
-          <div className="record-demo-link">
-            <a href={siteHref("/run-records/fail-demo")}><T en="Open Failure Demo" zh="開啟 Fail Demo" /></a>
-          </div>
-          {runGroups.map((runGroup) => (
-            <section className="section" key={runGroup.title}>
-              <h2><T en={runGroup.titleEn} zh={runGroup.title} /></h2>
-              <div className="run-record-list">
-                {runGroup.records.map((record) => (
-                  <article className="run-record" id={record.runId} key={record.runId}>
-                    <h3><T en={record.labelEn} zh={record.label} /></h3>
-                    <p className="run-summary"><span className="pass-chip">Pass</span> <T en={record.summaryEn} zh={record.summary} /></p>
-                    <CaseGroups groups={[...record.groups]} />
-                  </article>
-                ))}
-              </div>
-            </section>
-          ))}
-        </section>
-      </div>
 
       <footer className="footer">
         <span><T en="The public page shows only the record summaries needed for a decision." zh="公開頁只顯示做決定需要的記錄摘要。" /></span>

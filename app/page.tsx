@@ -129,7 +129,6 @@ export default function Home() {
               <p className="eyebrow"><T en="Personal project · William Lu · Senior QA Engineer / QA Lead" zh="個人專案 · William Lu · 資深 QA 工程師／QA Lead" /></p>
               <h1>QA Decision Desk</h1>
             </div>
-            <span className="ct-brand-tag ct-sr-compat"><T en="B+C HYBRID · CONTROL TOWER" zh="風險決策控制台" /></span>
           </div>
         </div>
       </div>
@@ -149,13 +148,6 @@ export default function Home() {
     <div id="formal-dashboard">
       <DecisionDashboard />
       <HomeBrief />
-    </div>
-    <div className="ct-legacy-ssr-contract" aria-hidden="true">
-      <details className="decision-boundary"><summary><T en="Reading rules and limitations" zh="閱讀規則與限制" /></summary>
-        <p><T en="Ready requires a coherent snapshot, current evidence and a linked, owner-approved release packet. Historical Ready is not current authorization." zh="Ready 需要一致的 snapshot、有效證據，以及已連結且由負責人核准的發布證據包。歷史 Ready 不是目前的發布授權。" /></p>
-        <p><T en="Unknown means the evidence does not support a current decision; Unreachable does not mean product failure. This is not real-time monitoring." zh="Unknown 表示證據不足以支援目前判斷；Unreachable 不是產品故障，也不是即時監控。" /></p>
-        <p><T en="No metric without measurement. Coverage levels describe the stated scope, not a percentage or quality guarantee. Automated review validates consistency, not oracle correctness or reviewer identity." zh="未量測就不顯示數字。覆蓋等級只描述已聲明的範圍，不是百分比或品質保證。自動審查驗證一致性，不證明 oracle 正確或審查者身分。" /></p>
-      </details>
     </div>
     <footer className="footer">
       <span><T en="Sanitized public projection · original evidence retained" zh="已隱去敏感資訊的公開版 · 原始證據完整保留" /></span>

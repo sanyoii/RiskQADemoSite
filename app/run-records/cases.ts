@@ -128,13 +128,6 @@ export const deterministicGroups: TestCaseGroup[] = [
   },
 ];
 
-// The 17 August runs predate DOC-005, so their records keep the 34-case catalog.
-export const august17DeterministicGroups: TestCaseGroup[] = deterministicGroups.map((group) =>
-  group.id === "documentation-contract"
-    ? { id: "documentation-contract-aug17", title: "Documentation contract（4 個 Test Cases）", cases: group.cases.filter((testCase) => testCase.id !== "DOC-005") }
-    : group,
-);
-
 export const liveGroups: TestCaseGroup[] = [
   {
     id: "live-market-data",

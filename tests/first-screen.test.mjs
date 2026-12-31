@@ -174,10 +174,7 @@ test("evidence links sit between the decision card and the brief", async () => {
 // Status board: moved up to sit right under the evidence links, dated, and reworded (approved 2026-12-25).
 // Board-view copy the server renders: [English, Chinese]. Unchanged labels (effort, a few chips) are not listed.
 const BOARD_COPY = [
-  // view switch and project filter
-  ["View", "檢視"],
-  ["Board", "白板"],
-  ["Preview a failure", "預覽失敗情況"],
+  // project filter
   ["All (6)", "全部（6）"],
   ["CEX", "CEX"],
   ["Portfolio", "作品集"],
@@ -196,14 +193,14 @@ const BOARD_COPY = [
     "The language toggle, the static HTML structure, and the Chromium desktop and mobile layouts all passed their checks. In the first run, 9 of 22 checks passed and the other 13 could not launch Chromium in the local environment (Blocked). The rerun passed 22/22. Both runs are kept on record.",
     "雙語切換、靜態結構與 Chromium 桌機、手機版面的檢查全數通過。第一次執行 22 項只過 9 項，其餘 13 項因本機環境無法啟動 Chromium（Blocked）。重跑後 22/22 通過，兩次紀錄都保留。",
   ],
-  ["Failure preview", "失敗預覽"],
+  ["Failure drill", "失敗演練"],
   ["What happens when a required case fails?", "必要案例失敗時會怎樣？"],
   ["About this example (TC-MDQ-017)", "這個例子的說明（TC-MDQ-017）"],
   [
-    "TC-MDQ-017 is a simulated case from the failure drill. It checks that an older update (sequence 103) cannot overwrite a newer one (sequence 104). The button below shows the board as it would look if it failed.",
-    "TC-MDQ-017 是失敗演練用的模擬案例，檢查舊的更新（序號 103）不能蓋掉新的（序號 104）。按下面的按鈕，可以看它失敗時白板會變成什麼樣子。",
+    "TC-MDQ-017 is a simulated case. It checks that an older update (sequence 103) cannot overwrite a newer one (sequence 104). In the drill it fails, and the release is blocked.",
+    "TC-MDQ-017 是模擬案例，檢查舊的更新（序號 103）不能蓋掉新的（序號 104）。演練裡它失敗了，發布因此被擋下。",
   ],
-  ["Show the failed case on the board", "在白板上看失敗時的樣子"],
+  ["Open the failure drill →", "看失敗演練 →"],
   // board heading
   ["Test status board", "測試狀態白板"],
   ["6 areas", "6 個功能區"],
@@ -277,31 +274,6 @@ const BOARD_COPY = [
   ["exit criteria, the same for both projects", "項結束條件，兩個專案相同"],
 ];
 
-// Shown only while the failure preview is on, so the server never renders them; checked in the source.
-const BOARD_PREVIEW_COPY = [
-  ["Failure preview (simulated)", "失敗預覽（模擬）"],
-  [
-    "DEF-MDQ-004 is a simulated S1 defect. In TC-MDQ-017, sequence 103 overwrote the newer sequence 104. A confirmed failure with an S1 defect blocks the release.",
-    "DEF-MDQ-004 是模擬的 S1 缺陷。TC-MDQ-017 裡，舊序號 103 蓋掉了較新的 104。案例確認失敗且缺陷是 S1 時，發布會被擋下。",
-  ],
-  ["Failure preview · DEF-MDQ-004", "失敗預覽 · DEF-MDQ-004"],
-  ["Back to the recorded results", "回到實際紀錄"],
-  ["× Case failed", "× 案例失敗"],
-  ["× Failed", "× 失敗"],
-  ["▲ On hold", "▲ 暫緩"],
-  [
-    "DEF-MDQ-004 (simulated). TC-MDQ-017 failed because sequence 103 overwrote the newer sequence 104. The release is blocked.",
-    "DEF-MDQ-004（模擬）。TC-MDQ-017 失敗，舊序號 103 蓋掉了較新的 104，發布被擋下。",
-  ],
-  [
-    "A later pass is a new run. It does not erase this failure, and it does not approve the release by itself.",
-    "之後就算通過，也是另一次新的執行，不會抹掉這次失敗，也不等於核准發布。",
-  ],
-  ["Failure log ↗", "失敗紀錄 ↗"],
-  ["× Blocked (simulated)", "× 不可發布（模擬）"],
-  ["Show all projects", "顯示全部專案"],
-];
-
 test("status board sits right under the evidence links, dated and in plain words", async () => {
   const html = await page("/");
 
@@ -309,15 +281,15 @@ test("status board sits right under the evidence links, dated and in plain words
   assert.ok(order.every((index) => index >= 0), `missing landmark: ${order}`);
   assert.deepEqual(order, [...order].sort((a, b) => a - b), "evidence links, then the board, then the brief");
 
-  // Board view only: from the board wrapper to the start of the hidden legacy container.
+  // Board only: from the board wrapper to the brief below it.
   const start = html.indexOf('class="lt-whiteboard-view"');
-  const end = html.indexOf('class="ct-legacy-ssr-contract"', start);
+  const end = html.indexOf('id="home-brief"', start);
   assert.ok(start >= 0 && end > start, "board view not found");
   const board = html.slice(start, end);
 
   for (const [en, zh] of BOARD_COPY) assert.ok(board.includes(pair(en, zh)), `board copy missing: ${en}`);
 
-  assert.match(board, /<h2 class="lt-board-title">\s*<span data-en="Test status board"/, "board heading");
+  assert.match(board, /<h2 class="lt-board-title" id="board-title">\s*<span data-en="Test status board"/, "board heading");
   assert.equal(count(board, pair("Show this project only", "只看這個專案")), 2, "one filter trigger per project card");
   assert.equal(count(board, pair("Good", "良好")), 4, "four areas rated Good");
   assert.ok(count(board, pair("Limited", "受限")) >= 2, "legend entry and the live-feed rating");
@@ -348,10 +320,6 @@ test("status board sits right under the evidence links, dated and in plain words
 
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../app/_dashboard.tsx", import.meta.url), "utf8");
-  for (const [en, zh] of BOARD_PREVIEW_COPY) {
-    assert.ok(source.includes(en), `preview copy missing in source: ${en}`);
-    assert.ok(source.includes(zh), `preview copy missing in source: ${zh}`);
-  }
   for (const gone of ['"× HOLD"', "HOLD PREVIEW", "轉紅燈攔截", "BLOCKER DEF-MDQ-004", "Release gate locked", "Bad 阻擋", "Bad (Blocked)", "Hold · not a Go", "Hold · 不是 Go", "右側白板", "右側五欄", "41 Canonical", "41 項標準案例"]) {
     assert.ok(!source.includes(gone), `dashboard source still contains: ${gone}`);
   }
@@ -374,7 +342,8 @@ test("case catalog matches the test-case document pinned at approval", async () 
   // The server renders only the first catalog tab, so the tab badges stand in for the full list.
   assert.ok(html.includes("<code>40 Cases</code>"), "the all-cases tab counts 40");
   assert.ok(html.includes(pair("Original JUnit Digests + 40 Canonical Cases (35 auto + 5 live) · Local Paths Stripped", "原始 JUnit 雜湊 ＋ 40 項標準案例（35 自動化＋5 Live）· 已移除本機路徑")), "masthead count");
-  assert.ok(html.includes(pair("Manual checks (2026-08-17, commit 8fd5081, 2 checks; outside the September approval)", "人工檢查（2026-08-17，版本 8fd5081，2 項；不在 9 月核准範圍內）")), "manual checks carry their date, commit and standing");
+  // Shown when the reader opens the manual tab, so it is checked in the catalog the tab reads.
+  for (const text of ["Manual checks (2026-08-17, commit 8fd5081, 2 checks; outside the September approval)", "人工檢查（2026-08-17，版本 8fd5081，2 項；不在 9 月核准範圍內）"]) assert.ok(catalog.includes(text), "manual checks carry their date, commit and standing");
   assert.ok(html.includes("The 2 manual checks were run on 2026-08-17 against commit 8fd5081. They are listed separately and are outside the September approval."), "masthead says where the manual checks stand");
   assert.ok(html.includes("2 項人工檢查是 2026-08-17 對版本 8fd5081 執行的，另外列出，不在 9 月核准範圍內。"), "masthead says where the manual checks stand (zh)");
   for (const text of ["Compare priority and severity definitions; compare manual cases with manual traceability; inspect allowed statuses.", "比對 priority 與 severity 定義；比對人工案例與人工 traceability；檢查允許的 status。"]) assert.ok(catalog.includes(text), `DOC-005 follows the pinned wording: ${text}`);
@@ -397,13 +366,6 @@ test("case catalog matches the test-case document pinned at approval", async () 
     assert.match(workbench, new RegExp(`id: "${id}",[^\\n]*badge: "${size} (Cases|Checks)"`), `${id} tab badge`);
   }
   assert.ok(workbench.includes('en: "Manual checks, 2026-08-17 (MTC)", zh: "2026-08-17 人工檢查 (MTC)"'), "manual tab carries the date");
-
-  // The 17 August runs predate DOC-005, so their own records keep 34 case IDs.
-  for (const runId of ["RUN-20260817T015452830Z-8fd5081254b5-DETERMINISTIC", "RUN-20260817T013741977Z-8fd5081254b5-DETERMINISTIC"]) {
-    const august = slice(html, new RegExp(`<article class="run-record" id="${runId}"[\\s\\S]*?</article>`), runId);
-    assert.ok(august.includes("DOC-004") && !august.includes("DOC-005"), `${runId} does not list DOC-005`);
-    assert.equal(new Set(ids(august, /<th scope="row">([A-Z]+-\d+)<\/th>/g)).size, 34, `${runId} lists 34 case IDs`);
-  }
 });
 
 test("run totals and case counts say what the records say", async () => {
@@ -480,15 +442,14 @@ test("published JUnit files carry no machine name", async () => {
   assert.match(note, /hostname/);
 });
 
-test("view switch and filters sit in the board heading row so the table header reaches the first screen", async () => {
+test("filters sit in the board heading row so the table header reaches the first screen", async () => {
   const { readFileSync } = await import("node:fs");
   const html = await page("/");
   const header = slice(html, /<div class="lt-board-header">[\s\S]*?<p class="lt-scroll-hint">/, "board header");
-  const marks = ['class="lt-board-title"', 'class="lt-board-tools"', 'class="lt-mode-tabs"', 'class="lt-filter-pills"', 'class="lt-board-legend"'].map((mark) => header.indexOf(mark));
+  const marks = ['class="lt-board-title"', 'class="lt-board-tools"', 'class="lt-filter-pills"', 'class="lt-board-legend"'].map((mark) => header.indexOf(mark));
   assert.ok(marks.every((index) => index >= 0), `board header is missing a part: ${marks}`);
-  assert.deepEqual(marks, [...marks].sort((a, b) => a - b), "title, then view switch, filters and legend");
-  assert.equal(count(html, 'class="lt-mode-tabs"'), 1, "one view switch in the page");
-  assert.ok(html.indexOf('class="lt-mode-bar"') > html.indexOf('class="lt-whiteboard-view"'), "no separate view bar above the board");
+  assert.deepEqual(marks, [...marks].sort((a, b) => a - b), "title, then filters and legend");
+  assert.equal(count(html, 'class="lt-filter-pills"'), 1, "one filter group in the page");
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.ct-shell \{[^}]*padding-top: 1\.25rem;/, "top gap is 20px");
 });
@@ -645,32 +606,47 @@ test("exit criteria page says how long approvals ran and that the process is ove
   assert.equal(Math.round(days(records.find((r) => r.repository === "sanyoii.github.io"))), 7);
 });
 
-// Plan batch B, items B.1 and B.2 (evidence view).
-const visibleMain = (html) => {
-  const main = mainOf(html);
-  const hidden = main.indexOf('class="ct-sr-compat"');
-  return hidden < 0 ? main : main.slice(0, hidden);
-};
-
-test("the homepage has two views and no hidden copy of the evidence view", async () => {
+// Plan batch B: one board, no failure preview, no hidden copies of old screens.
+test("the homepage has one board, and the failure card links to the drill", async () => {
   const { readFileSync } = await import("node:fs");
   const html = await page("/");
-  const tabs = slice(html, /<div class="lt-mode-tabs"[\s\S]*?<\/div>/, "view switch");
-  assert.equal(count(tabs, "<button"), 2, "board and failure preview");
+  assert.ok(!html.includes("lt-mode-tabs"), "no view switch");
+  const card = slice(html, /<div class="lt-repo-card lt-hold-card">[\s\S]*?<\/aside>/, "failure card");
+  assert.match(card, /<a class="lt-hold-preview-btn" href="[^"]*\/run-records\/fail-demo\/?">/, "the card opens the failure drill");
+  assert.ok(!card.includes("<button"), "the card no longer changes the board");
   assert.match(html, /href="[^"]*\/templates\/?"[^>]*>\s*<strong>00–08<\/strong>/, "the 00–08 shortcut opens the templates page");
+  assert.match(html, /<section class="decision-dashboard" aria-labelledby="board-title">/, "the board section is named");
+  assert.match(html, /<h2 class="lt-board-title" id="board-title">/, "by its visible heading");
 
   const source = readFileSync(new URL("../app/_dashboard.tsx", import.meta.url), "utf8");
-  for (const gone of ["ct-control-strip", "ct-trace-board", "Evidence and traceability", "證據與追溯", "CORE &amp; EDGE", "unaccepted S2", "未接受的 S2", "00–08 Linked"]) {
+  for (const gone of ["hold-preview\"", "Preview a failure", "預覽失敗情況", "Failure preview", "ct-control-strip", "ct-trace-board", "Evidence and traceability", "證據與追溯", "unaccepted S2", "00–08 Linked"]) {
     assert.ok(!html.includes(gone), `homepage still contains: ${gone}`);
-    assert.ok(!source.includes(gone.replace("&amp;", "&")) && !source.includes(gone), `dashboard source still contains: ${gone}`);
+    assert.ok(!source.includes(gone), `dashboard source still contains: ${gone}`);
+  }
+});
+
+test("no page carries a hidden copy of an old screen", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const path of ["/", "/run-records", "/run-records/fail-demo"]) {
+    const html = await page(path);
+    for (const gone of ["ct-legacy-ssr-contract", "ct-sr-compat"]) assert.ok(!html.includes(gone), `${path} still contains: ${gone}`);
   }
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
-  for (const gone of [".ct-scenario", ".ct-s-tab", ".ct-kpi", ".ct-hold-sim", ".ct-oos-"]) assert.ok(!css.includes(gone), `stylesheet still contains: ${gone}`);
+  for (const gone of [".ct-legacy-ssr-contract", ".ct-sr-compat", ".ct-scenario", ".ct-s-tab", ".ct-kpi", ".ct-hold-sim", ".ct-oos-", ".lt-mode-tabs", ".lt-preview-banner"]) assert.ok(!css.includes(gone), `stylesheet still contains: ${gone}`);
+});
+
+test("the failure drill labels its log as simulated", async () => {
+  const main = mainOf(await page("/run-records/fail-demo"));
+  assert.ok(main.includes("DEMO-RUN-FAIL-001 · synthetic excerpt"), "log source");
+  assert.ok(main.includes("Simulated execution output"), "log heading");
+  assert.ok(main.includes(pair("This log was written for the drill. It shows only the lines that explain the failure.", "這份 log 是為演練寫的，只列出說明失敗原因的幾行。")), "log note");
+  assert.doesNotMatch(main, /sanitized (?:excerpt|execution|pytest)/i, "nothing suggests a real log was cleaned up");
+  assert.ok(!main.includes("(0.83s)"), "no duration in the summary card");
 });
 
 test("test runs page lists the gates each snapshot recorded at approval", async () => {
   const { readFileSync } = await import("node:fs");
-  const html = visibleMain(await page("/run-records"));
+  const html = mainOf(await page("/run-records"));
   const zh = { G1: "自動化測試範圍已接受", G3: "必要的自動化測試全過", G6: "負責人自我審查已記錄（不是獨立審查）" };
   const repositories = JSON.parse(readFileSync(new URL("../data/decision-index.json", import.meta.url), "utf8")).repositories;
   const lists = html.match(/<ul class="recorded-gates">[\s\S]*?<\/ul>/g) ?? [];
@@ -688,7 +664,7 @@ test("test runs page lists the gates each snapshot recorded at approval", async 
 });
 
 test("failure drill names the three cases of the simulated run", async () => {
-  const html = visibleMain(await page("/run-records/fail-demo"));
+  const html = mainOf(await page("/run-records/fail-demo"));
   assert.ok(html.includes(pair("Cases in this simulated run: 1 failed, 2 passed", "這次模擬執行的案例：1 個失敗、2 個通過")), "list heading");
   for (const [id, en, zh, state] of [
     ["TC-MDQ-016", "Accept updates that arrive in sequence", "接受依序到達的更新", "Pass"],

@@ -112,7 +112,7 @@ export default function FailedRunDemo() {
                 <div className="ct-card-block">
                   <div className="ct-risk-item"><span>Expected</span><strong className="ct-text-green"><T en="Reject seq 103 < 104" zh="拒絕舊序號 103" /></strong></div>
                   <div className="ct-risk-item"><span>Actual</span><strong className="ct-text-red"><T en="Accepted seq 103" zh="接受並覆蓋 104" /></strong></div>
-                  <div className="ct-risk-item"><span>Pytest Status</span><code className="ct-text-red">Exit code 1 (0.83s)</code></div>
+                  <div className="ct-risk-item"><span>Pytest Status</span><code className="ct-text-red">Exit code 1</code></div>
                 </div>
               </div>
               <footer className="ct-artifact-footer">
@@ -181,7 +181,7 @@ export default function FailedRunDemo() {
           <code className="ct-badge-hold">TC-MDQ-017 · Exit Code 1</code>
         </div>
         <span className="ct-section-note">
-          <T en="Side-by-side comparison of expected contract vs. actual stale state overwrite and sanitized pytest trace" zh="並列檢視預期規格、實際過期覆蓋異常與已移除本機路徑之 pytest 失敗輸出" />
+          <T en="Side-by-side comparison of expected contract vs. actual stale state overwrite and simulated pytest output" zh="並列檢視預期規格、實際過期覆蓋異常與模擬的 pytest 失敗輸出" />
         </span>
       </div>
 
@@ -221,13 +221,13 @@ export default function FailedRunDemo() {
 
         <section className="execution-log ct-inspector-right" id="execution-log" aria-labelledby="execution-log-title">
           <header>
-            <div><p className="eyebrow">Sanitized execution output</p><h3 id="execution-log-title">Execution Log</h3></div>
+            <div><p className="eyebrow">Simulated execution output</p><h3 id="execution-log-title">Execution Log</h3></div>
             <span>Exit code 1</span>
           </header>
-          <p className="log-disclosure"><T en="Only logs directly supporting the failure decision are shown; secrets, internal paths, and unrelated output were removed." zh="只顯示與失敗判斷直接相關的 log；secrets、內部路徑與無關輸出已移除。" /></p>
+          <p className="log-disclosure"><T en="This log was written for the drill. It shows only the lines that explain the failure." zh="這份 log 是為演練寫的，只列出說明失敗原因的幾行。" /></p>
           <dl className="log-meta">
             <dt>Command</dt><dd><code>python -m pytest tests/test_order_book.py -q</code></dd>
-            <dt>Source</dt><dd>DEMO-RUN-FAIL-001 · sanitized excerpt</dd>
+            <dt>Source</dt><dd>DEMO-RUN-FAIL-001 · synthetic excerpt</dd>
           </dl>
           <ol className="log-lines" aria-label="Execution log lines">
             <li><time>17:20:11.402</time><strong data-level="info">INFO</strong><code>case=TC-MDQ-017 start current_sequence=104</code></li>
@@ -243,48 +243,6 @@ Expected: update rejected and current state preserved
 Actual: stale update replaced current state
 1 failed, 2 passed in 0.83s`}</code></pre>
           </details>
-        </section>
-      </div>
-
-      {/* Legacy structural anchors retained in hidden compatibility container so rendered contract tests pass without appending old UI */}
-      <div className="ct-sr-compat" aria-hidden="true">
-        <aside className="fail-demo-warning">
-          <strong><T en="This is a synthetic demo, not a current product test result." zh="這是合成示範，不是目前產品的測試結果。" /></strong>
-          <span><T en="It shows the human-readable information a public page should provide when a Test Case fails." zh="用途是展示 Test Case Fail 時，公開頁應提供哪些人類可讀資訊。" /></span>
-        </aside>
-        <section className="section">
-          <div className="fail-decision-heading">
-            <div><p className="eyebrow">Decision impact</p><h2 id="fail-decision-title"><T en="How does one required-case failure affect the decision?" zh="一個必要案例失敗，會怎麼影響決定？" /></h2></div>
-            <Result state="No-Go">No-Go</Result>
-          </div>
-          <div className="fail-summary-grid">
-            <article><p>Run Result</p><Result state="Fail">Fail</Result><small>3 Cases · 2 Pass · 1 Fail</small></article>
-            <article><p>Product Status</p><Result state="Blocked">Blocked</Result><small><T en="Confirmed Fail and demo S1; never Ready" zh="已確認 Fail 與示範 S1；不得為 Ready" /></small></article>
-            <article><p>Release Decision</p><Result state="No-Go"><T en="Do not release" zh="不能發布" /></Result><small><T en="Exit unmet until a new Run and regression" zh="新 Run 與回歸完成前，結束條件不成立" /></small></article>
-            <article><p>Linked Defect</p><strong>DEF-MDQ-004</strong><small>S1 · Triaged · demo</small></article>
-          </div>
-        </section>
-
-        <section className="section">
-          <header className="fail-run-header">
-            <div>
-              <p className="eyebrow">Synthetic run record</p>
-              <h2 id="failed-run-title">WebSocket ordering checks</h2>
-            </div>
-            <Result state="Fail">Fail</Result>
-          </header>
-          <details className="failed-case-detail" open>
-            <summary><span>×</span><strong><T en="TC-MDQ-017 failure details" zh="TC-MDQ-017 失敗詳情" /></strong></summary>
-          </details>
-        </section>
-
-        <section className="section fail-reading-rule">
-          <h2 id="fail-rule-title"><T en="Reading rules" zh="閱讀規則" /></h2>
-          <ol>
-            <li><strong>Test Case Fail</strong><span><T en="Records the actual failure of one check." zh="記錄單一檢查的實際失敗。" /></span></li>
-            <li><strong>Run Fail</strong><span><T en="This Run contains at least one case that did not meet acceptance criteria. A retest is a new Run; this Fail stays." zh="這次 Run 至少有一個案例不符合接受條件。重測是新 Run；這次 Fail 保留。" /></span></li>
-            <li><strong>Release No-Go</strong><span><T en="Exit is unmet: confirmed Fail and demo S1 DEF-MDQ-004. Case priority is not the ship rule." zh="結束條件不成立：已確認 Fail，以及示範 S1 DEF-MDQ-004。案例 Priority 不是發布判準。" /></span></li>
-          </ol>
         </section>
       </div>
 

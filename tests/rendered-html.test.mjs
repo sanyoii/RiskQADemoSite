@@ -4,15 +4,6 @@ import test from "node:test";
 import { comparisonTone } from "../lib/homepage-brief.mjs";
 
 const projectRoot = new URL("../", import.meta.url);
-const runIds = [
-  "RUN-20260817T013741977Z-8fd5081254b5-DETERMINISTIC",
-  "RUN-20260817T013741977Z-8fd5081254b5-LIVE",
-  "RUN-20260817T013741977Z-8fd5081254b5-MANUAL",
-  "RUN-20260817T015452830Z-8fd5081254b5-DETERMINISTIC",
-  "RUN-20260817T015452830Z-8fd5081254b5-LIVE",
-  "RUN-20260817T015452830Z-8fd5081254b5-MANUAL",
-];
-
 async function render(pathname = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
@@ -63,32 +54,22 @@ test("English page content has no untranslated Chinese, including collapsed evid
   }
 });
 
-test("server-rendering fails closed and separates current state from historical approvals", async () => {
+test("before JavaScript runs, the homepage holds both projects and shows no current approval", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   const html = await response.text();
-  for (const text of ["QA Decision Desk", "Release overview", "2 repositories", "cex-market-data-quality-lab", "sanyoii.github.io",
-    "CLOCK_UNCONFIRMED", "What prevents a current Go?", "Owner", "Historical decision replay", "Original validity boundary",
-    "Source SHA", "SHA-256", "Coverage", "Target", "Unreachable", "不是產品故障", "Sanitized public projection"]) {
+  for (const text of ["QA Decision Desk", "cex-market-data-quality-lab", "sanyoii.github.io", "Sanitized public projection"]) {
     assert.ok(html.includes(text), `missing ${text}`);
   }
-  assert.equal((html.match(/class="decision-current" data-status="unknown"/g) ?? []).length, 2);
-  assert.equal((html.match(/class="decision-repo" data-status="unknown"/g) ?? []).length, 2);
-  assert.equal((html.match(/class="decision-status-icon" aria-hidden="true"/g) ?? []).length, 2);
-  assert.match(html, /data-en="Unknown" data-zh="待確認"/);
-  assert.match(html, /Last recorded test/);
-  const cards = html.split('<article class="decision-repo"').slice(1);
-  for (const card of cards) {
-    const [overview, details] = card.split('<details class="decision-details">');
-    assert.doesNotMatch(overview, /decision-actions|CLOCK_UNCONFIRMED|RELEASE_EVIDENCE_REQUIRED|Historical decision replay/);
-    assert.match(overview, /class="decision-next-action"/);
-    assert.match(overview, /data-en="Next step" data-zh="建議處理"/);
-    assert.ok(details?.includes('class="decision-actions"'), "required actions remain in collapsed evidence");
-  }
-  assert.doesNotMatch(html, /<details class="decision-details" open/);
+  const bar = html.match(/<section class="decision-bar-shell"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const timeline = bar.match(/<table class="decision-timeline"[\s\S]*?<\/table>/)?.[0] ?? "";
+  assert.equal((timeline.match(/status-lamp--warning/g) ?? []).length, 2, "one hold lamp per project");
+  assert.doesNotMatch(bar, /status-lamp--good|data-status="ready"/);
+  const cards = html.split(/<div class="lt-repo-card(?= |")/).slice(1, 3);
+  assert.equal(cards.length, 2);
+  for (const card of cards) assert.match(card, /<code class="ct-badge-hold"><span data-en="Hold" data-zh="暫緩"/, "project card says Hold");
   for (const href of ["/run-records/", "/run-records/fail-demo/", "/history/"]) assert.ok(html.includes(`href="${href}"`), `missing ${href}`);
   assert.doesNotMatch(html, /2 releases ready|st-merged|effort-bars|142 Total Bugs|92%|85\/100/);
-  assert.ok(!html.split('<details class="decision-details">')[0].includes("17 fresh cases passed"));
   assert.doesNotMatch(html, /test-records\/pilot-0|current-status\.json|authorityRef|internalNotes/);
   assert.match(html, /run-records\/#RUN-20260906-/);
 });
@@ -102,7 +83,6 @@ test("current record links resolve and retain the blocked Portfolio attempt", as
     assert.equal(run.tests.length, run.total);
   }
   assert.match(html, /Owner self-review/);
-  assert.match(html, /Post-fix execution — Historical/);
   assert.match(html, /RUN-20260906-portfolio-chromium-initial/);
   assert.match(html, /Blocked/);
   assert.doesNotMatch(html, /hostname=|C:\\\\Users|D:\\\\Codex|authorityRef/);
@@ -115,34 +95,17 @@ test("server-renders human-readable Test Case and Run records", async () => {
 
   for (const text of [
     "執行紀錄",
-    "39 個自動化檢查",
-    "涵蓋 34 個 logical Test Case IDs",
-    "5 個 Live market-data 檢查",
-    "2 個人工檢查",
+    "35 自動化＋5 Live",
+    "2026-08-17 人工檢查",
     "OB-001",
-    "REST-009",
-    "WS-012",
-    "DOC-004",
-    "LIVE-SYNC-001",
-    "MTC-SAFE-001",
-    "MTC-EVID-001",
-    "沒有逐項 raw output",
-    "Test Fail 在 Run Records 的呈現",
+    "OB-009",
     "DEMO-RUN-FAIL-001",
-    "3 Test Cases · 2 Pass · 1 Fail",
-    "過期 sequence 應被拒絕",
-    "DEF-MDQ-004 · S1 · Triaged · demo",
   ]) {
     assert.match(html, new RegExp(text));
   }
 
-  for (const runId of runIds) {
-    assert.match(html, new RegExp(`id="${runId}"`));
-  }
   assert.match(html, /href="\/"/);
   assert.match(html, /href="\/run-records\/fail-demo\/"/);
-  assert.match(html, /href="\/run-records\/fail-demo\/#execution-log"/);
-  assert.match(html, /開啟 Fail Demo/);
   assert.doesNotMatch(html, /測試證據|本次測試證據/);
 });
 
@@ -153,12 +116,10 @@ test("server-renders the synthetic failed Test Case and Run demo", async () => {
 
   for (const text of [
     "Failure drill",
-    "這是合成示範，不是目前產品的測試結果",
-    "Run Result",
-    "Product Status",
-    "Release Decision",
+    "Simulated scenario · not a real test result",
+    "模擬情境 · 不是真實測試結果",
     "No-Go",
-    "3 Cases · 2 Pass · 1 Fail",
+    "1 failed, 2 passed",
     "TC-MDQ-016",
     "TC-MDQ-017",
     "TC-MDQ-018",
@@ -182,7 +143,6 @@ test("server-renders the synthetic failed Test Case and Run demo", async () => {
     assert.match(html, new RegExp(text));
   }
 
-  assert.match(html, /<details class="failed-case-detail" open=""/);
   assert.match(html, /id="execution-log"/);
   assert.match(html, /<details class="raw-log" open=""/);
   assert.match(html, /data-state="Fail"/);
@@ -197,22 +157,19 @@ test("failure result icon styles do not constrain localized text", async () => {
   assert.match(css, /\.fail-result\s*>\s*span\[aria-hidden="true"\]\s*\{/);
 });
 
-test("the homepage timeline styles never reach the dashboard's older decision-timeline list", async () => {
+test("timeline styles apply only to the homepage timeline table", async () => {
   const css = (await readFile(new URL("../app/globals.css", import.meta.url), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
-  const legacy = new Set([".decision-timeline", ".decision-timeline li", ".decision-timeline li::before", ".decision-timeline time", ".decision-timeline p"]);
   const selectors = [...css.matchAll(/([^{}]+)\{/g)]
     .flatMap((match) => match[1].split(","))
     .map((selector) => selector.trim().replace(/\s+/g, " "))
     .filter((selector) => /\.decision-timeline(?![-\w])/.test(selector));
   assert.ok(selectors.some((selector) => selector.startsWith("table.decision-timeline")), "timeline table rules exist");
-  const loose = selectors.filter((selector) => !selector.startsWith("table.decision-timeline"));
-  assert.deepEqual([...new Set(loose)].sort(), [...legacy].sort());
-  assert.equal(loose.length, legacy.size, "each legacy list rule appears once");
+  assert.deepEqual(selectors.filter((selector) => !selector.startsWith("table.decision-timeline")), []);
 });
 
 test("archived projects on the homepage do not show a pending approval", async () => {
   const html = await (await render("/")).text();
-  assert.equal((html.match(/data-en="Archived; no further approval" data-zh="已封存，不再核准"/g) ?? []).length, 2);
+  assert.equal((html.match(/data-marker="archived-demo"/g) ?? []).length, 2);
   assert.doesNotMatch(html, /Approval pending|核准待完成/);
   assert.doesNotMatch(html, /obtain an approval for the exact subject|取得針對此受測版本的核准/);
 });
@@ -269,14 +226,6 @@ test("server-renders the homepage, records, failure drill and design history wit
   }
 
   assert.ok(!recordsHtml.includes("D:\\Codex") && !recordsHtml.includes("D:/Codex") && !recordsHtml.includes(".venv/Scripts"), "local Windows path must be sanitized from /run-records");
-
-  for (const snippet of [
-    "B+C HYBRID · CONTROL TOWER",
-    "Historical record: Ready (45/45 Pass) · not a current Go",
-    "Historical record: Ready (22/22 Pass) · not a current Go",
-  ]) {
-    assert.ok(homeHtml.includes(snippet), `missing B+C hybrid snippet on /: ${snippet}`);
-  }
 
   assert.doesNotMatch(homeHtml, /class="ct-visitor-note"/);
   // One paragraph under the verdict: what the tests showed at approval time, then that the records are archived.

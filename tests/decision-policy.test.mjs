@@ -177,6 +177,13 @@ test("unresolved high risk cannot be Ready while a resolved high risk or medium/
   assert.equal(open.approvalValidity.expired, false);
   assert.equal(open.exitCriteria.find(item => item.id === "EC-2").result, "not-met");
   assert.match(open.reasons.find(reason => reason.code === "UNRESOLVED_S1").action.zh, /重測/);
+  assert.match(open.exitCriteria.find(item => item.id === "EC-2").evidence.zh, /仍有未解決的高風險項目/);
+  const expired = decisionView(base, { now: new Date(base.releaseAssessment.expiresAt), risks: [{ id: "RISK-high", riskLevel: "high", resolved: true }] });
+  const expiredOnly = expired.exitCriteria.find(item => item.id === "EC-2");
+  assert.equal(expiredOnly.result, "not-met");
+  assert.equal(expiredOnly.evidence.zh, "核准已過期，規則把它當成未解決的阻擋項，所以這項結束條件未滿足。沒有其他未解決的高風險或 S1 缺陷。");
+  assert.equal(expired.reasons.find(reason => reason.code === "UNRESOLVED_S1").title.zh, "核准過期，視同未解決的阻擋項");
+  assert.match(expiredOnly.evidence.en, /^The approval has expired, and the rules count that as an open blocker/);
   const resolved = decisionView(base, { now: inside, risks: [{ id: "RISK-high", riskLevel: "high", resolved: true }] });
   assert.equal(resolved.status, "ready");
   const lower = decisionView(base, { now: inside, risks: [{ id: "RISK-med", riskLevel: "medium" }, { id: "RISK-low", riskLevel: "low" }] });
@@ -234,7 +241,6 @@ test("historical snapshots still validate and both current repositories are Hold
   assert.equal(accounts.repository, "cex-market-data-quality-lab");
   assert.equal(accounts.riskLevel, "medium");
   assert.equal(accounts.owner, "William");
-  assert.equal(accounts.dueAt, null);
   assert.equal(accounts.relatedExitCriterion, null);
   assert.equal(accounts.handling.zh, "2026-09 的紀錄，已隨兩個 repo 封存，這個範圍不會補測");
   assert.equal(accounts.handling.en, "Record from September 2026, archived with the two repos. This scope will not be tested.");
@@ -242,11 +248,11 @@ test("historical snapshots still validate and both current repositories are Hold
   for (const risk of catalog.risks) assert.doesNotMatch(`${risk.handling.zh}${risk.handling.en}`, /封存（2026-09）|[Aa]rchived with the two repos in September/, risk.id);
   assert.equal(catalog.risks.length, 6);
   assert.equal(catalog.risks.some(risk => isSyntheticExample(risk) || /範例資料/.test(JSON.stringify(risk))), false);
-  const medium = catalog.risks.filter(risk => risk.riskLevel === "medium");
-  assert.deepEqual(medium.map(risk => risk.repository), ["cex-market-data-quality-lab"]);
-  for (const risk of catalog.risks.filter(item => item.riskLevel === "low")) {
+  // An expired approval or stale evidence is a state of the record, not something that can go wrong in the product.
+  for (const risk of catalog.risks) assert.doesNotMatch(`${risk.title.zh}${risk.title.en}`, /過期|expired/i, risk.id);
+  for (const risk of catalog.risks.filter(item => item.id !== "RISK-auth-orders-funds")) {
+    assert.equal(risk.resolved, true, risk.id);
     assert.equal(risk.owner, "William");
-    assert.equal(risk.dueAt, null);
     assert.equal(risk.handling.zh, "2026-09 的紀錄，已隨兩個 repo 封存，不再重測");
     assert.equal(risk.handling.en, "Record from September 2026, archived with the two repos. It will not be retested.");
   }

@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import index from "../data/decision-index.json" with { type: "json" };
 import risks from "../data/risks.json" with { type: "json" };
 import {
-  DUE_WHEN_ARCHIVED,
-  DUE_WHEN_UNSET,
-  dueLabel,
   exclusionScope,
   exitCriteriaByRepo,
   historyRoutes,
@@ -28,33 +25,32 @@ test("each repository lists EC-1 through EC-4, including approval validity, with
   }
 });
 
-test("risks sort high then medium then low, and an unset due date on an archived repository is not applicable", () => {
-  const archived = index.repositories.filter((repo) => repo.archived).map((repo) => repo.snapshot.repository.name);
-  assert.equal(archived.length, 2);
-  const sorted = sortRisks(risks.risks, archived);
-  assert.deepEqual(sorted.map((risk) => risk.riskLevel), ["high", "high", "medium", "low", "low", "low"]);
-  assert.equal(sorted[2].id, "RISK-auth-orders-funds");
+test("risks sort high then medium then low, and each one says whether it was tested", () => {
+  const sorted = sortRisks(risks.risks);
+  assert.deepEqual(sorted.map((risk) => [risk.id, risk.riskLevel]), [
+    ["RISK-OB-SEQ", "high"],
+    ["RISK-CONTRACT", "medium"],
+    ["RISK-LIVE", "medium"],
+    ["RISK-auth-orders-funds", "medium"],
+    ["RISK-I18N", "low"],
+    ["RISK-DOC", "low"],
+  ]);
   for (const risk of sorted) {
-    assert.equal(risk.dueLabel.zh, "不適用（封存）");
-    assert.equal(risk.dueLabel.en, "Not applicable (archived)");
-    assert.equal(risk.dueLabel, DUE_WHEN_ARCHIVED);
     assert.equal(risk.synthetic, false);
+    assert.match(risk.status.zh, risk.resolved ? /^2026-09-0[67] 測過，\d+ 項通過/ : /^未測/, risk.id);
+    assert.match(risk.status.en, risk.resolved ? /^Tested Sep [67], 2026; (all )?\d+ checks passed/ : /^Not tested/, risk.id);
   }
-  assert.equal(sorted.some((risk) => /範例資料/.test(JSON.stringify(risk))), false);
 });
 
-test("an unset due date is only called archived when the repository is archived", () => {
-  for (const risk of sortRisks(risks.risks)) {
-    assert.equal(risk.dueLabel, DUE_WHEN_UNSET);
-    assert.equal(risk.dueLabel.zh, "未設定");
-    assert.equal(risk.dueLabel.en, "Not set");
+test("the whiteboard and the risks page use the same risk IDs and the same check counts", async () => {
+  const board = await readFile(new URL("../app/_dashboard.tsx", import.meta.url), "utf8");
+  const rows = [...board.matchAll(/areaRisk: \{ en: "(RISK-[\w-]+) [\s\S]*?evidenceLabel: \{ en: "([^"]+)"/g)];
+  assert.deepEqual(rows.map((row) => row[1]).sort(), risks.risks.map((risk) => risk.id).sort());
+  for (const [, id, label] of rows) {
+    const count = label.match(/^\d+/)?.[0];
+    const { status } = risks.risks.find((risk) => risk.id === id);
+    if (count) assert.match(status.zh, new RegExp(`測過，${count} 項通過`), id);
   }
-  const onlyCex = sortRisks(risks.risks, ["cex-market-data-quality-lab"]);
-  assert.deepEqual(
-    onlyCex.map((risk) => [risk.repository, risk.dueLabel.en]).filter(([repository]) => repository === "sanyoii.github.io"),
-    [["sanyoii.github.io", "Not set"], ["sanyoii.github.io", "Not set"]],
-  );
-  assert.deepEqual(dueLabel("2027-01-15", true), { en: "2027-01-15", zh: "2027-01-15" });
 });
 
 test("load testing and non-Chromium browsers stay in the exclusion block without a risk level", () => {

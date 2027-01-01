@@ -199,10 +199,7 @@ test("the passed-at-approval line needs passing checks, an expired approval, and
 });
 
 test("open high risks leave out resolved and lower-level risks", () => {
-  assert.deepEqual(recorded.map((repo) => repo.openHighRisks.map((risk) => risk.id)), [
-    ["RISK-approval-expired-cex"],
-    ["RISK-approval-expired-portfolio"],
-  ]);
+  assert.deepEqual(recorded.map((repo) => repo.openHighRisks.map((risk) => risk.id)), [[], []]);
   assert.deepEqual(openHighRisks([
     { id: "a", riskLevel: "high", resolved: true },
     { id: "b", riskLevel: "medium" },

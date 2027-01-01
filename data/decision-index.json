@@ -1,6 +1,6 @@
 {
   "policyVersion": "3.0.0",
-  "evaluatedOn": "2026-12-25",
+  "evaluatedOn": "2027-01-01",
   "repositories": [
     {
       "snapshot": {
@@ -127,21 +127,67 @@
       "risksRef": "../risks.json#cex-market-data-quality-lab",
       "risks": [
         {
-          "id": "RISK-approval-expired-cex",
+          "id": "RISK-OB-SEQ",
           "repository": "cex-market-data-quality-lab",
           "riskLevel": "high",
           "title": {
-            "zh": "核准過期",
-            "en": "Approval expired"
+            "zh": "舊的更新蓋掉新的，order book 顯示錯誤價位",
+            "en": "An older update overwrites a newer one and the order book shows wrong prices"
           },
           "owner": "William",
           "handling": {
-            "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
-            "en": "Archived record from September 2026. It will not be re-approved or retested."
+            "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+            "en": "Record from September 2026, archived with the two repos. It will not be retested."
           },
-          "dueAt": null,
-          "relatedExitCriterion": "EC-4",
-          "source": "refs/decided-decisions 2026-10-27 15:38"
+          "status": {
+            "zh": "2026-09-07 測過，12 項通過",
+            "en": "Tested Sep 7, 2026; 12 checks passed"
+          },
+          "resolved": true,
+          "relatedExitCriterion": "EC-2",
+          "source": "Risk level: William 2027-01-01; checks: test-records/releases/2026-09-07/cex/verification.md"
+        },
+        {
+          "id": "RISK-CONTRACT",
+          "repository": "cex-market-data-quality-lab",
+          "riskLevel": "medium",
+          "title": {
+            "zh": "交易所回傳的格式不對，程式照樣收下",
+            "en": "The exchange sends a malformed response and the client accepts it"
+          },
+          "owner": "William",
+          "handling": {
+            "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+            "en": "Record from September 2026, archived with the two repos. It will not be retested."
+          },
+          "status": {
+            "zh": "2026-09-07 測過，23 項通過",
+            "en": "Tested Sep 7, 2026; 23 checks passed"
+          },
+          "resolved": true,
+          "relatedExitCriterion": "EC-1",
+          "source": "Risk level: William 2027-01-01; checks: test-records/releases/2026-09-07/cex/verification.md"
+        },
+        {
+          "id": "RISK-LIVE",
+          "repository": "cex-market-data-quality-lab",
+          "riskLevel": "medium",
+          "title": {
+            "zh": "交易所的公開端點斷線、限流或改格式",
+            "en": "The exchange's public endpoint goes down, limits requests, or changes its format"
+          },
+          "owner": "William",
+          "handling": {
+            "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
+            "en": "Record from September 2026, archived with the two repos. It will not be retested."
+          },
+          "status": {
+            "zh": "2026-09-07 測過，5 項通過；只代表當時的連線",
+            "en": "Tested Sep 7, 2026; 5 checks passed. This covers the connection at that time only."
+          },
+          "resolved": true,
+          "relatedExitCriterion": "EC-1",
+          "source": "Risk level: William 2027-01-01; checks: test-records/releases/2026-09-07/cex/verification.md"
         },
         {
           "id": "RISK-auth-orders-funds",
@@ -156,43 +202,33 @@
             "zh": "2026-09 的紀錄，已隨兩個 repo 封存，這個範圍不會補測",
             "en": "Record from September 2026, archived with the two repos. This scope will not be tested."
           },
-          "dueAt": null,
+          "status": {
+            "zh": "未測",
+            "en": "Not tested"
+          },
           "relatedExitCriterion": null,
           "source": "William 2026-10-27 17:28 Asia/Taipei"
         },
         {
-          "id": "RISK-deterministic",
+          "id": "RISK-DOC",
           "repository": "cex-market-data-quality-lab",
           "riskLevel": "low",
           "title": {
-            "zh": "固定測試（Deterministic check）證據已過期",
-            "en": "Deterministic check evidence has expired"
+            "zh": "公開說法超出實際測過的範圍",
+            "en": "Public claims go beyond what was tested"
           },
           "owner": "William",
           "handling": {
             "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
             "en": "Record from September 2026, archived with the two repos. It will not be retested."
           },
-          "dueAt": null,
-          "relatedExitCriterion": "EC-1",
-          "source": "refs/decided-decisions 2026-10-27 15:43"
-        },
-        {
-          "id": "RISK-live",
-          "repository": "cex-market-data-quality-lab",
-          "riskLevel": "low",
-          "title": {
-            "zh": "即時檢查證據已過期",
-            "en": "Live check evidence has expired"
+          "status": {
+            "zh": "2026-09-07 測過，5 項通過；沒有逐條核對內容",
+            "en": "Tested Sep 7, 2026; 5 checks passed. The content was not checked line by line."
           },
-          "owner": "William",
-          "handling": {
-            "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
-            "en": "Record from September 2026, archived with the two repos. It will not be retested."
-          },
-          "dueAt": null,
+          "resolved": true,
           "relatedExitCriterion": "EC-1",
-          "source": "refs/decided-decisions 2026-10-27 15:43"
+          "source": "Risk level: William 2027-01-01; checks: test-records/releases/2026-09-07/cex/verification.md"
         }
       ],
       "decision": {
@@ -216,14 +252,14 @@
           },
           {
             "code": "UNRESOLVED_S1",
-            "path": "risks.RISK-approval-expired-cex",
+            "path": "risks",
             "title": {
-              "en": "Unresolved high risk: RISK-approval-expired-cex",
-              "zh": "未解決的高風險：RISK-approval-expired-cex"
+              "en": "Expired approval counts as an open blocker",
+              "zh": "核准過期，視同未解決的阻擋項"
             },
             "action": {
-              "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
-              "en": "Archived record from September 2026. It will not be re-approved or retested."
+              "en": "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+              "zh": "封存紀錄：不再重新核准、不再重測；保留歷史核准。"
             },
             "owner": "William"
           },
@@ -281,8 +317,8 @@
             },
             "result": "not-met",
             "evidence": {
-              "zh": "仍有未解決的高風險項目（或 S1 缺陷），這項結束條件未滿足。",
-              "en": "An open high-risk item (or S1 defect) remains, so this exit criterion is not met.",
+              "zh": "核准已過期，規則把它當成未解決的阻擋項，所以這項結束條件未滿足。沒有其他未解決的高風險或 S1 缺陷。",
+              "en": "The approval has expired, and the rules count that as an open blocker, so this exit criterion is not met. There is no other open high risk or S1 defect.",
               "links": [
                 "/run-records/#RUN-20260906-cex-deterministic-1",
                 "/run-records/#RUN-20260906-cex-live-1",
@@ -514,38 +550,25 @@
       "risksRef": "../risks.json#sanyoii.github.io",
       "risks": [
         {
-          "id": "RISK-approval-expired-portfolio",
-          "repository": "sanyoii.github.io",
-          "riskLevel": "high",
-          "title": {
-            "zh": "核准過期",
-            "en": "Approval expired"
-          },
-          "owner": "William",
-          "handling": {
-            "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
-            "en": "Archived record from September 2026. It will not be re-approved or retested."
-          },
-          "dueAt": null,
-          "relatedExitCriterion": "EC-4",
-          "source": "refs/decided-decisions 2026-10-27 15:38"
-        },
-        {
-          "id": "RISK-chromium",
+          "id": "RISK-I18N",
           "repository": "sanyoii.github.io",
           "riskLevel": "low",
           "title": {
-            "zh": "Chromium 檢查證據已過期",
-            "en": "Chromium check evidence has expired"
+            "zh": "中英文內容不一致，或手機版面超出畫面",
+            "en": "English and Chinese content differ, or the page overflows on a phone"
           },
           "owner": "William",
           "handling": {
             "zh": "2026-09 的紀錄，已隨兩個 repo 封存，不再重測",
             "en": "Record from September 2026, archived with the two repos. It will not be retested."
           },
-          "dueAt": null,
+          "status": {
+            "zh": "2026-09-06 測過，22 項通過；只測 Chromium",
+            "en": "Tested Sep 6, 2026; 22 checks passed. Chromium only."
+          },
+          "resolved": true,
           "relatedExitCriterion": "EC-1",
-          "source": "refs/decided-decisions 2026-10-27 15:43"
+          "source": "Risk level: William 2027-01-01; checks: test-records/releases/2026-09-06/portfolio/sources/TESTPLAN.md"
         }
       ],
       "decision": {
@@ -569,14 +592,14 @@
           },
           {
             "code": "UNRESOLVED_S1",
-            "path": "risks.RISK-approval-expired-portfolio",
+            "path": "risks",
             "title": {
-              "en": "Unresolved high risk: RISK-approval-expired-portfolio",
-              "zh": "未解決的高風險：RISK-approval-expired-portfolio"
+              "en": "Expired approval counts as an open blocker",
+              "zh": "核准過期，視同未解決的阻擋項"
             },
             "action": {
-              "zh": "2026-09 的封存紀錄，不再重新核准、不再重測",
-              "en": "Archived record from September 2026. It will not be re-approved or retested."
+              "en": "Archived record: it will not be re-approved or retested. Keep the historical approval.",
+              "zh": "封存紀錄：不再重新核准、不再重測；保留歷史核准。"
             },
             "owner": "William"
           },
@@ -632,8 +655,8 @@
             },
             "result": "not-met",
             "evidence": {
-              "zh": "仍有未解決的高風險項目（或 S1 缺陷），這項結束條件未滿足。",
-              "en": "An open high-risk item (or S1 defect) remains, so this exit criterion is not met.",
+              "zh": "核准已過期，規則把它當成未解決的阻擋項，所以這項結束條件未滿足。沒有其他未解決的高風險或 S1 缺陷。",
+              "en": "The approval has expired, and the rules count that as an open blocker, so this exit criterion is not met. There is no other open high risk or S1 defect.",
               "links": [
                 "/run-records/#RUN-20260906-portfolio-chromium-initial",
                 "/run-records/#RUN-20260906-portfolio-chromium-retry"

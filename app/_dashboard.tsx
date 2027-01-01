@@ -148,7 +148,7 @@ const whiteboardRows: WhiteboardAreaRow[] = [
     id: "explicit-exclusions",
     repoGroup: "shared",
     areaTitle: { en: "Not tested · API-key orders / load / Safari", zh: "未測 · 需要 API 金鑰的下單／高流量壓力測試／Safari" },
-    areaRisk: { en: "Out of scope", zh: "不在測試範圍內" },
+    areaRisk: { en: "RISK-auth-orders-funds · Orders and funds not tested", zh: "RISK-auth-orders-funds · 下單與資金未測" },
     effortLabel: { en: "None", zh: "無" },
     effortTone: "oos",
     milestones: [

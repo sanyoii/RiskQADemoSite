@@ -29,7 +29,7 @@ test("registry archive flags and the generated decision index stay on settled ri
   assert.ok(today);
   assert.ok(index.evaluatedOn <= today, `evaluatedOn ${index.evaluatedOn} is after ${today}`);
   assert.equal(catalog.risks.length, 6);
-  assert.equal(catalog.risks.filter(risk => risk.riskLevel === "high").length, 2);
+  assert.equal(catalog.risks.filter(risk => risk.riskLevel === "high").length, 1);
   assert.equal(catalog.risks.some(risk => risk.synthetic === true), false);
   for (const entry of registry.repositories) {
     const snapshot = JSON.parse(readFileSync(new URL(`../data/repos/${entry.snapshot}`, import.meta.url), "utf8"));

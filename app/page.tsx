@@ -79,12 +79,12 @@ function HomeBrief() {
         <h2 id="home-risk-title"><T en="Risks" zh="風險" /></h2>
         <p className="home-brief-lead"><T en="By risk level, the homepage shows High risk only." zh="依風險等級，首頁只顯示高風險項目。" /></p>
         <ul className="home-brief-list">
-          {risks.high.map((risk: { id: string; riskLevel: string; repository: string; title: { en: string; zh: string }; handling: { en: string; zh: string } }) => (
+          {risks.high.map((risk: { id: string; riskLevel: string; repository: string; title: { en: string; zh: string }; status: { en: string; zh: string } }) => (
             <li key={risk.id} data-risk-id={risk.id} data-risk-level={risk.riskLevel}>
               <code><T en="High" zh="高" /></code>
               <span>{risk.repository}</span>
               <T en={risk.title.en} zh={risk.title.zh} />
-              <T en={risk.handling.en} zh={risk.handling.zh} />
+              <T en={risk.status.en} zh={risk.status.zh} />
             </li>
           ))}
         </ul>

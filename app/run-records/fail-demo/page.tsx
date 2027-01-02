@@ -91,9 +91,9 @@ export default function FailedRunDemo() {
                   <p><T en="Reject stale-sequence market-data updates" zh="拒絕 sequence 已過期的行情更新" /></p>
                 </header>
                 <div className="ct-card-block">
-                  <div className="ct-risk-item"><span><T en="Suite Target" zh="測試套件" /></span><code>test_order_book.py</code></div>
+                  <div className="ct-risk-item"><span><T en="Suite Target" zh="測試套件" /></span><code>tests/test_order_book.py</code></div>
                   <div className="ct-risk-item"><span><T en="Case priority (P0 is highest)" zh="案例優先序（P0 最高）" /></span><strong className="ct-text-red">P0</strong></div>
-                  <div className="ct-risk-item"><span><T en="Reproducibility" zh="重現率" /></span><strong className="ct-text-red"><T en="3 / 3 Fail" zh="3 / 3 次皆 Fail" /></strong></div>
+                  <div className="ct-risk-item"><span><T en="Reproduction" zh="重現" /></span><strong className="ct-text-red"><T en="1 run recorded, and it failed" zh="只記錄 1 次執行，結果 Fail" /></strong></div>
                 </div>
               </div>
               <footer className="ct-artifact-footer">
@@ -130,7 +130,7 @@ export default function FailedRunDemo() {
                 </header>
                 <div className="ct-card-block">
                   <div className="ct-risk-item"><span>Severity / State</span><strong className="ct-text-red">S1 · Triaged · demo</strong></div>
-                  <div className="ct-risk-item"><span>User Impact</span><strong className="ct-text-amber"><T en="Stale amounts on the book" zh="帳本金額被舊資料覆蓋" /></strong></div>
+                  <div className="ct-risk-item"><span>User Impact</span><strong className="ct-text-amber"><T en="The order book shows wrong prices" zh="order book 顯示錯誤價位" /></strong></div>
                   <div className="ct-risk-item"><span>Accountable Owner</span><strong>William (Demo)</strong></div>
                 </div>
               </div>
@@ -144,11 +144,11 @@ export default function FailedRunDemo() {
               <div>
                 <header className="ct-stage-head">
                   <div className="ct-stage-step"><span><T en="STAGE 04 · GATE VERDICT" zh="階段 04 · 門檻裁決邊界" /></span><code>07–08</code></div>
-                  <h3><T en="Enforced HOLD / NO-GO" zh="強制攔截 HOLD / NO-GO" /></h3>
+                  <h3><T en="Release decision: No-Go" zh="發布決定：No-Go" /></h3>
                   <p><T en="Passing rerun alone cannot self-authorize Go" zh="單靠重跑通過不會自動解除攔截" /></p>
                 </header>
                 <div className="ct-verdict-banner ct-verdict-banner-hold">
-                  <strong className="ct-verdict-big">× NO-GO / HOLD</strong>
+                  <strong className="ct-verdict-big">× NO-GO</strong>
                   <span className="ct-verdict-sub"><T en="Fix, then a new Run plus same-risk regression" zh="修正後新增 Run，並加跑同風險回歸" /></span>
                 </div>
               </div>
@@ -203,14 +203,14 @@ export default function FailedRunDemo() {
           <div className="fail-impact-grid ct-impact-cards">
             <article><p><T en="Impact" zh="影響" /></p><strong><T en="Users may see stale market data" zh="使用者可能看到過期的 market data" /></strong></article>
             <article><p><T en="Risk" zh="風險" /></p><strong>RISK-OB-SEQ · <T en="High risk (demo)" zh="高風險（示範）" /></strong></article>
-            <article><p><T en="Reproduction" zh="重現" /></p><strong><T en="Fail 3 of 3" zh="3/3 次皆 Fail" /></strong></article>
+            <article><p><T en="Reproduction" zh="重現" /></p><strong><T en="1 run recorded, and it failed" zh="只記錄 1 次執行，結果 Fail" /></strong></article>
           </div>
 
           <div className="defect-record ct-defect-card">
             <div><p className="eyebrow">Linked defect</p><h3>DEF-MDQ-004 · Stale update overwrites current state</h3></div>
             <dl className="ct-defect-dl">
               <div><dt>Status</dt><dd>Triaged</dd></div>
-              <div><dt><T en="QA suggestion" zh="QA 建議" /></dt><dd><T en="S1 · stale book overwrote amounts · QA · 2026-10-25 demo" zh="S1 · 舊資料覆蓋帳本金額 · QA · 2026-10-25 示範" /></dd></div>
+              <div><dt><T en="QA suggestion" zh="QA 建議" /></dt><dd><T en="S1 · the order book shows wrong prices · QA · 2026-10-25 demo" zh="S1 · order book 顯示錯誤價位 · QA · 2026-10-25 示範" /></dd></div>
               <div><dt><T en="Client decision" zh="委託方裁定" /></dt><dd><T en="None recorded · demo/fictional" zh="沒有紀錄 · 示範／虛構" /></dd></div>
               <div><dt><T en="Final" zh="最終等級" /></dt><dd><T en="S1 · demo only, not a client ruling" zh="S1 · 僅示範，不是委託方裁定" /></dd></div>
               <div><dt>Owner</dt><dd><T en="William (Demo)" zh="William（Demo）" /></dd></div>

@@ -4,9 +4,9 @@ import { T } from "../../_i18n";
 import { replayDecision } from "../../../lib/replay-policy.mjs";
 
 const steps = [
-  { id: "failed", en: "1 · Failure", zh: "1 · 失敗", badge: "NO-GO" },
-  { id: "fix-proposed", en: "2 · Proposed fix", zh: "2 · 提出修正", badge: "HOLD" },
-  { id: "rerun-passed", en: "3 · Passing rerun?", zh: "3 · 重跑通過？", badge: "HOLD" },
+  { id: "failed", en: "1 · Failure", zh: "1 · 失敗" },
+  { id: "fix-proposed", en: "2 · Proposed fix", zh: "2 · 提出修正" },
+  { id: "rerun-passed", en: "3 · Passing rerun?", zh: "3 · 重跑通過？" },
 ];
 
 export function DecisionReplay() {
@@ -32,7 +32,7 @@ export function DecisionReplay() {
             onClick={() => setStage(step.id)}
           >
             <span><T en={step.en} zh={step.zh} /></span>
-            <code className="ct-badge-hold">{step.badge}</code>
+            <code className="ct-badge-hold">{replayDecision(step.id).decision.toUpperCase()}</code>
           </button>
         ))}
       </div>

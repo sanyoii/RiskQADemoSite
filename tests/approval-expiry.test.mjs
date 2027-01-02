@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { approvalExpiryState, computedOnLabel, taipeiCalendarDate } from "../lib/approval-expiry.mjs";
+import { approvalExpiryState, computedOnLabel, entryDecisionAt, taipeiCalendarDate } from "../lib/approval-expiry.mjs";
 
 const base = JSON.parse(readFileSync(new URL("../fixtures/valid-status.json", import.meta.url)));
 
@@ -28,4 +28,30 @@ test("computed-on label is the Taipei calendar date", () => {
     en: "computed on 2026-10-27",
     zh: "計算於 2026-10-27",
   });
+});
+
+// One way in: the build and the browser must reach the same decision from the same entry at the same time.
+test("the build-time decision and the browser's decision agree for every project", () => {
+  const index = JSON.parse(readFileSync(new URL("../data/decision-index.json", import.meta.url), "utf8"));
+  assert.ok(index.repositories.length > 0);
+  for (const entry of index.repositories) {
+    const name = entry.snapshot.repository.name;
+    const live = entryDecisionAt(entry, new Date(`${index.evaluatedOn}T12:00:00+08:00`));
+    assert.equal(live.status, entry.decisionBar.status, `${name}: decision bar`);
+    assert.equal(live.status, entry.decision.status, `${name}: decision`);
+    assert.deepEqual(live.view.exitCriteria, entry.decision.exitCriteria, `${name}: exit criteria`);
+  }
+});
+
+test("pages never work out a decision on their own", () => {
+  const app = new URL("../app/", import.meta.url);
+  const files = readdirSync(app, { recursive: true }).filter((name) => /\.tsx?$/.test(name));
+  assert.ok(files.length > 10);
+  for (const name of files) {
+    const source = readFileSync(new URL(name.replaceAll("\\", "/"), app), "utf8");
+    assert.doesNotMatch(source, /\bdecisionView\s*\(/, `${name} calls the policy directly`);
+  }
+  // The project cards used to print a fixed "Hold" next to a decision bar that is worked out.
+  const dashboard = readFileSync(new URL("_dashboard.tsx", app), "utf8");
+  assert.doesNotMatch(dashboard, /<T en="(?:Ready|At risk|Hold|Blocked|Unknown)" zh="[^"]*" \/>/, "a typed-in status");
 });

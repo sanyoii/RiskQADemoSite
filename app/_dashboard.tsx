@@ -5,6 +5,8 @@ import { safeEvidenceUrl } from "../lib/decision-policy.mjs";
 import { T, type LocalizedText } from "./_i18n";
 import { siteHref } from "./_site";
 import { StatusLamp } from "./_status-lamp";
+import { dashboardData } from "./dashboard-data";
+import { LiveDecisionLamp } from "./_view-time-approval";
 import { boardQualityTone } from "../lib/homepage-brief.mjs";
 
 type RepoFilterId = "all" | "cex" | "portfolio";
@@ -165,6 +167,12 @@ const whiteboardRows: WhiteboardAreaRow[] = [
   },
 ];
 
+// The same lamp as the decision bar, so a card cannot disagree with it.
+function ProjectStatus({ name }: { name: string }) {
+  const entry = dashboardData.repositories.find((item) => item.snapshot.repository.name === name);
+  return <LiveDecisionLamp repositoryName={name} buildStatus={entry?.decisionBar.status ?? "unknown"} />;
+}
+
 export function DecisionDashboard() {
   const [repoFilter, setRepoFilter] = useState<RepoFilterId>("all");
   const filteredWhiteboardRows = whiteboardRows.filter(row => {
@@ -205,9 +213,7 @@ export function DecisionDashboard() {
             </div>
             <div className="lt-rc-head">
               <strong className="lt-rc-title">cex-market-data-quality-lab</strong>
-              <code className="ct-badge-hold">
-                <T en="Hold" zh="暫緩" />
-              </code>
+              <ProjectStatus name="cex-market-data-quality-lab" />
             </div>
             <div className="lt-rc-meta">
               <span><T en="Sep 7, 2026 · 45/45 passed" zh="2026-09-07 · 45/45 通過" /></span>
@@ -239,7 +245,7 @@ export function DecisionDashboard() {
             </div>
             <div className="lt-rc-head">
               <strong className="lt-rc-title">sanyoii.github.io</strong>
-              <code className="ct-badge-hold"><T en="Hold" zh="暫緩" /></code>
+              <ProjectStatus name="sanyoii.github.io" />
             </div>
             <div className="lt-rc-meta">
               <span><T en="Sep 6, 2026 · 22/22 passed" zh="2026-09-06 · 22/22 通過" /></span>

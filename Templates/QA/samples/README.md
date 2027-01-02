@@ -1,6 +1,6 @@
 # QA HTML samples v0.4.0
 
-These 20 static HTML pages (`public/qa-templates/`) provide bilingual reading copies of the canonical `Templates/QA/` v0.4.0 Markdown library using a self-contained **ShopLite checkout synthetic example** (`SAVE100` coupon calculation, double-click duplicate charge, and timeout retry).
+These 20 static HTML pages (`public/qa-templates/`) provide bilingual reading copies of the canonical `Templates/QA/` v0.4.0 Markdown library using a self-contained **ShopLite checkout synthetic example** (`SAVE100` coupon calculation with its threshold and expiry, double-click duplicate charge, and timeout retry).
 
 The ShopLite example is intentionally separate from the main site portfolio records (`cex-market-data-quality-lab`, `sanyoii.github.io`, and `/run-records/fail-demo/`). One deliberate `Unknown` item (`Q-CHK-001`) demonstrates how unapproved requirements stay open instead of being guessed.
 
@@ -19,6 +19,8 @@ python Templates/QA/samples/build_samples.py
 On Windows use `py -3 -X utf8` in place of `python`.
 
 The generator checks duplicate IDs, relative sibling links and anchors, allowed HTML tags (no `<script>` tags; copy buttons use inline `onclick`), synthetic disclosure, zero external links, zero occurrences of `示例`, and zero leftover fullwidth CJK punctuation in `.en.html` files.
+
+The story facts (SHA, cases, shoppers, results, charge amounts, attempts and coverage) sit at the top of `build_samples.py`. `check_story()` compares them with the pages and stops the build before writing when a page disagrees. `tests/template-story.test.mjs` checks the delivered HTML separately and validates the `08` JSON against the schema.
 
 ## Bilingual maintenance rules
 

@@ -119,7 +119,7 @@ test("ShopLite Checkout samples establish a complete traceability chain separate
   assert.match(runs, /id="RUN-CHK-001"/);
   assert.match(bug, /id="DEF-CHK-001"/);
   assert.match(report, /id="SUM-CHK-001"/);
-  assert.match(report, /2 Pass \/ 1 Fail/);
+  assert.match(report, /6 Pass \/ 1 Fail/);
   assert.match(report, /100%/);
   assert.match(report, /No-Go/);
   assert.match(report, /推導摘要（模擬範例）：Blocked/);

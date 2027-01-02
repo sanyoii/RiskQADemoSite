@@ -682,3 +682,39 @@ test("failure drill names the three cases of the simulated run", async () => {
   assert.doesNotMatch(command, /::/, "the command runs the whole file, not one test");
   assert.match(html, /1 failed, 2 passed in/, "log total matches the three cases");
 });
+
+// Plan item 1.4: the cards beside the board read the same decision as the bar above them.
+test("homepage project cards show the same status as the decision bar", async () => {
+  const html = await page("/");
+  const bar = slice(html, /<table class="decision-timeline"[\s\S]*?<\/table>/, "decision bar table");
+  const lamp = /<span class="status-lamp status-lamp--\w+"[\s\S]*?data-en="([^"]+)" data-zh="([^"]+)"/;
+  for (const name of ["cex-market-data-quality-lab", "sanyoii.github.io"]) {
+    const row = slice(bar, new RegExp(`<span class="decision-bar-repo">${name}</span>[\\s\\S]*?</tr>`), `${name} row`);
+    const head = slice(html, new RegExp(`<strong class="lt-rc-title">${name}</strong>[\\s\\S]*?</div>`), `${name} card`);
+    assert.ok(head.match(lamp), `${name}: the card has a status lamp`);
+    assert.deepEqual(head.match(lamp).slice(1), row.match(lamp).slice(1), name);
+  }
+});
+
+// Plan item 1.10: every part of the drill has to tell the same story.
+test("the failure drill does not contradict itself", async () => {
+  const { replayDecision } = await import("../lib/replay-policy.mjs");
+  const main = mainOf(await page("/run-records/fail-demo"));
+
+  const badges = [...main.matchAll(/<button[^>]*class="ct-replay-btn[\s\S]*?<code class="ct-badge-hold">([^<]+)<\/code>/g)].map((m) => m[1]);
+  assert.deepEqual(badges, ["failed", "fix-proposed", "rerun-passed"].map((stage) => replayDecision(stage).decision.toUpperCase()));
+  const replay = (await import("node:fs")).readFileSync(new URL("../app/run-records/fail-demo/_decision-replay.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(replay, /badge:\s*"/, "step badges come from the replay rules");
+
+  // While the required case is failing the decision is No-Go. Hold starts at step 2.
+  const verdict = slice(main, /<article class="ct-stage-col ct-verdict-hold-col">[\s\S]*?<\/article>/, "stage 04");
+  assert.ok(verdict.includes(pair("Release decision: No-Go", "發布決定：No-Go")));
+  assert.doesNotMatch(verdict, />[^<]*\bhold\b/i, "stage 04 names one decision");
+
+  // One run is on the page, so the page may claim one failure.
+  assert.doesNotMatch(main, /3\s*\/\s*3|3 of 3/);
+  assert.equal(count(main, pair("1 run recorded, and it failed", "只記錄 1 次執行，結果 Fail")), 2);
+
+  for (const [suite] of main.matchAll(/[\w/]*test_order_book\.py/g)) assert.equal(suite, "tests/test_order_book.py");
+  assert.doesNotMatch(main, /帳本金額|overwrote amounts|Stale amounts/, "the defect is about prices, as in the risk table");
+});

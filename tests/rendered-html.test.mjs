@@ -67,7 +67,7 @@ test("before JavaScript runs, the homepage holds both projects and shows no curr
   assert.doesNotMatch(bar, /status-lamp--good|data-status="ready"/);
   const cards = html.split(/<div class="lt-repo-card(?= |")/).slice(1, 3);
   assert.equal(cards.length, 2);
-  for (const card of cards) assert.match(card, /<code class="ct-badge-hold"><span data-en="Hold" data-zh="暫緩"/, "project card says Hold");
+  for (const card of cards) assert.match(card, /<span class="status-lamp status-lamp--warning"(?:(?!<\/strong>|<details)[\s\S])*?data-en="Hold" data-zh="暫緩"/, "project card says Hold");
   for (const href of ["/run-records/", "/run-records/fail-demo/", "/history/"]) assert.ok(html.includes(`href="${href}"`), `missing ${href}`);
   assert.doesNotMatch(html, /2 releases ready|st-merged|effort-bars|142 Total Bugs|92%|85\/100/);
   assert.doesNotMatch(html, /test-records\/pilot-0|current-status\.json|authorityRef|internalNotes/);
@@ -235,7 +235,7 @@ test("server-renders the homepage, records, failure drill and design history wit
   for (const snippet of [
     "SECTION 01 · PINNED SNAPSHOT RUNS",
     "SECTION 02 · LOGICAL TEST CASE CATALOG",
-    "SECTION 03 · COUNTERFACTUAL HOLD DEMO",
+    "SECTION 03 · SIMULATED FAILURE DRILL",
     "Part 1 · Test runs (Sep 6–7, 2026)",
     "Part 2 · Test case catalog",
   ]) {

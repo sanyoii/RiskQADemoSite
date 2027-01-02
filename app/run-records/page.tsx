@@ -86,7 +86,7 @@ export default function RunRecords() {
           <strong>OB · REST · WS · DOC · LIVE ＋ MTC</strong>
         </a>
         <a className="ct-chrono-card ct-chrono-hold" href={siteHref("/run-records/fail-demo")}>
-          <span className="ct-chrono-step"><T en="SECTION 03 · COUNTERFACTUAL HOLD DEMO" zh="第三區 · 模擬失敗演練" /></span>
+          <span className="ct-chrono-step"><T en="SECTION 03 · SIMULATED FAILURE DRILL" zh="第三區 · 模擬失敗演練" /></span>
           <strong>DEMO-RUN-FAIL-001 · <code>TC-MDQ-017</code> → <code>DEF-MDQ-004</code></strong>
         </a>
       </nav>

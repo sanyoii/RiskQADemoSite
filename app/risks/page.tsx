@@ -17,7 +17,7 @@ type RiskRow = {
   owner: string;
   handling: { en: string; zh: string };
   relatedExitCriterion: string | null;
-  dueLabel: { en: string; zh: string };
+  status: { en: string; zh: string };
   synthetic: boolean;
 };
 
@@ -34,8 +34,7 @@ function exclusionAlsoListedAsMedium(item: { repository: string; en: string }, m
 }
 
 export default function RisksPage() {
-  const archived = dashboardData.repositories.filter((repo) => repo.archived).map((repo) => repo.snapshot.repository.name);
-  const rows = sortRisks(catalog.risks, archived) as RiskRow[];
+  const rows = sortRisks(catalog.risks) as RiskRow[];
   const mediumAccounts = rows.find((risk) => risk.id === MEDIUM_ACCOUNTS_ID);
   const excluded = exclusionScope(dashboardData.repositories) as Array<{ repository: string; en: string; zh: string }>;
   return (
@@ -55,6 +54,12 @@ export default function RisksPage() {
           zh="風險等級（高／中／低）、案例優先序（P0–P2，P0 最高）與缺陷嚴重度（S1–S4，S1 最嚴重）彼此分開。S1–S4 只用在已發生的缺陷。"
         />
       </p>
+      <p className="record-lead">
+        <T
+          en="The approvals for both projects have expired, and the archived projects will not be retested. The passing results below describe September 2026 only."
+          zh="兩個專案的核准都已過期，封存後不再重測。下表的通過結果只代表 2026 年 9 月當時。"
+        />
+      </p>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
       <div className="risk-table-wrap" tabIndex={0} role="region" aria-label="Risk table" data-aria-label-en="Risk table" data-aria-label-zh="風險表">
         <table className="risk-table">
@@ -66,7 +71,7 @@ export default function RisksPage() {
               <th scope="col"><T en="Owner" zh="負責人" /></th>
               <th scope="col"><T en="Handling" zh="處置" /></th>
               <th scope="col"><T en="Related exit criterion (EC)" zh="相關結束條件（EC）" /></th>
-              <th scope="col"><T en="Due" zh="期限" /></th>
+              <th scope="col"><T en="Status" zh="狀態" /></th>
             </tr>
           </thead>
           <tbody>
@@ -74,7 +79,7 @@ export default function RisksPage() {
               <tr id={risk.id} data-risk-id={risk.id} data-risk-level={risk.riskLevel} data-synthetic={risk.synthetic ? "true" : "false"} key={risk.id}>
                 <Cell en="Risk level" zh="風險等級"><code><T en={risk.riskLevelLabel.en} zh={risk.riskLevelLabel.zh} /></code></Cell>
                 <Cell en="Repository" zh="專案">{risk.repository}</Cell>
-                <Cell en="Risk" zh="風險"><T en={risk.title.en} zh={risk.title.zh} /></Cell>
+                <Cell en="Risk" zh="風險"><code>{risk.id}</code>{" "}<T en={risk.title.en} zh={risk.title.zh} /></Cell>
                 <Cell en="Owner" zh="負責人">{risk.owner}</Cell>
                 <Cell en="Handling" zh="處置"><T en={risk.handling.en} zh={risk.handling.zh} /></Cell>
                 <Cell en="Related exit criterion (EC)" zh="相關結束條件（EC）">
@@ -82,7 +87,7 @@ export default function RisksPage() {
                     ? <a href={siteHref(`/exit-criteria/#${risk.repository}-${risk.relatedExitCriterion}`)}>{risk.relatedExitCriterion}</a>
                     : <T en="None" zh="無" />}
                 </Cell>
-                <Cell en="Due" zh="期限"><T en={risk.dueLabel.en} zh={risk.dueLabel.zh} /></Cell>
+                <Cell en="Status" zh="狀態"><T en={risk.status.en} zh={risk.status.zh} /></Cell>
               </tr>
             ))}
           </tbody>

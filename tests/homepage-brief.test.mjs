@@ -59,9 +59,9 @@ test("exit criteria summary counts EC-1 through EC-4 and names unmet repositorie
 
 test("homepage risks keep high risk and count the rest", () => {
   const summary = summarizeRisks(risks.risks);
-  assert.equal(summary.high.length, 2);
+  assert.equal(summary.high.length, 1);
   assert.ok(summary.high.every((risk) => risk.riskLevel === "high"));
-  assert.equal(summary.otherCount, 4);
+  assert.equal(summary.otherCount, 5);
   assert.equal(summary.total, 6);
 });
 

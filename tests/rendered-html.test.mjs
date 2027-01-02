@@ -396,13 +396,13 @@ test("homepage brief shows four exit criteria, S1 risks, comparison lamps, and b
   assert.doesNotMatch(exitCriteria, /data-pending-route/);
 
   const risks = homeSection(html, "risks");
-  assert.match(risks, /data-high-risk-count="2"/);
-  assert.match(risks, /data-other-risks="4"/);
-  assert.match(risks, /data-risk-id="RISK-approval-expired-cex"/);
-  assert.match(risks, /data-risk-id="RISK-approval-expired-portfolio"/);
-  assert.doesNotMatch(risks, /RISK-auth-orders-funds|RISK-deterministic|RISK-live|RISK-chromium|medium|low|S2|S3/);
+  assert.match(risks, /data-high-risk-count="1"/);
+  assert.match(risks, /data-other-risks="5"/);
+  assert.match(risks, /data-risk-id="RISK-OB-SEQ"/);
+  assert.match(risks, /data-zh="2026-09-07 測過，12 項通過"/);
+  assert.doesNotMatch(risks, /approval-expired|RISK-auth-orders-funds|RISK-CONTRACT|RISK-LIVE|RISK-I18N|RISK-DOC|medium|low|S2|S3/);
   assert.doesNotMatch(risks, /範例資料|Sample data/);
-  assert.match(risks, /data-zh="看風險頁（其餘 4 項）"/);
+  assert.match(risks, /data-zh="看風險頁（其餘 5 項）"/);
   assert.match(risks, /href="\/risks\/"/);
   assert.doesNotMatch(risks, /data-pending-route/);
   assert.match(html, /href="\/exit-criteria\/"/);
@@ -474,8 +474,12 @@ test("exit criteria, risks, and design history pages match the P3 contract", asy
 
   const riskHtml = await (await render("/risks")).text();
   const levels = [...riskHtml.matchAll(/data-risk-level="(high|medium|low)"/g)].map((match) => match[1]);
-  assert.deepEqual(levels, ["high", "high", "medium", "low", "low", "low"]);
-  assert.equal((riskHtml.match(/data-en="Not applicable \(archived\)" data-zh="不適用（封存）"/g) ?? []).length, 6);
+  assert.deepEqual(levels, ["high", "medium", "medium", "medium", "low", "low"]);
+  assert.match(riskHtml, /data-en="Status" data-zh="狀態"/);
+  assert.doesNotMatch(riskHtml, /approval-expired|證據已過期|data-zh="期限"/);
+  assert.match(riskHtml, /兩個專案的核准都已過期，封存後不再重測。下表的通過結果只代表 2026 年 9 月當時。/);
+  assert.equal((exitHtml.match(/核准已過期，規則把它當成未解決的阻擋項/g) ?? []).length >= 2, true);
+  assert.doesNotMatch(exitHtml, /仍有未解決的高風險項目/);
   const excluded = riskHtml.match(/<section class="exclusion-block"[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(excluded, /data-zh="排除範圍"/);
   assert.match(excluded, /Load and production reconnect testing/);

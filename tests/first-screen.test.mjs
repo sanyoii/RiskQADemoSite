@@ -258,7 +258,7 @@ const BOARD_COPY = [
     "5 項自動檢查都通過，包括需求 ID 和追溯矩陣一致、每個案例 ID 對得到測試程式、只用公開行情介面。前兩項是 ID 比對，沒有逐條核對內容。",
   ],
   ["Not tested · API-key orders / load / Safari", "未測 · 需要 API 金鑰的下單／高流量壓力測試／Safari"],
-  ["Out of scope", "不在測試範圍內"],
+  ["RISK-auth-orders-funds · Orders and funds not tested", "RISK-auth-orders-funds · 下單與資金未測"],
   ["None", "無"],
   ["Not tested. Risk here is unknown.", "未測，這部分的風險未知。"],
   [
